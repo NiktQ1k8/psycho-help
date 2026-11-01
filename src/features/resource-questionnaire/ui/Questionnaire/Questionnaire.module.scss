@@ -216,11 +216,7 @@
   .option {
     --option-hover-background: var(--fills-neutral-tetriary);
 
-    border-color: color-mix(
-      in oklab,
-      var(--labels-neutral-inverted-primary),
-      transparent
-    );
+    border-color: with-alpha(--labels-neutral-inverted-primary, 50%);
     background-color: var(--fills-neutral-primary);
 
     &:has(input:checked) {

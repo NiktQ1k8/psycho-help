@@ -2,7 +2,6 @@ import { type ComponentType, lazy } from 'react';
 
 import { SLUG } from '@/shared/config/slug';
 
-const HomePage = lazy(() => import('@/pages/home-page/home-page'));
 const Logout = lazy(() =>
   import('@/pages/Logout/Logout').then((module) => ({
     default: module.Logout,
@@ -26,6 +25,11 @@ const Psychologist = lazy(() =>
       default: module.Psychologist,
     }),
   ),
+);
+const Main = lazy(() =>
+  import('@/pages/main/ui/Main/Main').then((module) => ({
+    default: module.Main,
+  })),
 );
 const News = lazy(() =>
   import('@/pages/News/ui/News/News').then((module) => ({
@@ -91,7 +95,7 @@ export const routes: IRoutePath[] = [
   { path: SLUG.RESET_PASSWORD, Component: ResetPassword },
   {
     path: SLUG.MAIN,
-    Component: HomePage,
+    Component: Main,
     navText: 'Главная',
   },
   {

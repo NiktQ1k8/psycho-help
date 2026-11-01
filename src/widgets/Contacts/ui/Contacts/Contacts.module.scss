@@ -1,0 +1,181 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  padding: 64px 0 148px;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-self: center;
+
+  max-width: 700px;
+
+  text-align: center;
+}
+
+.title {
+  @include header(2);
+}
+
+.text {
+  @include text-large;
+
+  color: var(--labels-neutral-tetriary);
+}
+
+.content {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.image {
+  grid-column: span 2;
+  aspect-ratio: 795/566;
+  width: 100%;
+}
+
+.list {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  padding: 24px;
+  border: 1px solid var(--neutral-200);
+  border-radius: 24px;
+}
+
+.heading {
+  @include text-medium;
+}
+
+.phones {
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+}
+
+.phone {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.link {
+  @include header(5);
+
+  width: fit-content;
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+
+  color: var(--labels-brand-primary);
+  text-decoration: none;
+
+  transition:
+    background-color 0.3s,
+    border-color 0.3s;
+
+  &:active {
+    border-color: var(--border-brand-strong);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--border-brand-strong);
+  }
+}
+
+.caption {
+  @include text-xsmall;
+
+  color: var(--labels-neutral-tetriary);
+}
+
+@media (width <= 1200px) {
+  .root {
+    gap: 36px;
+    padding: 64px 0 96px;
+  }
+
+  .content {
+    grid-template-columns: 1fr;
+  }
+
+  .image {
+    grid-column: 1/-1;
+  }
+
+  .list {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .phone {
+    gap: 0;
+  }
+}
+
+@media (width <= 730px) {
+  .root {
+    padding: 48px 0 96px;
+  }
+
+  .text {
+    @include text-medium;
+  }
+
+  .content {
+    gap: 36px;
+  }
+
+  .list {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .card {
+    padding: 12px;
+    border-radius: 12px;
+  }
+
+  .phones {
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+
+@media (hover: hover) {
+  .link:not(:active):hover {
+    background-color: var(--interactive-brand-secondary);
+  }
+}
+
+[data-theme='dark'] {
+  .text,
+  .caption {
+    color: color-mix(
+      in oklab,
+      var(--labels-neutral-tetriary),
+      var(--labels-neutral-inverted-primary)
+    );
+  }
+
+  @media (hover: hover) {
+    .link:not(:active):hover {
+      background-color: var(--interactive-neutral-hover);
+    }
+  }
+}

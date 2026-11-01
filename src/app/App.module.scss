@@ -1,4 +1,26 @@
+.skipLink {
+  position: fixed;
+  z-index: 201;
+  inset: 8px auto auto 8px;
+  transform: translateY(calc(-100% - 8px));
+
+  max-width: calc(100% - 16px);
+  padding: 8px 12px;
+  border-radius: 8px;
+
+  color: var(--labels-neutral-inverted-primary);
+  text-decoration: none;
+
+  background-color: var(--backgrounds-neutral-inverted);
+  outline: none;
+
+  &:focus {
+    transform: none;
+  }
+}
+
 .content {
+  scroll-margin-top: var(--header-height, 0);
   flex: auto;
   min-height: 0;
   color: var(--labels-neutral-primary);

@@ -91,6 +91,10 @@
       background-color: var(--interactive-neutral-hover);
     }
 
+    &:has(.radio:focus-visible) {
+      outline-color: var(--labels-brand-tetriary);
+    }
+
     &__selected,
     &__selected:hover {
       color: var(--labels-brand-quaternary);

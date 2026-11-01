@@ -98,10 +98,6 @@
   .field dt,
   .wideField dt,
   .hint {
-    color: color-mix(
-      in oklab,
-      var(--labels-neutral-inverted-primary) 75%,
-      transparent
-    );
+    color: with-alpha(--labels-neutral-inverted-primary, 75%);
   }
 }

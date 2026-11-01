@@ -13,6 +13,10 @@ $breakpoint-tablet: 634px;
   }
 }
 
+@function with-alpha($property, $opacity) {
+  @return color-mix(in oklab, var($property) $opacity, transparent);
+}
+
 @mixin header($level) {
   font: var(--font-h#{$level});
   letter-spacing: var(--font-h#{$level}-letter-spacing);

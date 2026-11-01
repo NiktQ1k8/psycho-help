@@ -144,10 +144,6 @@
   }
 
   .hint {
-    color: color-mix(
-      in oklab,
-      var(--labels-neutral-inverted-primary),
-      transparent
-    );
+    color: with-alpha(--labels-neutral-inverted-primary, 50%);
   }
 }

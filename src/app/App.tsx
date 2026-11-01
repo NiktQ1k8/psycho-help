@@ -30,8 +30,11 @@ export function App() {
       <ConfigProvider locale={ru_RU} theme={themeConfig}>
         <AntdApp component={false}>
           <AppContextProvider>
+            <a className={styles.skipLink} href="#main-content">
+              Перейти к основному содержимому
+            </a>
             <Header />
-            <main className={styles.content}>
+            <main className={styles.content} id="main-content" tabIndex={-1}>
               <AppRouter />
             </main>
             <Footer />

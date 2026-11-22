@@ -1,4 +1,5 @@
 import { isValidPhoneNumber } from 'libphonenumber-js/max';
+
 import type { TUser } from '@/entities/auth/types';
 import { PHONE_MAX_LENGTH } from '@/shared/lib/phone';
 

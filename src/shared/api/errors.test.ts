@@ -1,5 +1,6 @@
 import { AxiosError, AxiosHeaders } from 'axios';
 import { expect, it } from 'vitest';
+
 import { getErrorMessage } from './errors';
 
 it.each([

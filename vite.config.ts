@@ -35,8 +35,6 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       outDir: 'build',
-      // Preserve the browser support used by Vite 7.
-      target: ['chrome107', 'edge107', 'firefox104', 'safari16'],
     },
     server: {
       port: 3000, // Бек принимает кросс запросы только на порту 3000. Кто не согласен, ругайтесь с ними :)

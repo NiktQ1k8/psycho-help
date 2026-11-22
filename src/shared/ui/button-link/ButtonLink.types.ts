@@ -36,4 +36,6 @@ type TButtonLinkRouterProps = Omit<LinkProps, keyof TButtonLinkStyleProps> &
   };
 
 export type TButtonLinkProps =
-  TButtonLinkButtonProps | TButtonLinkAnchorProps | TButtonLinkRouterProps;
+  | TButtonLinkButtonProps
+  | TButtonLinkAnchorProps
+  | TButtonLinkRouterProps;

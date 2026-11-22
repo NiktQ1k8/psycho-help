@@ -1,0 +1,27 @@
+glob_matcher: doublestar
+output: [summary, success, failure, skips]
+
+pre-commit:
+  piped: true
+  jobs:
+    - name: ESLint
+      glob: '**/*.{js,cjs,mjs,ts,tsx}'
+      run: node_modules/.bin/eslint --fix -- {staged_files}
+      stage_fixed: true
+    - name: Stylelint
+      glob: '**/*.{css,scss}'
+      run: node_modules/.bin/stylelint --fix -- {staged_files}
+      stage_fixed: true
+    - name: Oxfmt
+      run: node_modules/.bin/oxfmt --write --no-error-on-unmatched-pattern -- {staged_files}
+      stage_fixed: true
+    - name: Parallel checks
+      group:
+        parallel: true
+        jobs:
+          - name: TypeScript
+            run: npm run typecheck
+          - name: Vitest
+            run: npm run test:run
+          - name: Build
+            run: npm run build

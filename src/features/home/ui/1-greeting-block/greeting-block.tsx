@@ -2,6 +2,7 @@ import { BookingForm } from '@/features/booking-form/ui/BookingForm/BookingForm'
 import GreetingDesktop from '@/features/home/ui/1-greeting-block/img/greeting-desktop.png';
 import GreetingMobile from '@/features/home/ui/1-greeting-block/img/greeting-mobile.png';
 import GreetingTablet from '@/features/home/ui/1-greeting-block/img/greeting-tablet.png';
+
 import styles from './GreetingBlock.module.scss';
 
 const GreetingBlock = () => {

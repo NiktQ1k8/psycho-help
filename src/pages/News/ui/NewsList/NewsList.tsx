@@ -1,6 +1,8 @@
 import type { TNews } from '@/entities/news/types';
-import styles from './NewsList.module.scss';
+
 import { NewsCard } from './components/NewsCard/NewsCard';
+
+import styles from './NewsList.module.scss';
 
 interface INewsListProps {
   news: TNews[];

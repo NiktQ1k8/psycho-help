@@ -1,4 +1,5 @@
 import DOMPurify from 'dompurify';
+
 import { HTML_SANITIZE_CONFIG } from '@/shared/lib/html';
 
 export const getArticlePreview = (html: string) => {

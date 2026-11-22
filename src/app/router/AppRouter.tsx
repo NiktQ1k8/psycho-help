@@ -1,9 +1,11 @@
 import { Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { useAppContext } from '@/app/context';
+
+import { useAppContext } from '@/app/context/app-context';
 import { useAuth } from '@/entities/auth/model/useAuth';
 import { SLUG } from '@/shared/config/slug';
-import { Loader } from '@/shared/ui';
+import { Loader } from '@/shared/ui/loader/loader';
+
 import { routes } from './routes';
 
 const ScrollToTop = () => {
@@ -14,7 +16,7 @@ const ScrollToTop = () => {
   return null;
 };
 
-const AppRouter = () => {
+export const AppRouter = () => {
   const isAuth = useAuth((state) => state.isAuth);
   const { isAppLoading } = useAppContext();
 
@@ -38,5 +40,3 @@ const AppRouter = () => {
     </>
   );
 };
-
-export default AppRouter;

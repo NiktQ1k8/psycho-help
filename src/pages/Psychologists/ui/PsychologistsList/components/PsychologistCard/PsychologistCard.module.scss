@@ -1,0 +1,128 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+
+  height: 100%;
+  padding: 12px 12px 30px;
+  border: 1px solid var(--border-neutral-base);
+  border-radius: 20px;
+
+  color: var(--labels-neutral-primary);
+  text-decoration: none;
+
+  background-color: var(--backgrounds-neutral-primary);
+
+  transition: border-color 0.3s;
+
+  &:focus-visible {
+    outline: 2px solid var(--border-brand-strong);
+    outline-offset: 4px;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--border-brand-strong);
+    }
+  }
+}
+
+.photo {
+  flex: 0 0 auto;
+
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  margin-bottom: 4px;
+  border-radius: 12px;
+
+  object-fit: cover;
+}
+
+.info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.name {
+  @include header(4);
+
+  margin-bottom: 4px;
+}
+
+.speciality,
+.experience,
+.consultationAreas {
+  @include text-large;
+}
+
+.experience,
+.consultationAreas {
+  color: var(--labels-neutral-secondary);
+}
+
+.consultation {
+  display: block;
+  margin-top: 15px;
+}
+
+.consultationLabel {
+  @include header(5);
+
+  margin-bottom: 2px;
+}
+
+@media (width <= 1150px) {
+  .speciality,
+  .experience,
+  .consultationAreas {
+    @include text-medium;
+  }
+
+  .consultationLabel {
+    @include text-large;
+  }
+}
+
+@include mobile {
+  .root {
+    flex-direction: row;
+    align-items: center;
+    padding: 24px 10px;
+  }
+
+  .photo {
+    width: 104px;
+    margin-bottom: 0;
+    border-radius: 20px;
+  }
+
+  .info {
+    padding-inline: 8px;
+  }
+
+  .consultation {
+    display: none;
+    margin-top: 0;
+  }
+}
+
+[data-theme='dark'] {
+  .root {
+    color: var(--labels-neutral-inverted-primary);
+    background-color: var(--backgrounds-neutral-inverted);
+  }
+
+  .experience,
+  .consultationAreas {
+    color: color-mix(
+      in oklab,
+      var(--labels-neutral-secondary),
+      var(--labels-neutral-inverted-primary)
+    );
+  }
+
+  .photo {
+    background-color: var(--fills-neutral-primary);
+  }
+}

@@ -1,10 +1,13 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
+
 import { testQueries } from '@/entities/test/api/queries';
 import { getRequestErrorMessage } from '@/shared/api/errors';
 import { ButtonLink } from '@/shared/ui/button-link/ButtonLink';
+
 import { useLoadMore } from '../../model/useLoadMore';
-import styles from './TestsList.module.scss';
 import { TestCard } from './components/TestCard/TestCard';
+
+import styles from './TestsList.module.scss';
 
 export const TestsList = () => {
   const catalog = useInfiniteQuery(testQueries.list());

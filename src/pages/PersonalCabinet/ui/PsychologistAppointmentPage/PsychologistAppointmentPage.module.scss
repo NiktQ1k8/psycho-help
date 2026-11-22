@@ -14,7 +14,7 @@
   top: calc(var(--header-height) + 40px);
   height: fit-content;
 
-  @media (height <= 900px), (width <= 1024px) {
+  @media (height <= 900px), (width <= $breakpoint-desktop) {
     position: static;
   }
 }
@@ -107,11 +107,13 @@
 
 .infoValue,
 .infoValueGrid {
-  padding: 12px;
-
   @include text-medium;
 
   color: var(--labels-neutral-primary);
+}
+
+.infoValueGrid {
+  padding: 12px;
 }
 
 .actionHint {
@@ -128,17 +130,6 @@
   @include text-medium;
 
   color: var(--labels-neutral-secondary);
-}
-
-.contactActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.contactError {
-  margin-top: 12px;
 }
 
 .resetScheduleButton {
@@ -188,8 +179,7 @@
   border-radius: 4px;
 }
 
-.timePicker {
-  width: 100%;
+.timeSelect {
   height: 50px;
 }
 
@@ -198,7 +188,8 @@
 }
 
 .venueInput,
-.textarea {
+.textarea,
+.timeSelect {
   width: 100%;
   min-width: 0;
   padding: 8px 12px;
@@ -270,7 +261,7 @@
   }
 }
 
-@media (width <= 1024px) {
+@include tablet {
   .page {
     display: flex;
     flex-direction: column;
@@ -311,7 +302,8 @@
 
 [data-theme='dark'] {
   .venueInput,
-  .textarea {
+  .textarea,
+  .timeSelect {
     color: var(--labels-neutral-inverted-primary);
     background-color: var(--backgrounds-neutral-inverted);
   }
@@ -327,7 +319,7 @@
   .infoValue,
   .fieldHint {
     color: color-mix(
-      in srgb,
+      in oklab,
       var(--labels-neutral-secondary),
       var(--labels-neutral-inverted-primary)
     );

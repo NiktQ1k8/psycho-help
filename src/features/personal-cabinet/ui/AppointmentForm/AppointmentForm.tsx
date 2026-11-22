@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert, App, Button, Result } from 'antd';
 import { isAxiosError } from 'axios';
 import clsx from 'clsx';
 import type { DateTime } from 'luxon';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+
 import {
   appointmentQueryKey,
   createAppointment,
@@ -24,12 +25,15 @@ import { getRequestErrorMessage } from '@/shared/api/errors';
 import altPhoto from '@/shared/assets/images/altPhotos/User_Accounts_alt.png';
 import Arrow from '@/shared/assets/images/appointments/arrow.svg?react';
 import { moscowDate, toApiDate } from '@/shared/lib/date-time';
+import { getImageSrc } from '@/shared/lib/getImageSrc';
 import { BackButton } from '@/shared/ui/back-button/BackButton';
 import { DatePicker } from '@/shared/ui/date-picker/MoscowDatePicker';
-import Loader from '@/shared/ui/loader/loader';
+import { Loader } from '@/shared/ui/loader/loader';
+
 import './AppointmentForm.antd.scss';
-import styles from './AppointmentForm.module.scss';
 import privacyFile from './assets/Privacy_police.pdf';
+
+import styles from './AppointmentForm.module.scss';
 
 export const AppointmentForm = () => {
   const { message } = App.useApp();
@@ -466,7 +470,7 @@ export const AppointmentForm = () => {
                       key={currentTherapist.id || currentTherapist.photo}
                       src={
                         currentTherapist.photo
-                          ? `${import.meta.env.VITE_REACT_APP_IMAGE_URL}${currentTherapist.photo}`
+                          ? getImageSrc(currentTherapist.photo)
                           : altPhoto
                       }
                       onError={(event) => {
@@ -657,13 +661,13 @@ export const AppointmentForm = () => {
 
           <div className={styles.field}>
             <label className={styles.label} htmlFor="booking-reason">
-              Ваш запрос
+              Опишите вашу проблему
             </label>
             <textarea
               className={styles.textarea}
               id="booking-reason"
               maxLength={2000}
-              placeholder="Опишите вашу проблему"
+              placeholder="Ваш запрос"
               value={appointment.reason ?? ''}
               onChange={(e) => setAppointment({ reason: e.target.value })}
             />
@@ -689,12 +693,13 @@ export const AppointmentForm = () => {
             <label className={styles.label} htmlFor="booking-emergency-contact">
               Экстренный контакт (необязательно)
             </label>
-            <textarea
-              className={styles.textarea}
+            <input
+              className={styles.input}
               aria-describedby="booking-emergency-contact-hint"
               id="booking-emergency-contact"
               maxLength={512}
               placeholder="Например, мама Анна, +7 999 123-45-67"
+              type="text"
               value={appointment.emergency_contact ?? ''}
               onChange={(event) =>
                 setAppointment({ emergency_contact: event.target.value })
@@ -744,7 +749,7 @@ export const AppointmentForm = () => {
             />
           )}
           <div className={styles.results__info}>
-            <h3 className={styles.results__title}>Запись</h3>
+            <h1 className={styles.results__title}>Запись</h1>
 
             <p className={styles.results__text}>
               <span

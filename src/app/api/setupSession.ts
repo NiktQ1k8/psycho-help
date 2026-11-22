@@ -1,10 +1,12 @@
 import { isAxiosError } from 'axios';
 import type { InternalAxiosRequestConfig } from 'axios';
+
 import { refreshSession } from '@/entities/auth/api';
 import { useAuth } from '@/entities/auth/model/useAuth';
 import { useAuthDrafts } from '@/features/auth/model/auth-drafts';
 import { useAppointmentBooking } from '@/features/personal-cabinet/model/appointment-booking';
 import { useCabinetDrafts } from '@/features/personal-cabinet/model/cabinet-drafts';
+import { useMedicalNoteDrafts } from '@/features/personal-cabinet/model/medical-note-drafts';
 import { usePsychologistDrafts } from '@/features/personal-cabinet/model/psychologist-drafts';
 import { usePsychologistView } from '@/features/personal-cabinet/model/psychologist-view';
 import { useResourceAttempts } from '@/features/resource-questionnaire/model/attempts';
@@ -16,6 +18,10 @@ export const setupSession = () => {
   const unsubscribe = useAuth.subscribe((state, previous) => {
     if (state.user?.id !== previous.user?.id) {
       useAuthDrafts.setState(useAuthDrafts.getInitialState(), true);
+      useMedicalNoteDrafts.setState(
+        useMedicalNoteDrafts.getInitialState(),
+        true,
+      );
       if (previous.user) {
         useResourceAttempts.getState().clearUserDrafts(previous.user.id);
       }

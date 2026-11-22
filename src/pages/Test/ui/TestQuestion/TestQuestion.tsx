@@ -1,35 +1,47 @@
 import { useEffect, useId, useRef, useState } from 'react';
+
 import { getTestImageSrc } from '@/entities/test/api/tests';
 import type { TTestAnswer, TTestQuestion } from '@/entities/test/types';
-import questionnaire from '@/features/resource-questionnaire/ui/Questionnaire/Questionnaire.module.scss';
 import { ButtonLink } from '@/shared/ui/button-link/ButtonLink';
+
+import questionnaire from '@/features/resource-questionnaire/ui/Questionnaire/Questionnaire.module.scss';
 
 interface ITestQuestionProps {
   question: TTestQuestion;
-  draft?: TTestAnswer;
+  questionCount?: number;
+  answer?: TTestAnswer;
   error?: string;
+  isAnswered: boolean;
   isSaving: boolean;
   onBack: () => void;
   onChange: (answer: TTestAnswer) => void;
-  onSave: (answer: TTestAnswer) => void;
+  onNext: () => void;
 }
 
 export const TestQuestion = ({
   question,
-  draft,
+  questionCount,
+  answer,
   error,
+  isAnswered,
   isSaving,
   onBack,
   onChange,
-  onSave,
+  onNext,
 }: ITestQuestionProps) => {
   const name = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [imageFailed, setImageFailed] = useState(false);
-  const text = draft && 'answer' in draft ? draft.answer : '';
-  const selected = draft && 'option_ids' in draft ? draft.option_ids : [];
-  const canSave =
-    question.type === 'text' ? !!text.trim() : selected.length > 0;
+  const text = answer && 'answer' in answer ? answer.answer : '';
+  const selected = answer && 'option_ids' in answer ? answer.option_ids : [];
+  const canContinue =
+    isAnswered ||
+    (question.type === 'text' ? !!text.trim() : selected.length > 0);
+  const hint = isAnswered
+    ? 'Ответ сохранён'
+    : question.type === 'multiple_choice'
+      ? 'Выберите один или несколько вариантов'
+      : undefined;
 
   useEffect(() => {
     headingRef.current?.focus();
@@ -41,22 +53,17 @@ export const TestQuestion = ({
       aria-labelledby={`${name}-question`}
       onSubmit={(event) => {
         event.preventDefault();
-        if (!canSave || isSaving) return;
-        onSave(
-          question.type === 'text'
-            ? { answer: text }
-            : { option_ids: selected },
-        );
+        if (canContinue && !isSaving) onNext();
       }}
     >
       <span className={questionnaire.counter} id={`${name}-counter`}>
-        Вопрос {question.position}
+        {questionCount
+          ? `${question.position} из ${questionCount}`
+          : `Вопрос ${question.position}`}
       </span>
       <fieldset
         className={questionnaire.fieldset}
-        aria-describedby={
-          question.type === 'multiple_choice' ? `${name}-hint` : undefined
-        }
+        aria-describedby={hint ? `${name}-hint` : undefined}
         disabled={isSaving}
       >
         <legend>
@@ -81,6 +88,11 @@ export const TestQuestion = ({
               onError={() => setImageFailed(true)}
             />
           ))}
+        {hint && (
+          <p className={questionnaire.hint} id={`${name}-hint`}>
+            {hint}
+          </p>
+        )}
         {question.type === 'text' ? (
           <label>
             <span className={questionnaire.customAnswer}>Ваш ответ</span>
@@ -88,7 +100,8 @@ export const TestQuestion = ({
               className={questionnaire.textarea}
               maxLength={10000}
               placeholder="Напишите свой ответ"
-              required
+              readOnly={isAnswered}
+              required={!isAnswered}
               rows={4}
               value={text}
               onChange={(event) => onChange({ answer: event.target.value })}
@@ -96,16 +109,12 @@ export const TestQuestion = ({
           </label>
         ) : (
           <div className={questionnaire.options}>
-            {question.type === 'multiple_choice' && (
-              <p className={questionnaire.hint} id={`${name}-hint`}>
-                Выберите один или несколько вариантов
-              </p>
-            )}
             {question.options.map((option) => (
               <label className={questionnaire.option} key={option.id}>
                 <input
                   className={questionnaire.input}
                   checked={selected.includes(option.id)}
+                  disabled={isAnswered}
                   name={name}
                   required={question.type === 'single_choice'}
                   type={
@@ -137,7 +146,12 @@ export const TestQuestion = ({
       <div className={questionnaire.buttons}>
         <ButtonLink
           className={questionnaire.button}
-          aria-label="Назад к описанию теста"
+          aria-label={
+            question.position === 1
+              ? 'Назад к описанию теста'
+              : 'Назад к предыдущему вопросу'
+          }
+          disabled={isSaving}
           variant="secondary"
           onClick={onBack}
         >
@@ -145,7 +159,7 @@ export const TestQuestion = ({
         </ButtonLink>
         <ButtonLink
           className={questionnaire.button}
-          disabled={!canSave || isSaving}
+          disabled={!canContinue || isSaving}
           type="submit"
         >
           {isSaving ? 'Ждите…' : 'Далее'}

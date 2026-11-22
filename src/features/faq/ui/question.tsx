@@ -1,8 +1,10 @@
 import clsx from 'clsx';
+
 import ButtonIcon from '@/shared/assets/images/main/question/button.svg?react';
+
 import styles from './Question.module.scss';
 
-const Question = ({
+export const Question = ({
   id,
   ask,
   answer,
@@ -28,5 +30,3 @@ const Question = ({
     </div>
   );
 };
-
-export default Question;

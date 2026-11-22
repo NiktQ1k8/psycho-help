@@ -1,13 +1,16 @@
+import clsx from 'clsx';
 import { useId, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import clsx from 'clsx';
+
 import { useAuth } from '@/entities/auth/model/useAuth';
-import ModalWindow from '@/features/auth/modal/modal';
+import { ModalWindow } from '@/features/auth/modal/modal';
 import { useAppointmentBooking } from '@/features/personal-cabinet/model/appointment-booking';
 import { SLUG } from '@/shared/config/slug';
 import { ButtonLink } from '@/shared/ui/button-link/ButtonLink';
+
 import OfflineIcon from '../../assets/offline.svg?react';
 import OnlineIcon from '../../assets/online.svg?react';
+
 import styles from './BookingForm.module.scss';
 
 export const BookingForm = () => {

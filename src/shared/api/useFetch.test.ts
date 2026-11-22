@@ -1,7 +1,8 @@
-import { useEffect } from 'react';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { AxiosError, AxiosHeaders } from 'axios';
+import { useEffect } from 'react';
 import { expect, it, vi } from 'vitest';
+
 import { useFetch } from './useFetch';
 
 it('использует актуальный запрос и формат ошибки без смены fetching', async () => {

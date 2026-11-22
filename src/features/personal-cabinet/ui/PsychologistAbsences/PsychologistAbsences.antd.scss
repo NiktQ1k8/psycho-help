@@ -1,4 +1,4 @@
-@media (width <= 633px) {
+@include mobile {
   [data-psychologist-absence-calendar] {
     .ant-picker-panels,
     .ant-picker-datetime-panel {

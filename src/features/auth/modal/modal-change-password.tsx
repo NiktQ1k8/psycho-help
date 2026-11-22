@@ -1,15 +1,18 @@
-import { useState } from 'react';
 import { Input } from 'antd';
+import { useState } from 'react';
+
 import { authApi } from '@/entities/auth/api';
 import { getAuthErrorMessage } from '@/entities/auth/model/auth-errors';
 import { validatePassword } from '@/entities/auth/model/profile-form';
 import { useFetch } from '@/shared/api/useFetch';
+
 import type { TAuthModalProps } from '../model/modal-types';
+
 import styles from './Modal.module.scss';
 
 type TProps = TAuthModalProps & { token?: string };
 
-const ModalChangePassword = ({
+export const ModalChangePassword = ({
   setWindow,
   isOpen,
   setModalOpen,
@@ -185,5 +188,3 @@ const ModalChangePassword = ({
     </div>
   );
 };
-
-export default ModalChangePassword;

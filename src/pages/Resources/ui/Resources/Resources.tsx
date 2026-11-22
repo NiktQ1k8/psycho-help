@@ -1,8 +1,10 @@
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
+
 import { SLUG } from '@/shared/config/slug';
 import { usePageTitle } from '@/shared/hooks/usePageTitle';
 import { optionalSessionStorage } from '@/shared/lib/session-storage';
+
 import {
   RESOURCES_ENTITY_STORAGE_KEY,
   ResourceEntities,
@@ -13,6 +15,7 @@ import { ResourcesHero } from '../ResourcesHero/ResourcesHero';
 import { type ITab, ResourcesTabs } from '../ResourcesTabs/ResourcesTabs';
 import { SurveysList } from '../SurveysList/SurveysList';
 import { TestsList } from '../TestsList/TestsList';
+
 import styles from './Resources.module.scss';
 
 const TABS: ITab[] = [

@@ -1,9 +1,12 @@
+import clsx from 'clsx';
 import type { CSSProperties } from 'react';
 import { Link, type LinkProps, useNavigate } from 'react-router-dom';
-import clsx from 'clsx';
+
 import { SLUG } from '@/shared/config/slug';
-import styles from './BackButton.module.scss';
+
 import ChevronLeft from './assets/chevron-left.svg?react';
+
+import styles from './BackButton.module.scss';
 
 type TBackButtonProps = {
   text?: string;
@@ -42,7 +45,7 @@ export const BackButton = ({
   );
   const classNames = clsx(styles.backButton, className);
 
-  if (to !== undefined) {
+  if (to) {
     return (
       <Link className={classNames} style={style} to={to} onClick={onClick}>
         {content}

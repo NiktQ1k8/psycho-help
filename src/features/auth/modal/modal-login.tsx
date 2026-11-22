@@ -1,20 +1,27 @@
 import { type ChangeEvent, useId, useState } from 'react';
+
 import { getAuthErrorMessage } from '@/entities/auth/model/auth-errors';
 import { validateProfileField } from '@/entities/auth/model/profile-form';
 import { useAuth } from '@/entities/auth/model/useAuth';
 import { useAuthDrafts } from '@/features/auth/model/auth-drafts';
 import { useFetch } from '@/shared/api/useFetch';
+
 import type { TAuthModalProps } from '../model/modal-types';
-import styles from './Modal.module.scss';
 import EyeIcon from './icons/Eye.svg?react';
 import EyeOffIcon from './icons/EyeOff.svg?react';
+
+import styles from './Modal.module.scss';
 
 const INITIAL_FORM_VALUE = {
   email: '',
   password: '',
 };
 
-const ModalLogin = ({ setWindow, isOpen, setModalOpen }: TAuthModalProps) => {
+export const ModalLogin = ({
+  setWindow,
+  isOpen,
+  setModalOpen,
+}: TAuthModalProps) => {
   const fieldId = useId();
   const email = useAuthDrafts((state) => state.loginEmail);
   const setEmail = useAuthDrafts((state) => state.setLoginEmail);
@@ -207,5 +214,3 @@ const ModalLogin = ({ setWindow, isOpen, setModalOpen }: TAuthModalProps) => {
     </div>
   );
 };
-
-export default ModalLogin;

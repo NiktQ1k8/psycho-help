@@ -4,7 +4,10 @@ import {
   UserOutlined,
 } from '@ant-design/icons';
 import clsx from 'clsx';
+
+import { AppointmentStatusTag } from '@/entities/appointment/status';
 import type { TAppointmentStatus } from '@/entities/appointment/types';
+
 import styles from './AppointmentCard.module.scss';
 
 interface IAppointmentCardProps {
@@ -25,7 +28,11 @@ interface IAppointmentCardProps {
 const getStatusConfig = (status?: TAppointmentStatus) => {
   switch (status) {
     case 'cancelled':
-      return { text: 'Отменено', dotClass: styles.dotDanger };
+    case 'no_show':
+      return {
+        text: AppointmentStatusTag.cancelled.text,
+        dotClass: styles.dotDanger,
+      };
     case 'done':
       return { text: 'Завершено', dotClass: styles.dotNeutral };
     default:

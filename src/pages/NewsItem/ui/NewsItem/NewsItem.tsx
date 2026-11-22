@@ -1,16 +1,18 @@
-import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Result } from 'antd';
 import DOMPurify from 'dompurify';
+import { useParams } from 'react-router-dom';
+
 import { newsQueries } from '@/entities/news/api/queries';
 import { SLUG } from '@/shared/config/slug';
 import { moscowDate } from '@/shared/lib/date-time';
 import { getImageSrc } from '@/shared/lib/getImageSrc';
-import { BackButton } from '@/shared/ui/back-button/BackButton';
 import ChevronLeft from '@/shared/ui/back-button/assets/chevron-left.svg?react';
+import { BackButton } from '@/shared/ui/back-button/BackButton';
 import { ButtonLink } from '@/shared/ui/button-link/ButtonLink';
 import { Gallery } from '@/shared/ui/gallery/Gallery';
-import Loader from '@/shared/ui/loader/loader';
+import { Loader } from '@/shared/ui/loader/loader';
+
 import styles from './NewsItem.module.scss';
 
 export const NewsItem = () => {

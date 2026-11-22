@@ -1,10 +1,11 @@
 import { EXTERNAL_LINKS } from '@/shared/config/externalLinks';
+
 // import Max from '../assets/max.svg?react';
 import Tg from '../assets/tg.svg?react';
 import Vk from '../assets/vk.svg?react';
-import type { location, social } from './types';
+import type { TSocial, location } from './types';
 
-export const socials: social[] = [
+export const socials: TSocial[] = [
   // { icon: Max, link: EXTERNAL_LINKS.MAX },
   { icon: Vk, link: EXTERNAL_LINKS.VK },
   { icon: Tg, link: EXTERNAL_LINKS.TG },

@@ -1,28 +1,28 @@
 .card {
   display: flex;
-  gap: 2.4rem;
+  gap: 24px;
   align-items: center;
   justify-content: space-between;
 
-  margin-bottom: 2rem;
-  padding: 2rem;
-  border-radius: 1.6rem;
+  margin-bottom: 20px;
+  padding: 20px;
+  border-radius: 16px;
 
   background-color: var(--backgrounds-neutral-secondary);
 
-  @media (width <= 633px) {
+  @include mobile {
     flex-direction: column;
-    padding: 2.4rem;
+    padding: 24px;
     text-align: center;
   }
 }
 
 .content {
-  max-width: 44.2rem;
+  max-width: 442px;
 }
 
 .title {
-  margin: 0 0 1.2rem;
+  margin: 0 0 12px;
 
   @include header(4);
 
@@ -30,7 +30,7 @@
 }
 
 .text {
-  margin: 0 0 3.6rem;
+  margin: 0 0 36px;
 
   @include text-large;
 
@@ -39,7 +39,7 @@
 
 .button {
   display: inline-flex;
-  padding: 1.6rem 5.2rem;
+  padding: 16px 52px;
 }
 
 .illustration {
@@ -47,8 +47,8 @@
 }
 
 .image {
-  width: 16.8rem;
-  height: 19.7rem;
+  width: 168px;
+  height: 197px;
   object-fit: contain;
 }
 

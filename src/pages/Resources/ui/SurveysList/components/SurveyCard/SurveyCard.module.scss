@@ -60,7 +60,7 @@
   margin: 0 15px;
 }
 
-@media (width <= 1023px) {
+@include tablet {
   .root {
     padding: 10px 8px 16px;
   }
@@ -86,7 +86,7 @@
 
   .text {
     color: color-mix(
-      in srgb,
+      in oklab,
       var(--labels-neutral-inverted-primary),
       var(--labels-neutral-tetriary)
     );

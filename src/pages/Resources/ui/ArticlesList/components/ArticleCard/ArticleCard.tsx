@@ -4,6 +4,7 @@ import articleCover from '@/shared/assets/images/resources/article-cover.jpg';
 import { SLUG } from '@/shared/config/slug';
 import { moscowDate } from '@/shared/lib/date-time';
 import { ButtonLink } from '@/shared/ui/button-link/ButtonLink';
+
 import styles from './ArticleCard.module.scss';
 
 interface IArticleCardProps {

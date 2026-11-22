@@ -1,10 +1,11 @@
 import type { TSurveyPreview } from '@/entities/survey/types';
-import ModalWindow from '@/features/auth/modal/modal';
+import { ModalWindow } from '@/features/auth/modal/modal';
 import { useAuthNavigation } from '@/features/auth/model/useAuthNavigation';
 import cover from '@/shared/assets/images/resources/test-cover.png';
 import { SLUG } from '@/shared/config/slug';
 import { ButtonLink } from '@/shared/ui/button-link/ButtonLink';
 import { QuestionnaireMeta } from '@/shared/ui/questionnaire-meta/QuestionnaireMeta';
+
 import styles from './SurveyCard.module.scss';
 
 type TProps = {

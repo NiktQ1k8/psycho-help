@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
+
 import type { TUser } from '@/entities/auth/types';
-import type { TRoleCode } from '@/entities/role/types';
 import { AppointmentForm } from '@/features/personal-cabinet/ui/AppointmentForm/AppointmentForm';
 import { PersonalData } from '@/features/personal-cabinet/ui/PersonalData/PersonalData';
 import { MedicalRecords } from '@/pages/PersonalCabinet/ui/MedicalRecords/MedicalRecords';
 import { PsychologistAppointments } from '@/pages/PersonalCabinet/ui/PsychologistAppointments/PsychologistAppointments';
-import { Dashboard } from '../ui/Dashboard/Dashboard';
+
+import { PsychologistDashboard } from '../ui/Dashboard/components/PsychologistDashboard/PsychologistDashboard';
+import { UserDashboard } from '../ui/Dashboard/components/UserDashboard/UserDashboard';
 
 export type TTabId =
   | 'main'
@@ -14,27 +16,19 @@ export type TTabId =
   | 'medicalRecords'
   | 'profile';
 
-export interface ITabRenderProps {
-  user: TUser;
-  primaryRoleCode: TRoleCode;
-}
-
 export interface ITabConfig {
   id: TTabId;
   label: string;
-  render: (props: ITabRenderProps) => ReactNode;
+  render: (user: TUser) => ReactNode;
 }
 
-export const roleBasedTabs: Record<string, ITabConfig[]> = {
+const roleBasedTabs: Record<'user' | 'psychologist', ITabConfig[]> = {
   user: [
     {
       id: 'main',
       label: 'Главная',
-      render: ({ user, primaryRoleCode }) => (
-        <Dashboard
-          role={primaryRoleCode}
-          userName={user.first_name || 'Пользователь'}
-        />
+      render: (user) => (
+        <UserDashboard userName={user.first_name || 'Пользователь'} />
       ),
     },
     {
@@ -45,19 +39,14 @@ export const roleBasedTabs: Record<string, ITabConfig[]> = {
     {
       id: 'profile',
       label: 'Профиль',
-      render: ({ user }) => <PersonalData key={user.id} user={user} />,
+      render: (user) => <PersonalData key={user.id} user={user} />,
     },
   ],
   psychologist: [
     {
       id: 'main',
       label: 'Главная',
-      render: ({ user, primaryRoleCode }) => (
-        <Dashboard
-          role={primaryRoleCode}
-          userName={user.first_name || 'Пользователь'}
-        />
-      ),
+      render: () => <PsychologistDashboard />,
     },
     {
       id: 'psychologistAppointments',
@@ -67,32 +56,16 @@ export const roleBasedTabs: Record<string, ITabConfig[]> = {
     {
       id: 'profile',
       label: 'Профиль',
-      render: ({ user }) => <PersonalData key={user.id} user={user} />,
+      render: (user) => <PersonalData key={user.id} user={user} />,
     },
     {
       id: 'medicalRecords',
       label: 'Карты консультируемых',
-      render: () => <MedicalRecords />,
+      render: (user) => <MedicalRecords staffId={user.id} />,
     },
   ],
 };
 
-export const defaultTabForRole: Record<string, TTabId> = {
-  user: 'main',
-  psychologist: 'main',
-  admin: 'main',
-  content_manager: 'main',
-};
-
-export function getTabsForRole(roleCode: string): ITabConfig[] {
-  // Временно общий кабинет для психолога, администратора и контент-менеджера.
-  const tabRole =
-    roleCode === 'admin' || roleCode === 'content_manager'
-      ? 'psychologist'
-      : roleCode;
-  return roleBasedTabs[tabRole] || roleBasedTabs.user;
-}
-
-export function getDefaultTabForRole(roleCode: string): TTabId {
-  return defaultTabForRole[roleCode] || 'main';
+export function getTabsForRole(role: 'user' | 'psychologist'): ITabConfig[] {
+  return roleBasedTabs[role];
 }

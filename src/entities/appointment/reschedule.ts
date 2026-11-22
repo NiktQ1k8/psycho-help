@@ -1,4 +1,5 @@
 import { moscowDate } from '@/shared/lib/date-time';
+
 import type { TAppointmentReschedule } from './types';
 
 export const getRescheduleDescription = (request: TAppointmentReschedule) => {

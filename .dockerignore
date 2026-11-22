@@ -1,18 +1,19 @@
-.git
-.github
-.husky
-node_modules
-build
-coverage
-test-results
-.env
-.env.local
-.env.*.local
-.env.production
-.env.stand
-.vscode
-.idea
-README.md
+/.git/
+/.github/
+/.husky/
+/lefthook.yml
 
-# local database backups and demo data
+/node_modules/
+/build/
+
+**/.env
+**/.env.*
 /.local-data/
+**/stand.crt
+**/stand.key
+
+/AGENTS.md
+/README.md
+/deploy/
+/scripts/
+/docker-compose.stand.yml

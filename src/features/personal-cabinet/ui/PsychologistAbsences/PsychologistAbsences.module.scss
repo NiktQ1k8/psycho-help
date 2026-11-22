@@ -132,6 +132,12 @@
   overflow-wrap: anywhere;
 }
 
+@include mobile {
+  .form {
+    padding: 16px;
+  }
+}
+
 [data-theme='dark'] {
   .section {
     color: var(--labels-neutral-inverted-primary);
@@ -139,15 +145,9 @@
 
   .hint {
     color: color-mix(
-      in srgb,
-      var(--labels-neutral-inverted-primary) 70%,
+      in oklab,
+      var(--labels-neutral-inverted-primary),
       transparent
     );
-  }
-}
-
-@media (width <= 633px) {
-  .form {
-    padding: 16px;
   }
 }

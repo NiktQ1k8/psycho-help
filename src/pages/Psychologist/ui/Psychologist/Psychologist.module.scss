@@ -1,0 +1,232 @@
+.root {
+  width: calc(100% - 48px);
+  max-width: 1200px;
+  margin: 74px auto 148px;
+}
+
+.profile {
+  margin-top: 60px;
+  padding: 24px;
+  border-radius: 32px;
+
+  color: var(--labels-neutral-primary);
+  overflow-wrap: anywhere;
+
+  background-color: var(--backgrounds-neutral-secondary);
+}
+
+.mainInfo {
+  display: flex;
+  gap: 36px;
+}
+
+.photoColumn {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.photo {
+  display: block;
+
+  width: 244px;
+  height: 267px;
+  border-radius: 16px;
+
+  object-fit: cover;
+}
+
+.bookingButton {
+  width: 100%;
+}
+
+.profile .mobileBookingButton {
+  display: none;
+}
+
+.info {
+  min-width: 0;
+}
+
+.name {
+  @include header(3);
+}
+
+.infoBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  & + & {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border-neutral-base);
+  }
+}
+
+.qual,
+.exp {
+  @include text-large;
+}
+
+.office,
+.sectionText {
+  @include text-medium;
+}
+
+.exp,
+.office,
+.sectionText {
+  color: var(--labels-neutral-secondary);
+}
+
+.consultAreas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  max-width: 467px;
+  margin-top: 4px;
+
+  list-style: none;
+}
+
+.consultArea {
+  padding: 4px 16px;
+  border: 1px solid var(--border-neutral-base);
+  border-radius: 16px;
+  color: var(--labels-neutral-secondary);
+}
+
+.infoOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.infoButton {
+  @include text-large-button;
+
+  cursor: pointer;
+
+  padding: 4px 16px;
+  border: none;
+  border-radius: 16px;
+
+  color: inherit;
+
+  background: none;
+
+  &[aria-pressed='true'] {
+    color: var(--labels-neutral-inverted-primary);
+    background-color: var(--interactive-neutral-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--border-brand-strong);
+    outline-offset: 2px;
+  }
+}
+
+.sectionText {
+  margin-top: 24px;
+  white-space: pre-wrap;
+}
+
+@media (width <= 768px) {
+  .photo {
+    width: 208px;
+    height: 228px;
+  }
+}
+
+@include mobile {
+  .root {
+    width: calc(100% - 28px);
+    margin-top: 21px;
+  }
+
+  .profile {
+    margin-top: 48px;
+    padding: 0;
+    background-color: transparent;
+  }
+
+  .mainInfo {
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .profile .bookingButton {
+    display: none;
+  }
+
+  .profile .mobileBookingButton {
+    display: flex;
+    width: 100%;
+    min-height: 56px;
+    margin-top: 24px;
+  }
+
+  .photo {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+  }
+
+  .infoButton {
+    @include text-small;
+  }
+
+  .qual,
+  .exp {
+    @include text-medium;
+  }
+
+  .office {
+    @include text-small;
+  }
+}
+
+[data-theme='dark'] {
+  .profile {
+    color: var(--labels-neutral-inverted-primary);
+    background-color: var(--fills-neutral-primary);
+  }
+
+  .exp,
+  .office,
+  .sectionText {
+    color: color-mix(
+      in oklab,
+      var(--labels-neutral-secondary),
+      var(--labels-neutral-inverted-primary)
+    );
+  }
+
+  .infoBlock + .infoBlock,
+  .consultArea {
+    border-color: var(--border-neutral-inverted);
+  }
+
+  .consultArea {
+    color: var(--labels-neutral-inverted-primary);
+  }
+
+  .infoButton[aria-pressed='true'] {
+    color: var(--labels-neutral-primary);
+    background-color: var(--fills-neutral-none);
+  }
+
+  .photo {
+    background-color: var(--fills-neutral-primary);
+  }
+
+  @include mobile {
+    .profile {
+      background-color: transparent;
+    }
+  }
+}

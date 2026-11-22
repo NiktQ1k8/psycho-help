@@ -1,7 +1,9 @@
 import { EXTERNAL_LINKS } from '@/shared/config/externalLinks';
 import { ButtonLink } from '@/shared/ui/button-link/ButtonLink';
-import styles from './NewsBanner.module.scss';
+
 import vk from './assets/vk.svg';
+
+import styles from './NewsBanner.module.scss';
 
 export const NewsBanner = () => {
   return (

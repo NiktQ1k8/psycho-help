@@ -1,10 +1,11 @@
 import type { DateTime } from 'luxon';
 import { create } from 'zustand';
-import type { TAppointmentStatus } from '@/entities/appointment/types';
+
+import type { TAppointmentDisplayStatus } from '@/entities/appointment/status';
 import { moscowDate, toApiDate } from '@/shared/lib/date-time';
 
 export type TSortDirection = 'asc' | 'desc';
-export type TAppointmentStatusFilter = 'all' | TAppointmentStatus;
+export type TAppointmentStatusFilter = 'all' | TAppointmentDisplayStatus;
 export type TFormatFilter = 'all' | 'offline' | 'online';
 
 interface IAppointmentFilters {
@@ -16,12 +17,21 @@ interface IAppointmentFilters {
   statusFilter: TAppointmentStatusFilter;
 }
 
+interface IMedicalRecordFilters {
+  nameQuery: string;
+  groupQuery: string;
+  currentPage: number;
+}
+
 interface IViewState {
   dashboardDate: DateTime | null;
   setDashboardDate: (date: DateTime) => void;
   appointmentFilters: IAppointmentFilters;
-  medicalRecordFilters: { searchQuery: string; currentPage: number };
-  setMedicalRecordSearch: (query: string) => void;
+  medicalRecordFilters: IMedicalRecordFilters;
+  setMedicalRecordSearch: (
+    field: 'nameQuery' | 'groupQuery',
+    query: string,
+  ) => void;
   setMedicalRecordPage: (page: number) => void;
   setCurrentPage: (page: number) => void;
   setSortDirection: (dir: TSortDirection) => void;
@@ -49,7 +59,7 @@ const getDefaultFilters = (): IAppointmentFilters => ({
 
 const getDefaultView = () => ({
   dashboardDate: null,
-  medicalRecordFilters: { searchQuery: '', currentPage: 1 },
+  medicalRecordFilters: { nameQuery: '', groupQuery: '', currentPage: 1 },
   appointmentFilters: {
     ...getDefaultFilters(),
     dateRange: getDefaultAppointmentDateRange(),
@@ -65,8 +75,14 @@ export const usePsychologistView = create<IViewState>((set, get) => {
     ...getDefaultView(),
     setDashboardDate: (date) => set({ dashboardDate: date }),
     resetView: () => set(getDefaultView()),
-    setMedicalRecordSearch: (searchQuery) =>
-      set({ medicalRecordFilters: { searchQuery, currentPage: 1 } }),
+    setMedicalRecordSearch: (field, query) =>
+      set({
+        medicalRecordFilters: {
+          ...get().medicalRecordFilters,
+          [field]: query,
+          currentPage: 1,
+        },
+      }),
     setMedicalRecordPage: (currentPage) =>
       set({
         medicalRecordFilters: { ...get().medicalRecordFilters, currentPage },

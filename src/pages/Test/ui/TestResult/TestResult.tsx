@@ -1,6 +1,8 @@
 import { Fragment, type Ref } from 'react';
+
 import type { TTestAttempt } from '@/entities/test/types';
 import { moscowDate } from '@/shared/lib/date-time';
+
 import styles from './TestResult.module.scss';
 
 interface ITestResultProps {

@@ -1,6 +1,6 @@
-import type { InputHTMLAttributes } from 'react';
 import type { FormatFunction, ParseFunction } from 'input-format';
 import { useInput } from 'input-format/react-hook';
+import type { InputHTMLAttributes } from 'react';
 
 type TNativeInputProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,

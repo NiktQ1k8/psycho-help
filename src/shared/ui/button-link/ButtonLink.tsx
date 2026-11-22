@@ -1,7 +1,9 @@
-import { Link } from 'react-router-dom';
 import clsx from 'clsx';
-import styles from './ButtonLink.module.scss';
+import { Link } from 'react-router-dom';
+
 import type { TButtonLinkProps } from './ButtonLink.types';
+
+import styles from './ButtonLink.module.scss';
 
 export type { TButtonLinkProps } from './ButtonLink.types';
 
@@ -24,7 +26,7 @@ const variantClasses = {
  *
  * @example
  * <ButtonLink type="submit">Сохранить</ButtonLink>
- * <ButtonLink to={SLUG.THERAPISTS}>Специалисты</ButtonLink>
+ * <ButtonLink to={SLUG.PSYCHOLOGISTS}>Специалисты</ButtonLink>
  * <ButtonLink href="/guide.pdf" download>Скачать</ButtonLink>
  */
 export const ButtonLink = ({

@@ -1,8 +1,9 @@
-import { type ReactElement, cloneElement, useRef, useState } from 'react';
 import { Image } from 'antd';
+import { type ReactElement, cloneElement, useRef, useState } from 'react';
 import type { Swiper as TSwiperInstance } from 'swiper';
 import { A11y, Keyboard, Navigation, Pagination } from 'swiper/modules';
 import { Swiper, SwiperSlide } from 'swiper/react';
+
 import styles from './Gallery.module.scss';
 import './Gallery.swiper.scss';
 

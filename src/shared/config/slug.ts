@@ -11,7 +11,7 @@ export const SLUG = {
   RESET_PASSWORD: '/reset-password',
 
   /** Психологи */
-  THERAPISTS: '/therapists',
+  PSYCHOLOGISTS: '/psychologists',
 
   /** Новости */
   NEWS: '/news',

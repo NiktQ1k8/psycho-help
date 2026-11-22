@@ -1,40 +1,22 @@
-import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
+
 import { useAuth } from '@/entities/auth/model/useAuth';
 import { Role } from '@/entities/role/helpers';
-import type { TRoleCode } from '@/entities/role/types';
 import { Sidebar } from '@/features/personal-cabinet/ui/Sidebar/Sidebar';
-import Loader from '@/shared/ui/loader/loader';
-import { getDefaultTabForRole, getTabsForRole } from '../../config/tabs';
+import { Loader } from '@/shared/ui/loader/loader';
+
+import { getTabsForRole } from '../../config/tabs';
+
 import styles from './PersonalCabinet.module.scss';
 
 export const PersonalCabinet = () => {
   const authUser = useAuth((state) => state.user);
   const [searchParams] = useSearchParams();
 
-  const primaryRoleCode = useMemo<TRoleCode>(() => {
-    if (!authUser?.roles || authUser.roles.length === 0) {
-      return 'user';
-    }
-    const roleHelper = new Role(authUser.roles);
-    if (roleHelper.isAdmin()) return 'admin';
-    if (roleHelper.isPsychologist()) return 'psychologist';
-    if (roleHelper.isContentManager()) return 'content_manager';
-    return 'user';
-  }, [authUser?.roles]);
-
-  const tabs = useMemo(
-    () => getTabsForRole(primaryRoleCode),
-    [primaryRoleCode],
-  );
-
-  const defaultTab = getDefaultTabForRole(primaryRoleCode);
+  const isStaff = new Role(authUser?.roles ?? []).isStaff();
+  const tabs = getTabsForRole(isStaff ? 'psychologist' : 'user');
   const activeTab =
-    tabs.find((tab) => tab.id === searchParams.get('tab'))?.id ?? defaultTab;
-
-  const activeTabConfig = useMemo(() => {
-    return tabs.find((tab) => tab.id === activeTab);
-  }, [tabs, activeTab]);
+    tabs.find((tab) => tab.id === searchParams.get('tab')) ?? tabs[0];
 
   if (!authUser) {
     return <Loader />;
@@ -43,15 +25,10 @@ export const PersonalCabinet = () => {
   return (
     <div className={styles.layout}>
       <div className={styles.sidebarWrapper}>
-        <Sidebar activeTab={activeTab} tabs={tabs} user={authUser} />
+        <Sidebar activeTab={activeTab.id} tabs={tabs} user={authUser} />
       </div>
 
-      <main className={styles.mainContent}>
-        {activeTabConfig?.render({
-          user: authUser,
-          primaryRoleCode,
-        })}
-      </main>
+      <main className={styles.mainContent}>{activeTab.render(authUser)}</main>
     </div>
   );
 };

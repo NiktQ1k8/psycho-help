@@ -113,20 +113,6 @@
   }
 }
 
-[data-theme='dark'] {
-  .filters__clear-select {
-    color: var(--labels-neutral-inverted-primary);
-  }
-
-  .filters__sort-button {
-    color: var(--labels-neutral-inverted-primary);
-  }
-
-  .filters__reset-button {
-    color: var(--labels-neutral-inverted-primary);
-  }
-}
-
 @media (width <= 600px) {
   .filters__bar {
     display: grid;
@@ -154,5 +140,19 @@
 
   .filters__search-autocomplete {
     max-width: unset;
+  }
+}
+
+[data-theme='dark'] {
+  .filters__clear-select {
+    color: var(--labels-neutral-inverted-primary);
+  }
+
+  .filters__sort-button {
+    color: var(--labels-neutral-inverted-primary);
+  }
+
+  .filters__reset-button {
+    color: var(--labels-neutral-inverted-primary);
   }
 }

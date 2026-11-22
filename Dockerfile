@@ -4,25 +4,33 @@ FROM node:24-alpine AS build
 
 WORKDIR /app
 
-# HUSKY=0 - в контейнере нет .git, хуки ставить не нужно и не во что.
-ENV HUSKY=0 \
-    NODE_OPTIONS=--max-old-space-size=2048
+ENV NODE_OPTIONS=--max-old-space-size=2048
 
 COPY package.json package-lock.json ./
-# Keep downloaded packages even if a build fails. Print network requests and
-# the npm debug log so a failed deploy can be diagnosed from Actions logs.
+# CI=true skips Git hook installation. Keep downloaded packages even if a build fails.
+# A timeout while reading a response body can escape npm's request retries.
 RUN --mount=type=cache,id=psycho-help-npm,target=/root/.npm,sharing=locked \
-    npm ci \
-        --prefer-offline \
-        --no-audit \
-        --no-fund \
-        --loglevel=verbose \
-        --fetch-retry-mintimeout=1000 \
-        --fetch-retry-maxtimeout=10000 \
-        --logs-dir=/tmp/npm-logs \
-    || { npm_ci_status=$?; \
-         tail -n 200 /tmp/npm-logs/*-debug-0.log || true; \
-         exit "$npm_ci_status"; }
+    for attempt in 1 2 3; do \
+        log_dir="/tmp/npm-logs/$attempt"; \
+        if CI=true npm ci \
+            --prefer-offline \
+            --no-audit \
+            --no-fund \
+            --loglevel=verbose \
+            --fetch-retry-mintimeout=1000 \
+            --fetch-retry-maxtimeout=10000 \
+            --logs-dir="$log_dir"; then \
+            exit 0; \
+        else \
+            npm_ci_status=$?; \
+        fi; \
+        if [ "$attempt" -eq 3 ] || ! grep -qs ' error code ETIMEDOUT$' "$log_dir"/*-debug-0.log; then \
+            tail -n 200 "$log_dir"/*-debug-0.log || true; \
+            exit "$npm_ci_status"; \
+        fi; \
+        printf 'npm ci timed out (attempt %s/3). Retrying in 5 seconds.\n' "$attempt" >&2; \
+        sleep 5; \
+    done
 
 COPY . .
 

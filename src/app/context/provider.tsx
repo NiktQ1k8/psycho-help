@@ -1,11 +1,13 @@
+import { Button, Result } from 'antd';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { matchPath, useLocation } from 'react-router-dom';
-import { Button, Result } from 'antd';
+
 import { useAuth } from '@/entities/auth/model/useAuth';
 import { useFetch } from '@/shared/api/useFetch';
 import { SLUG } from '@/shared/config/slug';
-import { AppContext } from './';
+
+import { AppContext } from './app-context';
 
 type TProps = {
   children: ReactNode;

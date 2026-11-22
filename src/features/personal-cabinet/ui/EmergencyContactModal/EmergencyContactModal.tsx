@@ -1,7 +1,8 @@
-import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Alert, App, Button, Input, Modal } from 'antd';
 import { isAxiosError } from 'axios';
+import { useState } from 'react';
+
 import {
   appointmentQueryKey,
   updateAppointmentEmergencyContact,
@@ -9,6 +10,7 @@ import {
 import type { TAppointment } from '@/entities/appointment/types';
 import { useCabinetDrafts } from '@/features/personal-cabinet/model/cabinet-drafts';
 import { getRequestErrorMessage } from '@/shared/api/errors';
+
 import styles from './EmergencyContactModal.module.scss';
 
 interface IEmergencyContactModalProps {

@@ -4,12 +4,53 @@
   min-height: 776px;
 }
 
+.history {
+  min-height: 0;
+}
+
 .dateHeader {
   margin-bottom: 8px;
 
   @include header(5);
 
   color: var(--labels-neutral-primary);
+}
+
+.historyHeader {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+
+  .dateHeader {
+    margin: 0;
+  }
+}
+
+.infoButton {
+  cursor: pointer;
+
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+
+  font-size: 20px;
+  color: var(--labels-brand-primary);
+
+  background-color: transparent;
+
+  &:hover {
+    background-color: var(--fills-brand-derivable-quaternary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid currentcolor;
+  }
 }
 
 .dateGroup:not(:first-child) {
@@ -151,33 +192,6 @@
   margin-bottom: 24px;
 }
 
-[data-theme='dark'] {
-  .dateHeader,
-  .timeCol,
-  .patientName,
-  .status-text {
-    color: var(--labels-neutral-inverted-primary);
-  }
-
-  .location {
-    color: color-mix(
-      in srgb,
-      var(--labels-neutral-quaternary),
-      var(--labels-neutral-inverted-primary)
-    );
-  }
-
-  .appointmentRow:not(:first-of-type) {
-    border-top: 1px solid var(--border-neutral-inverted);
-  }
-
-  .status-dot {
-    &--awaiting {
-      background-color: var(--labels-neutral-inverted-primary);
-    }
-  }
-}
-
 @media (width <= 900px) {
   .appointmentRow {
     flex-direction: column;
@@ -195,5 +209,36 @@
 
   .location::before {
     display: none;
+  }
+}
+
+[data-theme='dark'] {
+  .dateHeader,
+  .timeCol,
+  .patientName,
+  .status-text {
+    color: var(--labels-neutral-inverted-primary);
+  }
+
+  .location {
+    color: color-mix(
+      in oklab,
+      var(--labels-neutral-quaternary),
+      var(--labels-neutral-inverted-primary)
+    );
+  }
+
+  .infoButton {
+    color: var(--labels-brand-tetriary);
+  }
+
+  .appointmentRow:not(:first-of-type) {
+    border-top: 1px solid var(--border-neutral-inverted);
+  }
+
+  .status-dot {
+    &--awaiting {
+      background-color: var(--labels-neutral-inverted-primary);
+    }
   }
 }

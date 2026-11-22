@@ -1,12 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { App, Checkbox, Input, Modal } from 'antd';
 import { isAxiosError } from 'axios';
+
 import {
   appointmentQueryKey,
   cancelAppointment,
 } from '@/entities/appointment/api';
 import { therapistQueryKey } from '@/entities/therapist/queries';
-import { useCabinetDrafts } from '@/features/personal-cabinet/model/cabinet-drafts';
 import { usePsychologistDrafts } from '@/features/personal-cabinet/model/psychologist-drafts';
 import { getRequestErrorMessage } from '@/shared/api/errors';
 
@@ -31,7 +31,6 @@ export const PsychologistCancelModal = ({
   const setIsEmergency = usePsychologistDrafts(
     (state) => state.setEmergencyCancellation,
   );
-  const clearContact = useCabinetDrafts((state) => state.clearEmergencyContact);
   const reason = usePsychologistDrafts((state) =>
     appointmentId ? state.reasonDrafts[appointmentId] || '' : '',
   );
@@ -61,7 +60,6 @@ export const PsychologistCancelModal = ({
     onSuccess: async (_data, variables) => {
       await refreshAppointment(variables.id);
       clearAppointmentDrafts(variables.id);
-      clearContact(variables.id);
       onClose();
       onSuccess?.();
     },

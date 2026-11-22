@@ -1,20 +1,16 @@
 {
   "name": "psycho-help",
   "version": "0.1.0",
-  "type": "module",
   "private": true,
-  "engines": {
-    "node": "^24.15.0 || >=26.0.0"
-  },
+  "type": "module",
   "scripts": {
     "dev": "vite",
     "start": "vite",
-    "build": "tsc -b && vite build",
-    "format": "prettier --check .",
-    "format:write": "prettier --write .",
+    "build": "vite build",
+    "format": "oxfmt --check",
+    "format:write": "oxfmt --write",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "prepare": "husky",
     "preview": "vite preview",
     "stylelint": "stylelint \"**/*.{css,scss}\" --ignore-path .gitignore",
     "stylelint:fix": "stylelint \"**/*.{css,scss}\" --ignore-path .gitignore --fix",
@@ -27,67 +23,57 @@
   "dependencies": {
     "@ant-design/icons": "^6.3.4",
     "@rc-component/picker": "^1.17.0",
-    "@tanstack/react-query": "^5.107.1",
-    "antd": "^6.7.0",
+    "@tanstack/react-query": "^5.108.4",
+    "antd": "^6.7.2",
     "antd-img-crop": "^4.30.0",
-    "axios": "^1.21.0",
+    "axios": "^1.21.1",
     "clsx": "^2.1.1",
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.0",
     "input-format": "^0.3.14",
-    "libphonenumber-js": "^1.13.15",
+    "libphonenumber-js": "^1.13.17",
     "luxon": "^3.7.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.5",
-    "swiper": "^14.4.0",
+    "react-router-dom": "^7.18.7",
+    "swiper": "^14.5.0",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@testing-library/dom": "^10.4.2",
-    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
-    "@trivago/prettier-plugin-sort-imports": "^6.0.2",
     "@types/css-modules": "^1.0.5",
     "@types/luxon": "^3.7.6",
-    "@types/node": "^24.19.2",
-    "@types/react": "^19.3.0",
+    "@types/node": "^24.19.4",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.2.1",
-    "eslint": "^10.14.0",
-    "eslint-plugin-perfectionist": "^5.13.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-perfectionist": "^5.14.0",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-react-refresh": "^0.5.7",
+    "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.14.0",
-    "husky": "^9.1.7",
-    "jsdom": "^31.0.0",
-    "lint-staged": "^17.6.0",
-    "prettier": "^3.9.10",
-    "sass": "^1.108.1",
+    "jsdom": "^31.0.1",
+    "lefthook": "^2.2.4",
+    "oxfmt": "^0.80.0",
+    "sass": "^1.108.2",
     "stylelint": "^17.16.0",
     "stylelint-config-clean-order": "^10.0.0",
     "stylelint-config-standard": "^40.0.0",
     "stylelint-config-standard-scss": "^17.0.0",
-    "stylelint-scss": "^7.4.0",
+    "stylelint-scss": "^7.5.0",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.72.1",
-    "vite": "^8.3.6",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^8.4.0",
     "vite-plugin-svgr": "^5.2.0",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
+  "engines": {
+    "node": "^24.15.0 || >=26.0.0"
   },
   "allowScripts": {
-    "@parcel/watcher": true
+    "@parcel/watcher": true,
+    "lefthook": true
   }
 }

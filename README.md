@@ -1,5 +1,7 @@
 Фронтенд сервиса психологической помощи Московского Политеха на React, TypeScript и Vite.
 
+[Репозиторий бэкенда](https://github.com/Reuzer/mospoly-psychological-support)
+
 ## Архитектура проекта
 
 Проект организован по подходу Feature‑Sliced Design (FSD) с разделением на слои `app`, `pages`, `widgets`, `features`, `entities`, `shared`.
@@ -30,20 +32,21 @@ npm run start
 
 Откройте `http://localhost:3000`. По умолчанию запросы `/api/` идут на стенд из `DEVEL_BACKEND_URL` в `.env.development`.
 
+`npm ci` устанавливает Git-хук Lefthook. Если в существующем клоне команда `git config --local --get core.hooksPath` показывает `.husky/_`, после `npm ci` один раз выполните `npm exec --no -- lefthook install --reset-hooks-path`.
+
 ## Скрипты
 
-| Команда                                       | Назначение                                      |
-| --------------------------------------------- | ----------------------------------------------- |
-| `npm run start` / `npm run dev`               | Запустить Vite                                  |
-| `npm run format` / `npm run format:write`     | Проверить / исправить форматирование            |
-| `npm run lint` / `npm run lint:fix`           | Проверить / исправить код через ESLint          |
-| `npm run stylelint` / `npm run stylelint:fix` | Проверить / исправить CSS и SCSS                |
-| `npm run test` / `npm run test:run`           | Запустить тесты в режиме наблюдения / разово    |
-| `npm run typecheck`                           | Проверить типы TypeScript                       |
-| `npm run build`                               | Проверить типы и собрать в `build`              |
-| `npm run preview`                             | Посмотреть сборку локально                      |
-| `npm run prepare`                             | Настроить Git-хуки (автоматически при `npm ci`) |
-| `npm run db:backup` / `npm run db:restore`    | Создать / восстановить копию БД и изображений   |
+| Команда                                       | Назначение                                    |
+| --------------------------------------------- | --------------------------------------------- |
+| `npm run start` / `npm run dev`               | Запустить Vite                                |
+| `npm run format` / `npm run format:write`     | Проверить / исправить форматирование          |
+| `npm run lint` / `npm run lint:fix`           | Проверить / исправить код через ESLint        |
+| `npm run stylelint` / `npm run stylelint:fix` | Проверить / исправить CSS и SCSS              |
+| `npm run test` / `npm run test:run`           | Запустить тесты в режиме наблюдения / разово  |
+| `npm run typecheck`                           | Проверить типы TypeScript                     |
+| `npm run build`                               | Собрать в `build`                             |
+| `npm run preview`                             | Посмотреть сборку локально                    |
+| `npm run db:backup` / `npm run db:restore`    | Создать / восстановить копию БД и изображений |
 
 ESLint проверяет порядок JSX-атрибутов: `className` первым, остальные по алфавиту,
 обработчики событий `onClick`, `onChange` и другие `on*` — в конце по алфавиту.

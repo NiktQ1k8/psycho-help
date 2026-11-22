@@ -58,6 +58,14 @@
   margin-bottom: 12px;
 }
 
+.contactNotice {
+  margin-bottom: 24px;
+
+  @include text-medium;
+
+  color: var(--labels-neutral-secondary);
+}
+
 [data-theme='dark'] {
   .modalInitiator {
     border-bottom-color: var(--border-neutral-inverted);
@@ -72,12 +80,4 @@
   .contactNotice {
     color: var(--labels-neutral-inverted-primary);
   }
-}
-
-.contactNotice {
-  margin-bottom: 24px;
-
-  @include text-medium;
-
-  color: var(--labels-neutral-secondary);
 }

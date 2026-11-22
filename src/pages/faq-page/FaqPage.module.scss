@@ -1,30 +1,30 @@
 .wrapper {
   display: flex;
   flex-direction: column;
-  gap: 2.4rem;
+  gap: 24px;
 
   width: 100%;
-  max-width: 120rem;
+  max-width: 1200px;
   margin: auto;
-  margin-top: 6.4rem;
-  margin-bottom: 14.8rem;
+  margin-top: 64px;
+  margin-bottom: 148px;
 }
 
 .container {
-  padding-right: 1rem;
-  padding-left: 1rem;
+  padding-right: 10px;
+  padding-left: 10px;
 }
 
 .header {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1.6rem;
+  gap: 16px;
 }
 
 .headline {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 20px;
   justify-content: center;
 }
 
@@ -46,7 +46,7 @@
   object-fit: contain;
 }
 
-@media (width <= 1024px) {
+@include tablet {
   .header {
     display: flex;
     flex-direction: column;
@@ -55,17 +55,17 @@
   }
 
   .image {
-    margin-top: 4rem;
+    margin-top: 40px;
   }
 }
 
-@media (width <= 634px) {
+@include mobile {
   .description {
     @include text-medium;
   }
 
   .wrapper {
-    margin-bottom: 9.6rem;
+    margin-bottom: 96px;
   }
 }
 
@@ -76,7 +76,7 @@
 
   .description {
     color: color-mix(
-      in srgb,
+      in oklab,
       var(--labels-neutral-secondary),
       var(--labels-neutral-inverted-primary)
     ) !important;

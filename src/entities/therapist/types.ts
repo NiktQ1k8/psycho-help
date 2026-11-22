@@ -14,6 +14,19 @@ export type TTherapist = {
   phone_number: string;
 };
 
+export type TTherapistProfileUpdate = Partial<
+  Pick<
+    TTherapist,
+    | 'experience'
+    | 'qualification'
+    | 'consult_areas'
+    | 'description'
+    | 'office'
+    | 'education'
+    | 'short_description'
+  >
+>;
+
 export type TTherapistListParams = {
   skip?: number;
   take?: number;

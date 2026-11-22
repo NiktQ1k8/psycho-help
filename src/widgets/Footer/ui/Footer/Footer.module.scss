@@ -215,7 +215,7 @@
   }
 }
 
-@media (width <= 634px) {
+@include mobile {
   .locations {
     grid-template-columns: 1fr;
     grid-template-rows: repeat(4, 112px);

@@ -1,11 +1,12 @@
 import clsx from 'clsx';
+
 import styles from './Loader.module.scss';
 
 interface ILoaderProps {
   inline?: boolean;
 }
 
-const Loader = ({ inline = false }: ILoaderProps) => {
+export const Loader = ({ inline = false }: ILoaderProps) => {
   return (
     <div className={clsx(styles.loader__wrapper, inline && styles.inline)}>
       <span className={styles.loader__item} aria-hidden />
@@ -13,5 +14,3 @@ const Loader = ({ inline = false }: ILoaderProps) => {
     </div>
   );
 };
-
-export default Loader;

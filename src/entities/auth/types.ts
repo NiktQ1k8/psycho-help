@@ -5,7 +5,7 @@ export type TUser = {
   first_name: string;
   middle_name: string | null;
   last_name: string;
-  phone_number: string;
+  phone_number: string | null;
   email: string;
   social_media: string | null;
   study_group: string | null;
@@ -13,7 +13,9 @@ export type TUser = {
 };
 
 // Вложенный пользователь в записях приходит без ролей.
-export type TUserContact = Omit<TUser, 'roles'>;
+export type TUserContact = Omit<TUser, 'roles' | 'phone_number'> & {
+  phone_number: string;
+};
 
 export type TRegistrationData = {
   first_name: string;

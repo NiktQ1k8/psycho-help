@@ -1,11 +1,14 @@
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
+
 import { testApi } from './tests';
 
 const PAGE_SIZE = 6;
+const CATALOG_LOOKUP_PAGE_SIZE = 100;
 
 export const testQueryKey = {
   list: 'test.list',
   byId: 'test.byId',
+  questionCount: 'test.questionCount',
   questions: 'test.questions',
   attempt: 'test.attempt',
 };
@@ -28,6 +31,32 @@ export const testQueries = {
       networkMode: 'always',
       queryFn: ({ signal }) => testApi.byId(testId, signal),
       enabled: !!testId,
+    }),
+
+  questionCount: (testId: string) =>
+    queryOptions({
+      queryKey: [testQueryKey.questionCount, testId],
+      networkMode: 'always',
+      queryFn: async ({ client, signal }) => {
+        const cached = client.getQueryData(testQueries.list().queryKey);
+        const cachedItem = cached?.pages
+          .flat()
+          .find((test) => test.id === testId);
+        if (cachedItem?.questions_count !== undefined)
+          return cachedItem.questions_count;
+
+        // Детальный API не отдаёт число вопросов. Оно доступно в каталоге.
+        for (let skip = 0; ; skip += CATALOG_LOOKUP_PAGE_SIZE) {
+          const page = await testApi.list(
+            skip,
+            CATALOG_LOOKUP_PAGE_SIZE,
+            signal,
+          );
+          const item = page.find((test) => test.id === testId);
+          if (item || page.length < CATALOG_LOOKUP_PAGE_SIZE)
+            return item?.questions_count ?? null;
+        }
+      },
     }),
 
   questions: (testId: string, userId: string) =>

@@ -1,8 +1,9 @@
-import { type ChangeEvent, type FormEvent, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { App, Input, Modal, Upload } from 'antd';
 import ImgCrop from 'antd-img-crop';
 import { templateParser } from 'input-format';
+import { type ChangeEvent, Fragment, type SubmitEvent, useState } from 'react';
+
 import { authApi, authQueries } from '@/entities/auth/api';
 import { getAuthErrorMessage } from '@/entities/auth/model/auth-errors';
 import {
@@ -16,13 +17,19 @@ import { useAuth } from '@/entities/auth/model/useAuth';
 import type { TUser, TUserProfileUpdate } from '@/entities/auth/types';
 import { UserAvatar } from '@/entities/auth/ui/UserAvatar';
 import { Role } from '@/entities/role/helpers';
+import {
+  therapistQueries,
+  therapistQueryKey,
+} from '@/entities/therapist/queries';
 import { useCabinetDrafts } from '@/features/personal-cabinet/model/cabinet-drafts';
 import { PsychologistAbsences } from '@/features/personal-cabinet/ui/PsychologistAbsences/PsychologistAbsences';
+import { PsychologistProfile } from '@/features/personal-cabinet/ui/PsychologistProfile/PsychologistProfile';
 import { getRequestErrorMessage } from '@/shared/api/errors';
 import EditIcon from '@/shared/assets/images/cabinet/edit.svg?react';
 import ExitIcon from '@/shared/assets/images/cabinet/exit.svg?react';
 import { FormattedInput } from '@/shared/ui/formatted-input/FormattedInput';
 import { PhoneInput } from '@/shared/ui/phone-input/PhoneInput';
+
 import './PersonalData.img-crop.scss';
 import styles from './PersonalData.module.scss';
 
@@ -58,7 +65,8 @@ type TPersonalDataProps = {
 
 export const PersonalData = ({ user }: TPersonalDataProps) => {
   const { logOut, setUser } = useAuth();
-  const showStudyGroup = !new Role(user?.roles ?? []).isStaff();
+  const isStaff = new Role(user?.roles ?? []).isStaff();
+  const showStudyGroup = !isStaff;
   const { message: messageApi, modal } = App.useApp();
   const queryClient = useQueryClient();
 
@@ -136,9 +144,21 @@ export const PersonalData = ({ user }: TPersonalDataProps) => {
     setIsUploadingAvatar(true);
     try {
       await authApi.updateAvatar(file);
-      await queryClient.invalidateQueries({
-        queryKey: authQueries.avatar(user.id).queryKey,
-      });
+      const invalidations = [
+        queryClient.invalidateQueries({
+          queryKey: authQueries.avatar(user.id).queryKey,
+        }),
+      ];
+      if (isStaff) {
+        invalidations.push(
+          queryClient.invalidateQueries({ queryKey: [therapistQueryKey.list] }),
+          queryClient.invalidateQueries({ queryKey: [therapistQueryKey.byId] }),
+          queryClient.invalidateQueries({
+            queryKey: therapistQueries.me(user.id).queryKey,
+          }),
+        );
+      }
+      await Promise.all(invalidations);
       messageApi.success('Фотография сохранена');
     } catch (error) {
       messageApi.error(getAuthErrorMessage(error, 'updateAvatar'));
@@ -158,7 +178,7 @@ export const PersonalData = ({ user }: TPersonalDataProps) => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = async (e?: FormEvent) => {
+  const handleSubmit = async (e?: SubmitEvent<HTMLFormElement>) => {
     if (e) e.preventDefault();
     if (!hasChanges || isSaving) return;
     if (!validateForm()) return;
@@ -539,8 +559,11 @@ export const PersonalData = ({ user }: TPersonalDataProps) => {
         </div>
       </form>
 
-      {user && new Role(user.roles).isPsychologist() && (
-        <PsychologistAbsences key={user.id} userId={user.id} />
+      {user && isStaff && (
+        <Fragment key={user.id}>
+          <PsychologistProfile userId={user.id} />
+          <PsychologistAbsences userId={user.id} />
+        </Fragment>
       )}
 
       <Modal

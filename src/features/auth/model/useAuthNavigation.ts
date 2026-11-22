@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+
 import { useAuth } from '@/entities/auth/model/useAuth';
 
 export const useAuthNavigation = (to: string) => {

@@ -6,6 +6,8 @@ import {
 } from '@ant-design/icons';
 import { AutoComplete, Input } from 'antd';
 import type { DateTime } from 'luxon';
+
+import { AppointmentStatusTag } from '@/entities/appointment/status';
 import {
   type TAppointmentStatusFilter,
   type TFormatFilter,
@@ -13,6 +15,7 @@ import {
 } from '@/features/personal-cabinet/model/psychologist-view';
 import { moscowDate, toApiDate } from '@/shared/lib/date-time';
 import { DatePicker } from '@/shared/ui/date-picker/MoscowDatePicker';
+
 import styles from './AppointmentFilters.module.scss';
 
 interface IAppointmentFiltersProps {
@@ -21,9 +24,10 @@ interface IAppointmentFiltersProps {
 
 const STATUS_OPTIONS = [
   { value: 'all', label: 'Все статусы' },
-  { value: 'awaiting', label: 'Ожидается' },
-  { value: 'done', label: 'Завершено' },
-  { value: 'cancelled', label: 'Отменено' },
+  ...Object.entries(AppointmentStatusTag).map(([value, { text }]) => ({
+    value,
+    label: text,
+  })),
 ];
 
 const FORMAT_OPTIONS = [

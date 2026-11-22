@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import { type ChangeEvent, type FocusEvent, useState } from 'react';
+
 import { getAuthErrorMessage } from '@/entities/auth/model/auth-errors';
 import {
   validatePassword,
@@ -8,10 +9,12 @@ import { useAuth } from '@/entities/auth/model/useAuth';
 import { useAuthDrafts } from '@/features/auth/model/auth-drafts';
 import { useFetch } from '@/shared/api/useFetch';
 import { PhoneInput } from '@/shared/ui/phone-input/PhoneInput';
+
 import type { TAuthModalProps } from '../model/modal-types';
-import styles from './Modal.module.scss';
 import EyeIcon from './icons/Eye.svg?react';
 import EyeOffIcon from './icons/EyeOff.svg?react';
+
+import styles from './Modal.module.scss';
 
 const INITIAL_FORM_VALUE = {
   first_name: '',
@@ -22,11 +25,11 @@ const INITIAL_FORM_VALUE = {
   confirm_password: '',
 };
 
-const ModalRegistration: React.FC<TAuthModalProps> = ({
+export const ModalRegistration = ({
   setWindow,
   isOpen,
   setModalOpen,
-}) => {
+}: TAuthModalProps) => {
   const registrationDraft = useAuthDrafts((state) => state.registration);
   const setRegistration = useAuthDrafts((state) => state.setRegistration);
   const clearRegistration = useAuthDrafts((state) => state.clearRegistration);
@@ -102,7 +105,7 @@ const ModalRegistration: React.FC<TAuthModalProps> = ({
     return validateProfileField(name, value) || '';
   };
 
-  const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+  const handleBlur = (e: FocusEvent<HTMLInputElement>) => {
     const name = e.target.name as keyof typeof formValue;
     setErrors((prev) => ({
       ...prev,
@@ -128,7 +131,7 @@ const ModalRegistration: React.FC<TAuthModalProps> = ({
     }));
   };
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     handleFieldChange(e.target.name as keyof typeof formValue, e.target.value);
   };
 
@@ -336,5 +339,3 @@ const ModalRegistration: React.FC<TAuthModalProps> = ({
     </div>
   );
 };
-
-export default ModalRegistration;

@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+
 import { authApi } from '@/entities/auth/api';
 import type { TRegistrationData, TUser } from '@/entities/auth/types';
 import { queryClient } from '@/shared/api/queryClient';

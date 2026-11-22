@@ -62,7 +62,7 @@
   }
 }
 
-@media (width <= 1024px) {
+@include tablet {
   .grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 32px;

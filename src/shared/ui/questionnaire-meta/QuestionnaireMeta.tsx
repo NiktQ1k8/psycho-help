@@ -1,7 +1,9 @@
 import clsx from 'clsx';
+
 import InfoIcon from '@/shared/assets/images/resources/info-icon.svg?react';
 import WallClockIcon from '@/shared/assets/images/resources/wall-clock-icon.svg?react';
 import { pluralizeRu } from '@/shared/lib/format';
+
 import styles from './QuestionnaireMeta.module.scss';
 
 interface IQuestionnaireMetaProps {

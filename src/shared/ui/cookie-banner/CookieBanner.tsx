@@ -1,11 +1,14 @@
-import { type FC, useState } from 'react';
+import { useState } from 'react';
+
 import { ButtonLink } from '@/shared/ui/button-link/ButtonLink';
-import styles from './CookieBanner.module.scss';
+
 import CookieDocumet from './assets/cookie.pdf';
+
+import styles from './CookieBanner.module.scss';
 
 const LOCAL_STORAGE_KEY = 'cookieBanner';
 
-export const CookieBanner: FC = () => {
+export const CookieBanner = () => {
   const [isShown, setIsShown] = useState(
     () => !localStorage.getItem(LOCAL_STORAGE_KEY),
   );

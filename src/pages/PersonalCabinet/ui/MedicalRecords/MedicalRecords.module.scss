@@ -2,106 +2,157 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
+  min-width: 0;
 }
 
-.row {
-  display: flex;
+.title {
+  margin-bottom: 24px;
+
+  @include header(4);
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 224px));
   gap: 16px;
-  align-items: center;
-  justify-content: space-between;
-
-  padding: 16px;
 }
 
-.row:not(:first-of-type) {
-  border-top: 1px solid var(--border-neutral-base);
-}
+.table {
+  table-layout: fixed;
+  border-spacing: 0;
 
-.patient {
-  display: flex;
-  max-width: 450px;
-}
+  width: 100%;
 
-.patient_name {
-  @include text-large;
-
-  color: var(--labels-neutral-primary);
-}
-
-.study_group {
-  max-width: 250px;
-
-  @include text-large;
-
-  color: var(--labels-neutral-secondary);
-}
-
-.study_group::before {
-  content: '|';
-  margin: 0 12px;
-}
-
-.btnPrimary {
-  cursor: pointer;
-
-  padding: 8px 27px;
-  border: none;
-  border-radius: 12px;
+  text-align: left;
+  overflow-wrap: anywhere;
 
   @include text-medium;
 
-  color: var(--labels-neutral-inverted-primary);
-  white-space: nowrap;
+  thead th {
+    @include text-large;
 
-  background-color: var(--interactive-brand-primary);
+    padding: 24px 8px;
+    border-bottom: 1px solid var(--border-neutral-base);
+    background-color: var(--backgrounds-neutral-secondary);
+  }
 
-  transition: background-color 0.2s ease;
+  thead th:first-child {
+    width: 36%;
+    border-top-left-radius: 16px;
+  }
+
+  thead th:last-child {
+    border-top-right-radius: 16px;
+  }
+
+  tbody td {
+    padding: 24px 8px;
+    border-bottom: 1px solid var(--border-neutral-base);
+    color: var(--record-secondary-color, var(--labels-neutral-secondary));
+    vertical-align: top;
+  }
+}
+
+.group {
+  width: 18%;
+}
+
+.initial th {
+  @include header(4);
+
+  height: 40px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--border-neutral-base);
+}
+
+.row {
+  position: relative;
+  transition: background-color 0.3s;
 
   &:hover {
-    background-color: var(--interactive-brand-hover);
+    background-color: var(--fills-neutral-tetriary);
+  }
+}
+
+.patient {
+  color: inherit;
+  text-decoration: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
   }
 
-  &:active {
-    background-color: var(--interactive-brand-active);
+  &:focus-visible {
+    outline: none;
   }
+
+  &:focus-visible::after {
+    outline: 2px solid var(--labels-brand-primary);
+    outline-offset: -2px;
+  }
+}
+
+.note {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+
+  white-space: pre-line;
 }
 
 .pagination {
   display: flex;
   justify-content: center;
-  margin-top: 16px;
-  margin-bottom: 24px;
-
-  @include text-medium;
 }
 
-@media (width <= 900px) {
-  .row {
-    flex-direction: column;
-    align-items: start;
-    min-height: 150px;
+@include mobile {
+  .wrapper {
+    gap: 16px;
   }
 
-  .patient {
-    flex-direction: column;
+  .title {
+    margin-bottom: 0;
   }
 
-  .study_group::before {
-    content: none;
-    margin: 0;
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .table {
+    @include text-small;
+
+    thead th {
+      @include text-medium;
+
+      padding: 10px 8px;
+    }
+
+    tbody td {
+      padding: 10px 8px;
+    }
+  }
+
+  .initial th {
+    padding-inline: 8px;
+  }
+
+  .group {
+    width: 23%;
   }
 }
 
-[data-theme='dark'] {
-  .patient_name {
-    color: var(--labels-neutral-inverted-primary);
-  }
-
-  .study_group {
-    color: color-mix(
-      in srgb,
+[data-theme='dark'] .table {
+  --record-secondary-color: #{color-mix(
+      in oklab,
       var(--labels-neutral-quaternary),
       var(--labels-neutral-inverted-primary)
-    );
+    )};
+
+  thead th {
+    background: var(--fills-neutral-tetriary);
   }
 }

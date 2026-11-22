@@ -1,4 +1,1 @@
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect width="24" height="24" fill="white"/>
-<path fill-rule="evenodd" clip-rule="evenodd" d="M15.324 4.90705C15.7144 4.5165 16.3474 4.51623 16.738 4.90645L19.0914 7.25721C19.4823 7.64759 19.4825 8.28092 19.092 8.67163L9.13422 18.6349C8.99494 18.7743 8.81759 18.8694 8.62444 18.9083L4.19922 19.8L5.09247 15.38C5.13142 15.1872 5.22634 15.0103 5.36535 14.8712L15.324 4.90705Z" stroke="#0C0D0D" stroke-width="1.5" stroke-linejoin="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linejoin="round" stroke-width="1.5" d="m4.20312 19.7992 4.42523-.8916c.19315-.039.37049-.1341.50977-.2734l9.95778-9.9633c.3905-.39071.3903-1.02404-.0006-1.41442l-2.3534-2.35076c-.3906-.39022-1.0236-.38996-1.414.00059L5.36926 14.8704c-.13901.1391-.23393.3161-.27289.5089z"/></svg>

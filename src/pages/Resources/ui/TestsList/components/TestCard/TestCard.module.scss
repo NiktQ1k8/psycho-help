@@ -6,7 +6,7 @@
   gap: 20px;
 
   padding: 10px 8px 21px;
-  border: 1px solid var(--border-neutral-base);
+  border: 1px solid var(--test-card-border-color, var(--border-neutral-base));
   border-radius: 28px;
 
   text-decoration: none;
@@ -35,7 +35,9 @@
 .content {
   display: flex;
   flex-direction: column;
+  flex-grow: 1;
   gap: 64px;
+  justify-content: space-between;
 }
 
 .description {
@@ -72,7 +74,7 @@
   color: var(--labels-neutral-primary);
 }
 
-@media (width <= 1023px) {
+@include tablet {
   .root {
     padding: 10px 8px 14px;
   }
@@ -82,7 +84,7 @@
   }
 }
 
-@media (width <= 633px) {
+@include mobile {
   .root {
     gap: 12px;
     padding: 10px 8px 13px;
@@ -101,9 +103,15 @@
   }
 }
 
+@media (hover: hover) {
+  .root:hover {
+    border-color: var(--border-brand-strong);
+  }
+}
+
 [data-theme='dark'] {
   .root {
-    border-color: var(--border-neutral-inverted);
+    --test-card-border-color: var(--border-neutral-inverted);
   }
 
   .title {
@@ -112,7 +120,7 @@
 
   .text {
     color: color-mix(
-      in srgb,
+      in oklab,
       var(--labels-neutral-inverted-primary),
       var(--labels-neutral-tetriary)
     );
@@ -120,11 +128,5 @@
 
   .info {
     color: var(--labels-neutral-inverted-primary);
-  }
-}
-
-@media (hover: hover) {
-  .root:hover {
-    border-color: var(--border-brand-strong);
   }
 }

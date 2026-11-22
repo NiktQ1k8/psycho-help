@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react';
+
 import { formatPhone, parsePhoneCharacter } from '@/shared/lib/phone';
 import { FormattedInput } from '@/shared/ui/formatted-input/FormattedInput';
 

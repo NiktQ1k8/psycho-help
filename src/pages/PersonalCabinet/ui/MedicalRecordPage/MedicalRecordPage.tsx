@@ -1,10 +1,19 @@
-import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Alert, Empty } from 'antd';
-import { appointmentQueries } from '@/entities/appointment/api';
+import { Alert, Button, Empty } from 'antd';
+import { isAxiosError } from 'axios';
+import { useState } from 'react';
+import {
+  Navigate,
+  useLocation,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom';
+
+import { AppointmentStatusTag } from '@/entities/appointment/status';
 import { useAuth } from '@/entities/auth/model/useAuth';
 import { getUserFullName } from '@/entities/auth/model/user-name';
 import { UserAvatar } from '@/entities/auth/ui/UserAvatar';
+import { medicalRecordQueries } from '@/entities/medical-record/queries';
 import { Role } from '@/entities/role/helpers';
 import { AppointmentList } from '@/features/personal-cabinet/ui/AppointmentList/AppointmentList';
 import { Sidebar } from '@/features/personal-cabinet/ui/Sidebar/Sidebar';
@@ -13,48 +22,53 @@ import { getRequestErrorMessage } from '@/shared/api/errors';
 import { SLUG } from '@/shared/config/slug';
 import { moscowDate } from '@/shared/lib/date-time';
 import { BackButton } from '@/shared/ui/back-button/BackButton';
-import Loader from '@/shared/ui/loader/loader';
+import { Loader } from '@/shared/ui/loader/loader';
+
+import { AppointmentInfoModal } from './components/AppointmentInfoModal/AppointmentInfoModal';
+import { MedicalRecordNote } from './components/MedicalRecordNote/MedicalRecordNote';
+
 import layout from '../PersonalCabinet/PersonalCabinet.module.scss';
 import styles from './MedicalRecordPage.module.scss';
 
 export const MedicalRecordPage = () => {
   const { id } = useParams<{ id: string }>();
+  const locationState: unknown = useLocation().state;
+  const fromAppointment =
+    typeof locationState === 'object' &&
+    locationState !== null &&
+    'fromAppointment' in locationState &&
+    locationState.fromAppointment === true;
   const [searchParams, setSearchParams] = useSearchParams();
+  const [selectedAppointmentId, setSelectedAppointmentId] = useState<
+    string | null
+  >(null);
   const user = useAuth((state) => state.user);
   const isStaff = new Role(user?.roles ?? []).isStaff();
+  const staffId = isStaff && user ? user.id : '';
   const {
-    data: appointments = [],
+    data: record,
     isLoading,
-    isError,
+    isFetching,
     error,
-  } = useQuery({
-    ...appointmentQueries.list(),
-    enabled: isStaff,
-  });
+    refetch,
+  } = useQuery(medicalRecordQueries.byId(staffId, id ?? ''));
 
-  if (!isStaff) return <Navigate replace to={SLUG.CABINET} />;
+  if (!staffId) return <Navigate replace to={SLUG.CABINET} />;
 
-  const patientAppointments = appointments
-    .filter((appointment) => appointment.patient.id === id)
-    .sort(
-      (a, b) =>
-        moscowDate(b.scheduled_time).toMillis() -
-        moscowDate(a.scheduled_time).toMillis(),
-    );
-  const patient = patientAppointments[0]?.patient;
-  const completed = patientAppointments.filter(
-    (appointment) => appointment.status === 'done',
+  const patient = record?.user;
+  const completed = [...(record?.completed_appointments ?? [])].sort(
+    (a, b) =>
+      moscowDate(b.scheduled_time).toMillis() -
+      moscowDate(a.scheduled_time).toMillis(),
   );
-  const now = moscowDate().toMillis();
-  const nextAppointment = [...patientAppointments]
-    .reverse()
-    .find(
-      (appointment) =>
-        appointment.status === 'awaiting' &&
-        moscowDate(appointment.scheduled_time).toMillis() >= now,
-    );
+  const nextAppointment = record?.next_appointment;
   const history = nextAppointment ? [nextAppointment, ...completed] : completed;
+  const selectedAppointment = history.find(
+    (appointment) => appointment.id === selectedAppointmentId,
+  );
   const leadingPsychologist = completed[0]?.psychologist.user;
+  const status = isAxiosError(error) ? error.response?.status : undefined;
+  const refresh = () => void refetch();
 
   return (
     <div className={layout.layout}>
@@ -66,20 +80,26 @@ export const MedicalRecordPage = () => {
         />
       </div>
       <main className={styles.wrapper}>
-        <BackButton text="Вернуться назад" />
+        <BackButton
+          text="Вернуться назад"
+          to={
+            fromAppointment ? undefined : `${SLUG.CABINET}?tab=medicalRecords`
+          }
+        />
         <h1 className={styles.title}>Карта консультируемого</h1>
         {isLoading ? (
           <Loader />
-        ) : isError ? (
+        ) : status === 404 ? (
+          <Empty description="Карта консультируемого не найдена" />
+        ) : error && (!record || status === 401 || status === 403) ? (
           <Alert
+            action={<Button onClick={refresh}>Повторить</Button>}
             description={getRequestErrorMessage(error)}
             showIcon
             title="Не удалось загрузить карту консультируемого"
             type="error"
           />
-        ) : !patient ? (
-          <Empty description="Карта консультируемого не найдена" />
-        ) : (
+        ) : record && patient ? (
           <>
             <div className={styles.patientInfo}>
               <dl className={styles.details}>
@@ -100,16 +120,39 @@ export const MedicalRecordPage = () => {
               </dl>
               <UserAvatar size="medium" userId={patient.id} />
             </div>
-            <h2>История приёмов</h2>
-            <AppointmentList
-              appointments={history}
-              currentPage={Number(searchParams.get('page')) || 1}
-              onPageChange={(page) =>
-                setSearchParams({ page: String(page) }, { replace: true })
-              }
+            <MedicalRecordNote
+              isRefreshing={isFetching}
+              key={`${staffId}:${record.id}`}
+              record={record}
+              staffId={staffId}
+              onRefresh={refresh}
+            />
+            <section className={styles.history}>
+              <h2>История приёмов</h2>
+              {nextAppointment?.status === 'awaiting' && (
+                <p className={styles.upcomingStatus}>
+                  {AppointmentStatusTag.awaiting.text}
+                </p>
+              )}
+              <AppointmentList
+                appointments={history}
+                canOpenAppointment={(appointment) =>
+                  appointment.patient.id === staffId ||
+                  appointment.psychologist.user_id === staffId
+                }
+                currentPage={Number(searchParams.get('page')) || 1}
+                onPageChange={(page) =>
+                  setSearchParams({ page: String(page) }, { replace: true })
+                }
+                onShowInfo={setSelectedAppointmentId}
+              />
+            </section>
+            <AppointmentInfoModal
+              appointment={selectedAppointment}
+              onClose={() => setSelectedAppointmentId(null)}
             />
           </>
-        )}
+        ) : null}
       </main>
     </div>
   );

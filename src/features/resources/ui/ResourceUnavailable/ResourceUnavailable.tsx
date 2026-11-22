@@ -1,6 +1,6 @@
+import { App } from 'antd';
 import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { App } from 'antd';
 
 interface IResourceUnavailableProps {
   text: string;

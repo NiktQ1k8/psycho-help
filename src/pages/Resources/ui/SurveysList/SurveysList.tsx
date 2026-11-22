@@ -1,8 +1,10 @@
 import { surveyMocks } from '@/entities/survey/model/mock';
+
 import { ResourceEntities } from '../../model/entities';
 import { useResourcePagination } from '../../model/useResourcePagination';
-import styles from './SurveysList.module.scss';
 import { SurveyCard } from './components/SurveyCard/SurveyCard';
+
+import styles from './SurveysList.module.scss';
 
 export const SurveysList = () => {
   const { items: surveys, loadMoreRef } = useResourcePagination(

@@ -2,10 +2,6 @@ html:has(.header__list--open) {
   background-color: var(--fills-brand-primary);
 }
 
-html[data-theme='dark']:has(.header__list--open) {
-  background-color: var(--interactive-brand-hover);
-}
-
 @keyframes theme-icon-enter {
   from {
     transform: rotate(-90deg) scale(0.5);
@@ -22,12 +18,12 @@ html[data-theme='dark']:has(.header__list--open) {
   position: sticky;
   z-index: 200;
   top: 0;
-  top: 2rem;
+  top: 20px;
 
   display: flex;
   justify-content: center;
 
-  margin-top: 2rem;
+  margin-top: 20px;
 }
 
 .header__nav {
@@ -36,10 +32,10 @@ html[data-theme='dark']:has(.header__list--open) {
   justify-content: space-between;
 
   width: 100%;
-  max-width: 125.4rem;
-  margin: 0 9.3rem;
-  padding: 0 3.6rem;
-  border-radius: 2.8rem;
+  max-width: 1254px;
+  margin: 0 93px;
+  padding: 0 36px;
+  border-radius: 28px;
 
   background-color: var(--backgrounds-neutral-secondary);
 }
@@ -47,10 +43,10 @@ html[data-theme='dark']:has(.header__list--open) {
 .header__logo {
   display: flex;
 
-  margin: 1.2rem 0;
-  padding: 1.5rem;
+  margin: 12px 0;
+  padding: 15px;
   border: 1px solid transparent;
-  border-radius: 1.2rem;
+  border-radius: 12px;
 
   color: var(--labels-neutral-primary);
 
@@ -61,8 +57,8 @@ html[data-theme='dark']:has(.header__list--open) {
   -webkit-tap-highlight-color: transparent;
 
   svg {
-    width: 12rem;
-    height: 3.6rem;
+    width: 120px;
+    height: 36px;
   }
 
   &:hover {
@@ -84,7 +80,7 @@ html[data-theme='dark']:has(.header__list--open) {
 
 .header__list {
   display: flex;
-  gap: 1.2rem;
+  gap: 12px;
   align-items: center;
 
   width: 100%;
@@ -103,7 +99,7 @@ html[data-theme='dark']:has(.header__list--open) {
 .header__item:last-child {
   display: flex;
   flex-grow: 1;
-  gap: 1.2rem;
+  gap: 12px;
   align-items: center;
   justify-content: end;
 }
@@ -113,12 +109,12 @@ html[data-theme='dark']:has(.header__list--open) {
 
   overflow: hidden;
   display: flex;
-  gap: 0.8rem;
+  gap: 8px;
   align-items: center;
 
-  padding: 1.5rem;
+  padding: 15px;
   border: 1px solid transparent;
-  border-radius: 1.6rem;
+  border-radius: 16px;
 
   @include text-medium;
 
@@ -136,19 +132,19 @@ html[data-theme='dark']:has(.header__list--open) {
   -webkit-tap-highlight-color: transparent;
 
   svg {
-    width: 2.8rem;
-    height: 2.8rem;
+    width: 28px;
+    height: 28px;
     animation: theme-icon-enter 0.3s ease;
   }
 
   &--auth {
-    font-size: 2rem;
+    font-size: 20px;
     font-weight: 500;
-    line-height: 2.8rem;
+    line-height: 28px;
 
     svg {
-      width: 2.4rem;
-      height: 2.4rem;
+      width: 24px;
+      height: 24px;
     }
   }
 
@@ -179,12 +175,12 @@ html[data-theme='dark']:has(.header__list--open) {
 @media (width <= 1300px) {
   .header__nav {
     width: 100%;
-    margin: 0 4.7rem;
-    padding: 0 1.6rem;
+    margin: 0 47px;
+    padding: 0 16px;
   }
 
   .header__logo {
-    padding: 1.1rem;
+    padding: 11px;
   }
 
   .header__burger {
@@ -193,41 +189,41 @@ html[data-theme='dark']:has(.header__list--open) {
 
     display: block;
 
-    width: 4.8rem;
-    height: 4.8rem;
-    padding: 1.2rem;
+    width: 48px;
+    height: 48px;
+    padding: 12px;
     border: none;
 
     background-color: transparent;
 
     span {
       position: absolute;
-      left: 1.5rem;
+      left: 15px;
 
       display: block;
 
-      width: 1.8rem;
-      height: 0.2rem;
+      width: 18px;
+      height: 2px;
 
       background-color: var(--labels-neutral-primary);
 
       transition: all 0.3s;
 
       &:nth-child(1) {
-        top: 1.7rem;
+        top: 17px;
       }
 
       &:nth-child(2) {
-        top: 2.3rem;
+        top: 23px;
       }
 
       &:nth-child(3) {
-        top: 2.9rem;
+        top: 29px;
       }
     }
 
     &:focus-visible {
-      border-radius: 1.6rem;
+      border-radius: 16px;
       outline: 1px solid var(--border-brand-strong);
 
       span {
@@ -240,10 +236,10 @@ html[data-theme='dark']:has(.header__list--open) {
         background-color: var(--labels-neutral-inverted-primary);
 
         &:nth-child(1) {
-          top: 2.3rem;
-          left: 1.2rem;
+          top: 23px;
+          left: 12px;
           transform: rotate(45deg);
-          width: 2.4rem;
+          width: 24px;
         }
 
         &:nth-child(2) {
@@ -251,10 +247,10 @@ html[data-theme='dark']:has(.header__list--open) {
         }
 
         &:nth-child(3) {
-          top: 2.3rem;
-          left: 1.2rem;
+          top: 23px;
+          left: 12px;
           transform: rotate(-45deg);
-          width: 2.4rem;
+          width: 24px;
         }
       }
 
@@ -277,7 +273,7 @@ html[data-theme='dark']:has(.header__list--open) {
     gap: 0;
     align-items: start;
 
-    padding: 0 0 0 4rem;
+    padding: 0 0 0 40px;
 
     opacity: 0;
     background-color: var(--fills-brand-primary);
@@ -306,7 +302,7 @@ html[data-theme='dark']:has(.header__list--open) {
       justify-content: start;
       order: -1;
 
-      padding: 3.4rem 0 1.4rem;
+      padding: 34px 0 14px;
     }
   }
 
@@ -314,13 +310,13 @@ html[data-theme='dark']:has(.header__list--open) {
     color: var(--labels-neutral-inverted-primary);
 
     svg {
-      width: 2.4rem;
-      height: 2.4rem;
+      width: 24px;
+      height: 24px;
     }
 
     &--auth {
-      font-size: 1.6rem;
-      line-height: 2.4rem;
+      font-size: 16px;
+      line-height: 24px;
     }
 
     &:hover {
@@ -346,34 +342,38 @@ html[data-theme='dark']:has(.header__list--open) {
 
 @media (width <= 720px) {
   .header {
-    top: 0.8rem;
-    margin-top: 0.8rem;
+    top: 8px;
+    margin-top: 8px;
   }
 
   .header__nav {
     width: 100%;
-    margin: 0 1rem;
-    padding: 0 0.4rem;
-    border-radius: 2rem;
+    margin: 0 10px;
+    padding: 0 4px;
+    border-radius: 20px;
   }
 
   .header__logo {
-    margin: 0.4rem 0;
-    border-radius: 0.8rem;
+    margin: 4px 0;
+    border-radius: 8px;
 
     svg {
-      width: 10rem;
-      height: 3rem;
+      width: 100px;
+      height: 30px;
     }
   }
 
   .header__list {
-    padding: 0 0 0 2rem;
+    padding: 0 0 0 20px;
 
     .header__item:last-child {
-      padding: 1.1rem 0 0.3rem;
+      padding: 11px 0 3px;
     }
   }
+}
+
+html[data-theme='dark']:has(.header__list--open) {
+  background-color: var(--interactive-brand-hover);
 }
 
 [data-theme='dark'] {

@@ -5,13 +5,13 @@
   list-style: none;
 }
 
-@media (width <= 1023px) {
+@include tablet {
   .list {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
-@media (width <= 633px) {
+@include mobile {
   .list {
     grid-template-columns: 1fr;
     gap: 12px;

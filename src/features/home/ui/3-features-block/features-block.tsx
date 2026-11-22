@@ -6,6 +6,7 @@ import FeatureMobile_2 from '@/features/home/ui/3-features-block/img/2/features-
 import FeatureTablet_2 from '@/features/home/ui/3-features-block/img/2/features-tablet.png';
 import { SLUG } from '@/shared/config/slug';
 import { ButtonLink } from '@/shared/ui/button-link/ButtonLink';
+
 import styles from './features-block.module.scss';
 
 const FeaturesBlock = () => {
@@ -32,7 +33,7 @@ const FeaturesBlock = () => {
               помощь.
             </span>
           </div>
-          <ButtonLink color="neutral" to={SLUG.THERAPISTS}>
+          <ButtonLink color="neutral" to={SLUG.PSYCHOLOGISTS}>
             Смотреть всех
           </ButtonLink>
         </div>

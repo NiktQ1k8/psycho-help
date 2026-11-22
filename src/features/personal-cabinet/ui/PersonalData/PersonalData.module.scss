@@ -88,14 +88,9 @@
 
 .container {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 24px;
+  grid-template-columns: 320px 1fr;
+  gap: 32px;
   max-width: 1200px;
-
-  @media (width >= 634px) {
-    grid-template-columns: 320px 1fr;
-    gap: 32px;
-  }
 }
 
 .avatarSection {
@@ -138,9 +133,7 @@
   }
 
   svg {
-    path {
-      stroke: var(--labels-brand-primary);
-    }
+    flex-shrink: 0;
   }
 }
 
@@ -191,12 +184,8 @@
 
 .nameFieldsRow {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 12px;
-
-  @media (width >= 634px) {
-    grid-template-columns: repeat(3, 1fr);
-  }
 }
 
 .nameInputWrapper {
@@ -288,8 +277,12 @@
 .editButton {
   cursor: pointer;
 
+  flex-shrink: 0;
+
   border: none;
   border-radius: 4px;
+
+  color: var(--interactive-neutral-hover);
 
   background: transparent;
 
@@ -297,12 +290,6 @@
 
   &:hover {
     background-color: var(--interactive-brand-disable);
-  }
-
-  svg {
-    width: 24px;
-    height: 24px;
-    color: var(--interactive-neutral-hover);
   }
 }
 
@@ -489,6 +476,17 @@
   }
 }
 
+@include mobile {
+  .container {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .nameFieldsRow {
+    grid-template-columns: 1fr;
+  }
+}
+
 [data-theme='dark'] {
   .name {
     color: var(--labels-neutral-inverted-primary);
@@ -498,20 +496,12 @@
     background-color: transparent;
   }
 
-  .avatarUpload rect {
-    fill: transparent;
-  }
-
   .profileSection {
     background-color: transparent;
   }
 
-  .editButton rect {
-    fill: transparent;
-  }
-
-  .editButton path {
-    stroke: var(--border-neutral-inverted);
+  .editButton {
+    color: var(--border-neutral-inverted);
   }
 
   .editButton:hover {
@@ -525,7 +515,7 @@
 
   .nameFieldsRow input::placeholder {
     color: color-mix(
-      in srgb,
+      in oklab,
       var(--labels-neutral-secondary),
       var(--labels-neutral-inverted-primary)
     );
@@ -534,7 +524,7 @@
   .cancelButton {
     border: 1px solid
       color-mix(
-        in srgb,
+        in oklab,
         var(--labels-neutral-secondary),
         var(--labels-neutral-inverted-primary)
       );
@@ -558,7 +548,7 @@
 
       &::placeholder {
         color: color-mix(
-          in srgb,
+          in oklab,
           var(--labels-neutral-secondary),
           var(--labels-neutral-inverted-primary)
         );
@@ -572,7 +562,7 @@
 
     input::placeholder {
       color: color-mix(
-        in srgb,
+        in oklab,
         var(--labels-neutral-secondary),
         var(--labels-neutral-inverted-primary)
       );

@@ -1,4 +1,5 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
+
 import type { TResourceEntity } from './entities';
 import { useLoadMore } from './useLoadMore';
 

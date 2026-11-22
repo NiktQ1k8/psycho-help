@@ -1,5 +1,6 @@
-import styles from './NewsHero.module.scss';
 import newsHero from './assets/hero.png';
+
+import styles from './NewsHero.module.scss';
 
 export const NewsHero = () => {
   return (

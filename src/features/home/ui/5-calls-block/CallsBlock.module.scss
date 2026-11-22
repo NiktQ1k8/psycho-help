@@ -189,7 +189,7 @@
   .calls__text,
   .calls__phone_text {
     color: color-mix(
-      in srgb,
+      in oklab,
       var(--labels-neutral-secondary),
       var(--labels-neutral-inverted-primary)
     );

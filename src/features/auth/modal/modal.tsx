@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
+
 import type { TAuthModalView } from '../model/modal-types';
+import { ModalChangePassword } from './modal-change-password';
+import { ModalForgotPassword } from './modal-forgot-password';
+import { ModalLogin } from './modal-login';
+import { ModalRegistration } from './modal-registration';
+
 import styles from './Modal.module.scss';
-import ModalChangePassword from './modal-change-password';
-import ModalForgotPassword from './modal-forgot-password';
-import ModalLogin from './modal-login';
-import ModalRegistration from './modal-registration';
 
 type TModalWindowProps = {
   isOpen: boolean;
@@ -97,9 +99,7 @@ const ModalContent = ({
   );
 };
 
-const ModalWindow = (props: TModalWindowProps) => {
+export const ModalWindow = (props: TModalWindowProps) => {
   if (!props.isOpen) return null;
   return <ModalContent key={props.initialView ?? 'log'} {...props} />;
 };
-
-export default ModalWindow;

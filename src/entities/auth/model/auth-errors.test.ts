@@ -1,5 +1,6 @@
 import { AxiosError, AxiosHeaders } from 'axios';
 import { expect, it } from 'vitest';
+
 import { getAuthErrorMessage } from './auth-errors';
 
 const responseError = (status: number, detail?: unknown) =>

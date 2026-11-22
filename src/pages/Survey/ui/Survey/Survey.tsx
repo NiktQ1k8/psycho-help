@@ -1,6 +1,7 @@
+import { App } from 'antd';
 import { useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { App } from 'antd';
+
 import { useAuth } from '@/entities/auth/model/useAuth';
 import { surveyMocks } from '@/entities/survey/model/mock';
 import type { TSurveyDetail } from '@/entities/survey/types';
@@ -9,6 +10,7 @@ import { useResourceAttempts } from '@/features/resource-questionnaire/model/att
 import { ResourceUnavailable } from '@/features/resources/ui/ResourceUnavailable/ResourceUnavailable';
 import { SLUG } from '@/shared/config/slug';
 import { usePageTitle } from '@/shared/hooks/usePageTitle';
+
 import { SurveyQuestion } from '../SurveyQuestion/SurveyQuestion';
 
 interface ISurveyContentProps {

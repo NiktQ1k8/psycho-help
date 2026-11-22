@@ -6,6 +6,8 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+const sortImportMembers = ['error', { ignoreDeclarationSort: true }];
+
 export default defineConfig([
   globalIgnores([
     'build/**',
@@ -20,6 +22,7 @@ export default defineConfig([
       ecmaVersion: 'latest',
       globals: globals.node,
     },
+    rules: { 'sort-imports': sortImportMembers },
   },
   {
     files: ['**/*.{ts,tsx}'],
@@ -42,6 +45,7 @@ export default defineConfig([
       'no-var': 'error',
       'prefer-const': 'error',
       'object-shorthand': 'error',
+      'sort-imports': sortImportMembers,
       '@typescript-eslint/consistent-type-imports': 'error',
       '@typescript-eslint/consistent-type-exports': 'error',
       '@typescript-eslint/no-import-type-side-effects': 'error',

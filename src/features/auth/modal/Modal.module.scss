@@ -339,7 +339,7 @@
   .modalDesc,
   .Suggestion span {
     color: color-mix(
-      in srgb,
+      in oklab,
       var(--labels-neutral-secondary),
       var(--labels-neutral-inverted-primary)
     );

@@ -1,11 +1,32 @@
 import { type ComponentType, lazy } from 'react';
+
 import { SLUG } from '@/shared/config/slug';
 
-const Logout = lazy(() => import('@/pages/Logout/Logout'));
-const ResetPassword = lazy(() => import('@/pages/ResetPassword/ResetPassword'));
 const HomePage = lazy(() => import('@/pages/home-page/home-page'));
-const DoctorsPage = lazy(() => import('@/pages/doctors-page/DoctorsPage'));
-const DoctorPage = lazy(() => import('@/pages/doctor-page/Doctor-page'));
+const Logout = lazy(() =>
+  import('@/pages/Logout/Logout').then((module) => ({
+    default: module.Logout,
+  })),
+);
+const ResetPassword = lazy(() =>
+  import('@/pages/ResetPassword/ResetPassword').then((module) => ({
+    default: module.ResetPassword,
+  })),
+);
+const Psychologists = lazy(() =>
+  import('@/pages/Psychologists/ui/Psychologists/Psychologists').then(
+    (module) => ({
+      default: module.Psychologists,
+    }),
+  ),
+);
+const Psychologist = lazy(() =>
+  import('@/pages/Psychologist/ui/Psychologist/Psychologist').then(
+    (module) => ({
+      default: module.Psychologist,
+    }),
+  ),
+);
 const News = lazy(() =>
   import('@/pages/News/ui/News/News').then((module) => ({
     default: module.News,
@@ -36,7 +57,11 @@ const Survey = lazy(() =>
     default: module.Survey,
   })),
 );
-const FaqPage = lazy(() => import('@/pages/faq-page/faq-page'));
+const FaqPage = lazy(() =>
+  import('@/pages/faq-page/faq-page').then((module) => ({
+    default: module.FaqPage,
+  })),
+);
 const PersonalCabinet = lazy(() =>
   import('@/pages/PersonalCabinet/ui/PersonalCabinet/PersonalCabinet').then(
     (module) => ({ default: module.PersonalCabinet }),
@@ -70,13 +95,13 @@ export const routes: IRoutePath[] = [
     navText: 'Главная',
   },
   {
-    path: SLUG.THERAPISTS,
-    Component: DoctorsPage,
+    path: SLUG.PSYCHOLOGISTS,
+    Component: Psychologists,
     navText: 'Психологи',
   },
   {
-    path: `${SLUG.THERAPISTS}/:id`,
-    Component: DoctorPage,
+    path: `${SLUG.PSYCHOLOGISTS}/:id`,
+    Component: Psychologist,
   },
   {
     path: SLUG.NEWS,

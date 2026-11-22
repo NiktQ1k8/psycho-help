@@ -1,8 +1,10 @@
-import { Link } from 'react-router-dom';
 import clsx from 'clsx';
+import { Link } from 'react-router-dom';
+
 import type { TUser } from '@/entities/auth/types';
 import { UserAvatar } from '@/entities/auth/ui/UserAvatar';
 import { SLUG } from '@/shared/config/slug';
+
 import styles from './Sidebar.module.scss';
 
 export type TTabConfig = {

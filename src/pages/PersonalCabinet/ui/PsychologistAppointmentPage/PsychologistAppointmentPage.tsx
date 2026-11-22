@@ -1,24 +1,30 @@
-import { useState } from 'react';
-import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert, App, Button, Empty, Result } from 'antd';
 import { isAxiosError } from 'axios';
 import clsx from 'clsx';
 import type { DateTime } from 'luxon';
+import { useState } from 'react';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
+
 import {
   appointmentQueries,
   appointmentQueryKey,
   completeAppointment,
   requestAppointmentReschedule,
-  updateAppointmentEmergencyContact,
 } from '@/entities/appointment/api';
 import { getRescheduleDescription } from '@/entities/appointment/reschedule';
-import { AppointmentStatusTag } from '@/entities/appointment/status';
+import {
+  AppointmentStatusTag,
+  getAppointmentDisplayStatus,
+} from '@/entities/appointment/status';
 import { useAuth } from '@/entities/auth/model/useAuth';
 import { getUserFullName } from '@/entities/auth/model/user-name';
+import { MedicalRecordLink } from '@/entities/medical-record/ui/MedicalRecordLink/MedicalRecordLink';
 import { Role } from '@/entities/role/helpers';
-import { therapistQueryKey } from '@/entities/therapist/queries';
-import { useCabinetDrafts } from '@/features/personal-cabinet/model/cabinet-drafts';
+import {
+  therapistQueries,
+  therapistQueryKey,
+} from '@/entities/therapist/queries';
 import { isConsultationTimeValid } from '@/features/personal-cabinet/model/consultation-time';
 import { usePsychologistDrafts } from '@/features/personal-cabinet/model/psychologist-drafts';
 import { PsychologistCancelModal } from '@/features/personal-cabinet/ui/PsychologistCancelModal/PsychologistCancelModal';
@@ -29,7 +35,8 @@ import { SLUG } from '@/shared/config/slug';
 import { moscowDate, toApiDate } from '@/shared/lib/date-time';
 import { BackButton } from '@/shared/ui/back-button/BackButton';
 import { DatePicker } from '@/shared/ui/date-picker/MoscowDatePicker';
-import Loader from '@/shared/ui/loader/loader';
+import { Loader } from '@/shared/ui/loader/loader';
+
 import './PsychologistAppointmentPage.antd.scss';
 import styles from './PsychologistAppointmentPage.module.scss';
 
@@ -37,6 +44,8 @@ const TYPE_LABELS: Record<string, string> = {
   Online: 'Онлайн',
   Offline: 'Очно',
 };
+
+const SLOT_FORMATS = { Online: 'онлайн', Offline: 'очно' };
 
 export const PsychologistAppointmentPage = () => {
   const { message } = App.useApp();
@@ -85,34 +94,75 @@ export const PsychologistAppointmentPage = () => {
   const selectedDate = scheduleDraft?.date
     ? moscowDate(scheduleDraft.date)
     : (scheduled?.startOf('day') ?? null);
-  const selectedTime = scheduleDraft?.time ?? scheduled?.toFormat('HH:mm');
-  const selectedDateTime =
-    selectedDate && selectedTime
-      ? moscowDate(`${selectedDate.toFormat('yyyy-MM-dd')}T${selectedTime}`)
-      : null;
+  const selectedDay = selectedDate?.toISODate() ?? undefined;
+  const canUseCurrentTime =
+    !!scheduled && selectedDay === scheduled.toISODate();
+  const draftTime = scheduleDraft?.time;
+  const requestedTime = draftTime
+    ? moscowDate(
+        draftTime.includes('T') ? draftTime : `${selectedDay}T${draftTime}`,
+      )
+    : null;
+  const canLoadSlots =
+    isStaff &&
+    appointment?.status === 'awaiting' &&
+    !!appointment.psychologist.id &&
+    !!selectedDay &&
+    !!reschedules &&
+    !reschedulesError &&
+    !pendingRequest;
+  const slotsQuery = useQuery({
+    ...therapistQueries.schedule(appointment?.psychologist.id ?? '', {
+      date: selectedDay,
+      duration: appointment?.duration,
+    }),
+    enabled: canLoadSlots,
+  });
+  const availableTimes = (slotsQuery.data?.available_slots ?? [])
+    .filter(
+      (slot) =>
+        appointment &&
+        slot.format === SLOT_FORMATS[appointment.type] &&
+        slot.duration === appointment.duration,
+    )
+    .map((slot) => moscowDate(slot.datetime))
+    .filter(
+      (time) =>
+        time.toISODate() === selectedDay &&
+        time.toMillis() !== scheduled?.toMillis() &&
+        isConsultationTimeValid(time),
+    )
+    .sort((a, b) => a.toMillis() - b.toMillis());
+  const selectedSlot = availableTimes.find(
+    (time) => time.toMillis() === requestedTime?.toMillis(),
+  );
   const hasScheduleChanges =
-    !!selectedDateTime &&
-    selectedDateTime.toFormat('yyyy-MM-dd HH:mm') !==
-      scheduled?.toFormat('yyyy-MM-dd HH:mm');
+    !!selectedDay &&
+    (!canUseCurrentTime ||
+      (!!requestedTime && requestedTime.toMillis() !== scheduled?.toMillis()));
+  const timeValue = selectedSlot
+    ? toApiDate(selectedSlot)
+    : hasScheduleChanges
+      ? ''
+      : 'current';
   const venue = scheduleDraft?.venue ?? appointment?.venue ?? '';
-  const contactDraft = useCabinetDrafts(
-    (state) => state.emergencyContacts[appointmentId],
-  );
-  const setContactDraft = useCabinetDrafts(
-    (state) => state.setEmergencyContact,
-  );
-  const clearContactDraft = useCabinetDrafts(
-    (state) => state.clearEmergencyContact,
-  );
-  const contact = contactDraft ?? appointment?.emergency_contact ?? '';
-  const hasContactChanges =
-    contact.trim() !== (appointment?.emergency_contact?.trim() ?? '');
   const hasVenueChanges = venue.trim() !== (appointment?.venue.trim() ?? '');
   const hasAppointmentChanges = hasScheduleChanges || hasVenueChanges;
-  const isScheduleValid =
-    !!selectedDateTime && isConsultationTimeValid(selectedDateTime);
-  const changeHint = !isScheduleValid
-    ? 'Выберите будущее время консультации'
+  const isCheckingSlots = slotsQuery.isFetching || slotsQuery.isError;
+  const slotHint =
+    canLoadSlots && !slotsQuery.isError
+      ? slotsQuery.isFetching
+        ? 'Загрузка доступного времени…'
+        : availableTimes.length === 0
+          ? 'На эту дату нет свободного времени для переноса.'
+          : ''
+      : '';
+  const changeHint = !selectedSlot
+    ? !hasScheduleChanges && hasVenueChanges
+      ? 'Для изменения места выберите также другую дату или время.'
+      : requestedTime && !isCheckingSlots
+        ? 'Выбранное время больше недоступно. Выберите другой слот.'
+        : 'Выберите доступное время консультации.'
     : !venue.trim()
       ? 'Укажите место или ссылку на консультацию'
       : venue.trim().length > 128
@@ -133,16 +183,14 @@ export const PsychologistAppointmentPage = () => {
   const clearAppointmentDrafts = usePsychologistDrafts(
     (state) => state.clearAppointmentDrafts,
   );
-  const completionHint = hasContactChanges
-    ? 'Сохраните или сбросьте изменения экстренного контакта перед завершением записи.'
-    : !patientComment.trim()
-      ? 'Заполните комментарий для пациента, чтобы завершить запись.'
-      : !psychologistComment.trim()
-        ? 'Заполните внутренний комментарий для психологов, чтобы завершить запись.'
-        : patientComment.trim().length > 2048 ||
-            psychologistComment.trim().length > 2048
-          ? 'Сократите каждый комментарий до 2048 символов.'
-          : '';
+  const completionHint = !patientComment.trim()
+    ? 'Заполните комментарий для пациента, чтобы завершить запись.'
+    : !psychologistComment.trim()
+      ? 'Заполните внутренний комментарий для психологов, чтобы завершить запись.'
+      : patientComment.trim().length > 2048 ||
+          psychologistComment.trim().length > 2048
+        ? 'Сократите каждый комментарий до 2048 символов.'
+        : '';
   const actionHint = hasAppointmentChanges
     ? changeHint ||
       'Изменения вступят в силу после подтверждения пациентом. При отказе запись будет отменена.'
@@ -192,7 +240,6 @@ export const PsychologistAppointmentPage = () => {
       await refreshAppointment();
       message.success('Запись завершена');
       clearAppointmentDrafts(appointmentId);
-      clearContactDraft(appointmentId);
       navigate(-1);
     },
     onError: handleSaveError,
@@ -201,15 +248,15 @@ export const PsychologistAppointmentPage = () => {
   const rescheduleMutation = useMutation({
     mutationFn: () => {
       if (
-        !hasAppointmentChanges ||
         changeHint ||
-        !selectedDateTime ||
-        !isConsultationTimeValid(selectedDateTime)
+        !selectedSlot ||
+        !isConsultationTimeValid(selectedSlot) ||
+        isCheckingSlots
       ) {
-        throw new Error(changeHint || 'Измените данные записи');
+        throw new Error(changeHint || 'Выберите доступное время консультации.');
       }
       return requestAppointmentReschedule(appointmentId, {
-        scheduled_time: toApiDate(selectedDateTime),
+        scheduled_time: toApiDate(selectedSlot),
         ...(hasVenueChanges ? { venue: venue.trim() } : {}),
       });
     },
@@ -219,72 +266,15 @@ export const PsychologistAppointmentPage = () => {
       message.success('Изменения отправлены на подтверждение пациенту');
     },
     onError: async (error) => {
-      if (
-        !hasScheduleChanges &&
-        isAxiosError(error) &&
-        error.response?.status === 409
-      ) {
+      if (isAxiosError(error) && error.response?.status === 409) {
         await refreshAppointment();
-        message.error(
-          'Не удалось изменить запись без переноса времени. Выберите другую дату или время и повторите отправку.',
-        );
+        message.error('Выбранное время уже занято. Выберите другое.');
         return;
       }
       await handleSaveError(error);
     },
   });
-  const contactMutation = useMutation({
-    mutationFn: ({ id, contact }: { id: string; contact: string }) =>
-      updateAppointmentEmergencyContact(id, {
-        emergency_contact: contact.trim() || null,
-      }),
-    onSuccess: (updated) => {
-      queryClient.setQueryData([appointmentQueryKey.byId, updated.id], updated);
-      void queryClient.invalidateQueries({
-        queryKey: [appointmentQueryKey.list],
-      });
-      clearContactDraft(updated.id);
-      message.success('Экстренный контакт сохранён');
-    },
-    onError: (error, variables) => {
-      if (
-        isAxiosError(error) &&
-        [404, 409].includes(error.response?.status ?? 0)
-      ) {
-        void queryClient.invalidateQueries({
-          queryKey: [appointmentQueryKey.byId, variables.id],
-        });
-        void queryClient.invalidateQueries({
-          queryKey: [appointmentQueryKey.list],
-        });
-      }
-    },
-  });
-  const contactError =
-    contactMutation.variables?.id === appointmentId
-      ? contactMutation.error
-      : null;
-  const contactErrorStatus = isAxiosError(contactError)
-    ? contactError.response?.status
-    : undefined;
-  const contactUnavailable =
-    contactErrorStatus === 404 || contactErrorStatus === 409;
-  const contactErrorMessage = !contactError
-    ? ''
-    : contactErrorStatus === 409
-      ? 'Запись уже завершена или отменена. Изменить экстренный контакт больше нельзя.'
-      : contactErrorStatus === 404
-        ? 'Запись не найдена или доступ к ней изменился. Обновите страницу.'
-        : contactErrorStatus === 422
-          ? 'Не удалось сохранить контакт. Укажите не более 512 символов.'
-          : getRequestErrorMessage(
-              contactError,
-              'Не удалось сохранить контакт. Повторите попытку.',
-            );
-  const isSaving =
-    completeMutation.isPending ||
-    rescheduleMutation.isPending ||
-    contactMutation.isPending;
+  const isSaving = completeMutation.isPending || rescheduleMutation.isPending;
   const canEditSchedule =
     !isSaving && !isLoadingReschedules && !reschedulesError && !pendingRequest;
 
@@ -302,7 +292,8 @@ export const PsychologistAppointmentPage = () => {
   }
   if (!appointment) return <Empty description="Запись не найдена" />;
 
-  const statusUI = AppointmentStatusTag[appointment.status];
+  const displayStatus = getAppointmentDisplayStatus(appointment.status);
+  const statusUI = AppointmentStatusTag[displayStatus];
   const patientName = getUserFullName(appointment.patient);
 
   return (
@@ -320,7 +311,7 @@ export const PsychologistAppointmentPage = () => {
 
         <h2 className={styles.title}>Запись</h2>
 
-        {appointment.status === 'cancelled' && appointment.cancel_reason && (
+        {displayStatus === 'cancelled' && appointment.cancel_reason && (
           <div className={styles.reasonBlockCancelled}>
             <span className={styles.reasonLabel}>Причина отмены:</span>
             <span className={styles.reasonText}>
@@ -333,7 +324,12 @@ export const PsychologistAppointmentPage = () => {
           {patientName && (
             <div className={styles.infoRow}>
               <span className={styles.infoLabel}>Пациент</span>
-              <span className={styles.infoName}>{patientName}</span>
+              <MedicalRecordLink
+                className={styles.infoName}
+                patientId={appointment.patient.id}
+              >
+                {patientName}
+              </MedicalRecordLink>
             </div>
           )}
           {statusUI && (
@@ -408,7 +404,8 @@ export const PsychologistAppointmentPage = () => {
                   onChange={(date) =>
                     date &&
                     setScheduleDraft(appointmentId, {
-                      date: date.toFormat('yyyy-MM-dd'),
+                      date: date.toISODate() ?? undefined,
+                      time: undefined,
                     })
                   }
                 />
@@ -423,21 +420,56 @@ export const PsychologistAppointmentPage = () => {
                 Время
               </label>
               {appointment.status === 'awaiting' ? (
-                <DatePicker.TimePicker<DateTime>
-                  className={styles.timePicker}
-                  allowClear={false}
-                  disabled={!canEditSchedule}
-                  format="HH:mm"
-                  id="appointment-time"
-                  placeholder="Выберите время"
-                  value={selectedDateTime}
-                  onChange={(time) =>
-                    time &&
-                    setScheduleDraft(appointmentId, {
-                      time: time.toFormat('HH:mm'),
-                    })
-                  }
-                />
+                <>
+                  <select
+                    className={styles.timeSelect}
+                    aria-describedby={
+                      slotHint ? 'appointment-time-hint' : undefined
+                    }
+                    disabled={
+                      !canEditSchedule ||
+                      isCheckingSlots ||
+                      (!canUseCurrentTime && availableTimes.length === 0)
+                    }
+                    id="appointment-time"
+                    ref={(select) => {
+                      // React выбирает первый доступный пункт, если value нет в списке.
+                      if (select && !timeValue) select.selectedIndex = -1;
+                    }}
+                    value={timeValue}
+                    onChange={(event) =>
+                      setScheduleDraft(appointmentId, {
+                        time:
+                          event.target.value === 'current'
+                            ? undefined
+                            : event.target.value,
+                      })
+                    }
+                  >
+                    {canUseCurrentTime && (
+                      <option value="current">
+                        {scheduled.toFormat('HH:mm')} (текущее)
+                      </option>
+                    )}
+                    {availableTimes.map((time) => {
+                      const value = toApiDate(time);
+                      return (
+                        <option key={value} value={value}>
+                          {time.toFormat('HH:mm')}
+                        </option>
+                      );
+                    })}
+                  </select>
+                  {slotHint && (
+                    <p
+                      className={styles.fieldHint}
+                      id="appointment-time-hint"
+                      role="status"
+                    >
+                      {slotHint}
+                    </p>
+                  )}
+                </>
               ) : (
                 <span className={styles.infoValueGrid}>
                   {scheduled?.toFormat('HH:mm')}
@@ -493,6 +525,22 @@ export const PsychologistAppointmentPage = () => {
                   type="error"
                 />
               )}
+              {canLoadSlots && slotsQuery.isError && (
+                <Alert
+                  action={
+                    <Button
+                      disabled={slotsQuery.isFetching}
+                      onClick={() => void slotsQuery.refetch()}
+                    >
+                      Повторить
+                    </Button>
+                  }
+                  description={getRequestErrorMessage(slotsQuery.error)}
+                  showIcon
+                  title="Не удалось загрузить доступное время"
+                  type="error"
+                />
+              )}
               {pendingRequest && (
                 <Alert
                   description={
@@ -508,15 +556,6 @@ export const PsychologistAppointmentPage = () => {
                   type="info"
                 />
               )}
-              {hasAppointmentChanges &&
-                !hasScheduleChanges &&
-                !pendingRequest && (
-                  <Alert
-                    showIcon
-                    title="Для изменения места выберите также другую дату или время"
-                    type="warning"
-                  />
-                )}
             </div>
           )}
 
@@ -528,83 +567,10 @@ export const PsychologistAppointmentPage = () => {
           </div>
 
           <div className={styles.infoRow}>
-            <label
-              className={styles.infoLabel}
-              htmlFor="appointment-emergency-contact"
-            >
-              Экстренный контакт
-            </label>
-            <textarea
-              className={styles.textarea}
-              aria-describedby="appointment-emergency-contact-hint"
-              disabled={isSaving}
-              id="appointment-emergency-contact"
-              maxLength={512}
-              placeholder={
-                appointment.status === 'awaiting'
-                  ? 'Например, мама Анна, +7 999 123-45-67'
-                  : 'Не указан'
-              }
-              readOnly={appointment.status !== 'awaiting' || contactUnavailable}
-              rows={3}
-              value={
-                appointment.status === 'awaiting'
-                  ? contact
-                  : (appointment.emergency_contact ?? '')
-              }
-              onChange={(event) =>
-                setContactDraft(appointmentId, event.target.value)
-              }
-            />
-            <p
-              className={styles.fieldHint}
-              id="appointment-emergency-contact-hint"
-            >
-              {appointment.status === 'awaiting'
-                ? 'Контакт виден пациенту. Чтобы удалить контакт, очистите поле и сохраните.'
-                : 'После завершения или отмены записи контакт доступен только для просмотра.'}
-            </p>
-            {contactErrorMessage && (
-              <Alert
-                className={styles.contactError}
-                showIcon
-                title={contactErrorMessage}
-                type="error"
-              />
-            )}
-            {appointment.status === 'awaiting' && hasContactChanges && (
-              <div className={styles.contactActions}>
-                <Button
-                  disabled={
-                    isSaving ||
-                    contactUnavailable ||
-                    contact.trim().length > 512
-                  }
-                  loading={contactMutation.isPending}
-                  type="primary"
-                  onClick={() => {
-                    if (
-                      !isSaving &&
-                      !contactUnavailable &&
-                      contact.trim().length <= 512
-                    ) {
-                      contactMutation.mutate({ id: appointmentId, contact });
-                    }
-                  }}
-                >
-                  Сохранить контакт
-                </Button>
-                <Button
-                  disabled={isSaving}
-                  onClick={() => {
-                    clearContactDraft(appointmentId);
-                    contactMutation.reset();
-                  }}
-                >
-                  Сбросить
-                </Button>
-              </div>
-            )}
+            <span className={styles.infoLabel}>Экстренный контакт</span>
+            <span className={styles.infoValue}>
+              {appointment.emergency_contact?.trim() || 'Не указан'}
+            </span>
           </div>
 
           {appointment.comment && (
@@ -664,8 +630,8 @@ export const PsychologistAppointmentPage = () => {
                   }
                 />
                 <p className={styles.fieldHint} id="psychologist-comment-hint">
-                  Пациенту этот текст не передаётся. После завершения он
-                  сохраняется, но его просмотр пока недоступен.
+                  Пациенту этот текст не передаётся. После завершения приёма
+                  текст будет виден в карте консультируемого.
                 </p>
               </div>
             </>
@@ -692,7 +658,7 @@ export const PsychologistAppointmentPage = () => {
               disabled={
                 isSaving ||
                 (hasAppointmentChanges
-                  ? !canEditSchedule || !!changeHint
+                  ? !canEditSchedule || !!changeHint || isCheckingSlots
                   : !!completionHint)
               }
               type="button"

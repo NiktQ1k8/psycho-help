@@ -1,9 +1,11 @@
-import { useState } from 'react';
 import { UserOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
 import { Image } from 'antd';
 import { clsx } from 'clsx';
+import { useState } from 'react';
+
 import { authQueries } from '@/entities/auth/api';
+
 import styles from './UserAvatar.module.scss';
 
 type TUserAvatarProps = {

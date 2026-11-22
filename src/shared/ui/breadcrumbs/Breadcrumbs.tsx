@@ -1,6 +1,8 @@
 import { Link, type LinkProps } from 'react-router-dom';
+
 import { SLUG } from '@/shared/config/slug';
 import { BackButton } from '@/shared/ui/back-button/BackButton';
+
 import styles from './Breadcrumbs.module.scss';
 
 interface IBreadcrumbItem {

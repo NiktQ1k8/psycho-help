@@ -1,6 +1,18 @@
 import { $api } from '@/shared/api/http';
 import type { TMessageResponse } from '@/shared/api/types';
-import type { TTherapistStatus, TTherapistStatusRequest } from './types';
+
+import type {
+  TTherapist,
+  TTherapistProfileUpdate,
+  TTherapistStatus,
+  TTherapistStatusRequest,
+} from './types';
+
+export const getOwnTherapist = async (signal?: AbortSignal) =>
+  (await $api.get<TTherapist>('/therapists/me', { signal })).data;
+
+export const updateOwnTherapist = async (body: TTherapistProfileUpdate) =>
+  (await $api.patch<TTherapist>('/therapists/me', body)).data;
 
 export const createTherapistStatus = async (
   userId: string,

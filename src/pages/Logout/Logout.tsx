@@ -1,12 +1,13 @@
+import { Button, Result } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Result } from 'antd';
+
 import { getAuthErrorMessage } from '@/entities/auth/model/auth-errors';
 import { useAuth } from '@/entities/auth/model/useAuth';
 import { SLUG } from '@/shared/config/slug';
-import Loader from '@/shared/ui/loader/loader';
+import { Loader } from '@/shared/ui/loader/loader';
 
-const Logout = () => {
+export const Logout = () => {
   const logOut = useAuth((state) => state.logOut);
   const navigate = useNavigate();
   const pendingLogout = useRef<Promise<void> | null>(null);
@@ -50,5 +51,3 @@ const Logout = () => {
     />
   );
 };
-
-export default Logout;

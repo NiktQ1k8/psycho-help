@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+
 import { navPages } from '@/app/router/routes';
 import { useAuth } from '@/entities/auth/model/useAuth';
-import ModalWindow from '@/features/auth/modal/modal';
+import { ModalWindow } from '@/features/auth/modal/modal';
 import Auth from '@/shared/assets/images/header/auth.svg?react';
 import Moon from '@/shared/assets/images/header/moon.svg?react';
 import Profile from '@/shared/assets/images/header/profile.svg?react';
@@ -10,9 +11,10 @@ import Sun from '@/shared/assets/images/header/sun.svg?react';
 import Logo from '@/shared/assets/images/logo.svg?react';
 import { SLUG } from '@/shared/config/slug';
 import { useTheme } from '@/shared/hooks/useTheme';
+
 import styles from './header.module.scss';
 
-const Header = () => {
+export const Header = () => {
   const { isAuth } = useAuth();
   const headerRef = useRef<HTMLElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -174,5 +176,3 @@ const Header = () => {
     </header>
   );
 };
-
-export default Header;

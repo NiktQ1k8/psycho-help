@@ -1,7 +1,9 @@
 import { queryOptions } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
+
 import { $api, $serviceClient } from '@/shared/api/http';
 import type { TMessageResponse } from '@/shared/api/types';
+
 import type {
   TAvatarUpdateResponse,
   TLoginData,

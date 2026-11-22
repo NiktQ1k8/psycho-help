@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
+import { useEffect, useRef, useState } from 'react';
+
 import styles from './BackToTop.module.scss';
 
-const BackToTop: React.FC = () => {
+export const BackToTop = () => {
   const [visible, setVisible] = useState(false);
   const lastScroll = useRef<number>(
     typeof window !== 'undefined' ? window.scrollY : 0,
@@ -40,5 +41,3 @@ const BackToTop: React.FC = () => {
     </button>
   );
 };
-
-export default BackToTop;

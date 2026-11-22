@@ -300,11 +300,9 @@
   background: #fff;
 }
 
+.input,
 .textarea {
-  resize: none;
-
   width: 100%;
-  height: 100px;
   padding: 12px;
   border: 1px solid #ccc;
   border-radius: 8px;
@@ -312,6 +310,11 @@
   @include text-medium;
 
   background: #fff;
+}
+
+.textarea {
+  resize: none;
+  height: 100px;
 }
 
 .subButton {
@@ -445,11 +448,13 @@
     background-color: var(--labels-brand-primary);
   }
 
+  .input,
   .textarea {
     color: var(--labels-neutral-inverted-primary);
     background-color: var(--fills-neutral-primary);
   }
 
+  .input::placeholder,
   .textarea::placeholder {
     color: var(--labels-neutral-inverted-primary);
   }
@@ -469,7 +474,7 @@
   .privacy_text,
   .results__textGray {
     color: color-mix(
-      in srgb,
+      in oklab,
       var(--labels-neutral-secondary),
       var(--labels-neutral-inverted-primary)
     );

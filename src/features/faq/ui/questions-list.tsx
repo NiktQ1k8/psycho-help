@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import styles from './QuestionsList.module.scss';
-import Question from './question';
 
-const QuestionsList = ({
+import { Question } from './question';
+
+import styles from './QuestionsList.module.scss';
+
+export const QuestionsList = ({
   questions,
 }: {
   questions: Array<{ id: number; ask: string; answer: string }>;
@@ -27,5 +29,3 @@ const QuestionsList = ({
     </div>
   );
 };
-
-export default QuestionsList;

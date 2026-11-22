@@ -1,9 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
+
 import type { TSurveyQuestion } from '@/entities/survey/types';
 import type { TQuestionnaireDraft } from '@/features/resource-questionnaire/model/attempts';
-import questionnaire from '@/features/resource-questionnaire/ui/Questionnaire/Questionnaire.module.scss';
 import { ButtonLink } from '@/shared/ui/button-link/ButtonLink';
+
+import questionnaire from '@/features/resource-questionnaire/ui/Questionnaire/Questionnaire.module.scss';
 
 interface ISurveyQuestionProps {
   questions: TSurveyQuestion[];
@@ -40,7 +42,7 @@ export const SurveyQuestion = ({
     return value?.trim() ?? '';
   };
   const isCustom =
-    question.options.length === 0 || (answer !== undefined && !answer.optionId);
+    question.options.length === 0 || (answer && !answer.optionId);
   const isLastQuestion = questionIndex === questions.length - 1;
   const canContinue = !!getAnswerValue(question);
 
@@ -61,7 +63,7 @@ export const SurveyQuestion = ({
     onDraftChange({ ...draft, questionIndex: index });
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!canContinue) return;
     if (!isLastQuestion) {
@@ -178,7 +180,7 @@ export const SurveyQuestion = ({
           disabled={!canContinue}
           type="submit"
         >
-          {isLastQuestion ? 'Завершить' : 'Далее'}
+          Далее
         </ButtonLink>
       </div>
     </form>

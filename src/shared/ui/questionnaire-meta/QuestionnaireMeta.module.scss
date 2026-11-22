@@ -20,13 +20,9 @@
   @include text-large;
 }
 
-@media (width <= 633px) {
+@include mobile {
   .list {
     gap: 20px;
-  }
-
-  .item {
-    padding: 0;
   }
 
   .text {

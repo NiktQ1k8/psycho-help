@@ -1,6 +1,6 @@
 import styles from './PageLoader.module.scss';
 
-const PageLoader = () => (
+export const PageLoader = () => (
   <div className={styles.loaderCenter}>
     <div className={styles.loader__wrapper}>
       <span className={styles.loader__item} />
@@ -8,5 +8,3 @@ const PageLoader = () => (
     </div>
   </div>
 );
-
-export default PageLoader;

@@ -1,12 +1,13 @@
 import { $api } from '@/shared/api/http';
 import { getImageSrc } from '@/shared/lib/getImageSrc';
+
 import type {
   TPsyTest,
+  TPsyTestListItem,
   TTestAnswer,
   TTestAttempt,
   TTestCreate,
   TTestQuestion,
-  TTestQuestionInput,
   TTestUpdate,
 } from '../types';
 
@@ -54,7 +55,7 @@ const readAttempt = (data: TTestAttempt) => {
 
 export const testApi = {
   list: async (skip: number, take: number, signal?: AbortSignal) => {
-    const { data } = await $api.get<TPsyTest[]>(catalogPath, {
+    const { data } = await $api.get<TPsyTestListItem[]>(catalogPath, {
       params: { skip, take },
       signal,
       timeout,
@@ -91,10 +92,6 @@ export const testApi = {
 
   questions: async (testId: string, signal?: AbortSignal) =>
     (await $api.get<TTestQuestion[]>(questionsPath(testId), { signal })).data,
-
-  replaceQuestions: async (testId: string, questions: TTestQuestionInput[]) =>
-    (await $api.put<TTestQuestion[]>(questionsPath(testId), { questions }))
-      .data,
 
   uploadQuestionImage: async (
     testId: string,

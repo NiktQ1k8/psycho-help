@@ -1,8 +1,4 @@
 [data-medical-record-pagination] {
-  .ant-pagination {
-    @include text-medium;
-  }
-
   .ant-pagination-item-active {
     border-color: var(--labels-brand-primary);
     background-color: var(--labels-brand-primary);

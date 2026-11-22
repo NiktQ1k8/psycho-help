@@ -1,8 +1,9 @@
-import { type FormEvent, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert, App, Button, Popconfirm } from 'antd';
 import { isAxiosError } from 'axios';
 import type { DateTime } from 'luxon';
+import { type SubmitEvent, useState } from 'react';
+
 import {
   createTherapistStatus,
   deleteTherapistStatus,
@@ -18,6 +19,7 @@ import type {
 import { useCabinetDrafts } from '@/features/personal-cabinet/model/cabinet-drafts';
 import { moscowDate, toApiDate } from '@/shared/lib/date-time';
 import { DatePicker } from '@/shared/ui/date-picker/MoscowDatePicker';
+
 import './PsychologistAbsences.antd.scss';
 import styles from './PsychologistAbsences.module.scss';
 
@@ -122,7 +124,7 @@ export const PsychologistAbsences = ({
       } catch (error) {
         // После обрыва соединения новый период мог сохраниться на сервере.
         const periods = await queryClient
-          .fetchQuery({ ...therapistQueries.statuses(userId), staleTime: 0 })
+          .query({ ...therapistQueries.statuses(userId), staleTime: 0 })
           .catch(() => []);
         const saved = periods.find((period) => samePeriod(period, body));
         if (saved) return saved;
@@ -191,7 +193,7 @@ export const PsychologistAbsences = ({
     setErrorMessage('');
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (disabled) return;
     const startDate = start;

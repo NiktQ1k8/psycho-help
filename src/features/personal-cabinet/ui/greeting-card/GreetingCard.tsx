@@ -1,14 +1,14 @@
-import type { FC } from 'react';
 import egorImg from '@/shared/assets/images/cabinet/egor.png';
 import { SLUG } from '@/shared/config/slug';
 import { ButtonLink } from '@/shared/ui/button-link/ButtonLink';
+
 import styles from './greeting-card.module.scss';
 
 interface IGreetingCardProps {
   userName: string;
 }
 
-const GreetingCard: FC<IGreetingCardProps> = ({ userName }) => {
+export const GreetingCard = ({ userName }: IGreetingCardProps) => {
   return (
     <div className={styles.card}>
       <div className={styles.content}>
@@ -31,5 +31,3 @@ const GreetingCard: FC<IGreetingCardProps> = ({ userName }) => {
     </div>
   );
 };
-
-export default GreetingCard;

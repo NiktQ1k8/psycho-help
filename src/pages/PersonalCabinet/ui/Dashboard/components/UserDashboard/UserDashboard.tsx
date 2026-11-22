@@ -1,4 +1,3 @@
-import { useMemo, useState } from 'react';
 import {
   useMutation,
   useQueries,
@@ -7,6 +6,8 @@ import {
 } from '@tanstack/react-query';
 import { Alert, App, Button, Input, Modal } from 'antd';
 import { isAxiosError } from 'axios';
+import { useMemo, useState } from 'react';
+
 import {
   appointmentQueries,
   appointmentQueryKey,
@@ -15,10 +16,13 @@ import {
   rejectAppointmentReschedule,
 } from '@/entities/appointment/api';
 import { getRescheduleDescription } from '@/entities/appointment/reschedule';
+import {
+  type TAppointmentDisplayStatus,
+  getAppointmentDisplayStatus,
+} from '@/entities/appointment/status';
 import type {
   TAppointment,
   TAppointmentReschedule,
-  TAppointmentStatus,
 } from '@/entities/appointment/types';
 import { getUserFullName } from '@/entities/auth/model/user-name';
 import { therapistQueryKey } from '@/entities/therapist/queries';
@@ -26,10 +30,11 @@ import { useCabinetDrafts } from '@/features/personal-cabinet/model/cabinet-draf
 import { isConsultationTimeValid } from '@/features/personal-cabinet/model/consultation-time';
 import { AppointmentCard } from '@/features/personal-cabinet/ui/AppointmentCard/AppointmentCard';
 import { EmergencyContactModal } from '@/features/personal-cabinet/ui/EmergencyContactModal/EmergencyContactModal';
-import GreetingCard from '@/features/personal-cabinet/ui/greeting-card/GreetingCard';
+import { GreetingCard } from '@/features/personal-cabinet/ui/greeting-card/GreetingCard';
 import { getRequestErrorMessage } from '@/shared/api/errors';
 import { moscowDate } from '@/shared/lib/date-time';
-import PageLoader from '@/shared/ui/PageLoader';
+import { PageLoader } from '@/shared/ui/PageLoader';
+
 import styles from './UserDashboard.module.scss';
 
 type TUserDashboardProps = {
@@ -48,7 +53,7 @@ export const UserDashboard = ({ userName }: TUserDashboardProps) => {
     useState<TAppointment | null>(null);
 
   const [commentModalData, setCommentModalData] = useState<{
-    status: TAppointmentStatus;
+    status: TAppointmentDisplayStatus;
     text: string;
     initiator?: string | null;
   } | null>(null);
@@ -356,16 +361,15 @@ export const UserDashboard = ({ userName }: TUserDashboardProps) => {
           <h3 className={styles.sectionTitle}>Последние сессии</h3>
           <div className={styles.cardsGrid}>
             {past.map((app) => {
-              const isCancelled = app.status === 'cancelled';
-              const isDone = app.status === 'done';
+              const status = getAppointmentDisplayStatus(app.status);
 
               let commentText = '';
               let cancelInitiator = null;
 
-              if (isCancelled) {
+              if (status === 'cancelled') {
                 commentText = app.cancel_reason || 'Причина не указана';
                 cancelInitiator = app.cancelled_by;
-              } else if (isDone) {
+              } else if (status === 'done') {
                 commentText = app.patient_comment ?? '';
               }
 
@@ -382,11 +386,11 @@ export const UserDashboard = ({ userName }: TUserDashboardProps) => {
                   doctorName={getUserFullName(app.psychologist.user)}
                   hasComment={hasComment}
                   key={app.id}
-                  status={app.status}
+                  status={status}
                   type="past"
                   onComment={() =>
                     setCommentModalData({
-                      status: app.status,
+                      status,
                       text: commentText,
                       initiator: cancelInitiator,
                     })

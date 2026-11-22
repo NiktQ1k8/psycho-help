@@ -28,7 +28,7 @@
   width: 100%;
 }
 
-@media (width <= 1023px) {
+@include tablet {
   .root {
     display: flex;
     flex-direction: column;
@@ -43,7 +43,7 @@
   }
 }
 
-@media (width <= 633px) {
+@include mobile {
   .info {
     gap: 8px;
   }
@@ -56,7 +56,7 @@
 
   .text {
     color: color-mix(
-      in srgb,
+      in oklab,
       var(--labels-neutral-inverted-primary),
       var(--labels-neutral-tetriary)
     );

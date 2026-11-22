@@ -1,8 +1,10 @@
 import { articleMocks } from '@/entities/article/model/mock';
+
 import { ResourceEntities } from '../../model/entities';
 import { useResourcePagination } from '../../model/useResourcePagination';
-import styles from './ArticlesList.module.scss';
 import { ArticleCard } from './components/ArticleCard/ArticleCard';
+
+import styles from './ArticlesList.module.scss';
 
 export const ArticlesList = () => {
   const { items: articles, loadMoreRef } = useResourcePagination(

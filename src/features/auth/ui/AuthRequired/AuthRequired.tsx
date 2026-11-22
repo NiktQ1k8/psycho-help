@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
+
 import { useAuth } from '@/entities/auth/model/useAuth';
-import ModalWindow from '@/features/auth/modal/modal';
+import { ModalWindow } from '@/features/auth/modal/modal';
 
 interface IAuthRequiredProps {
   children: ReactNode;

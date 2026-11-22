@@ -1,7 +1,7 @@
-import type { FC, SVGProps } from 'react';
+import type { ComponentType, SVGProps } from 'react';
 
-export type social = {
-  icon: FC<SVGProps<SVGSVGElement>>;
+export type TSocial = {
+  icon: ComponentType<SVGProps<SVGSVGElement>>;
   link: string;
 };
 

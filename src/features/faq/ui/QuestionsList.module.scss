@@ -1,9 +1,9 @@
 .wrapper {
-  padding-top: 3.6rem;
+  padding-top: 36px;
 }
 
-@media (width <= 634px) {
+@include mobile {
   .wrapper {
-    padding-top: 2.4rem;
+    padding-top: 24px;
   }
 }

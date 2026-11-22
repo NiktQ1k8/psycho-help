@@ -5,8 +5,8 @@
   flex-direction: column;
 
   height: auto;
-  padding: 2.4rem 1.6rem 3.6rem;
-  border-radius: 2.4rem;
+  padding: 24px 16px 36px;
+  border-radius: 24px;
 
   transition:
     background-color 0.2s ease-out,
@@ -21,21 +21,21 @@
 }
 
 .button {
-  width: 4.4rem;
-  height: 4.4rem;
-  padding: 1.1rem;
+  width: 44px;
+  height: 44px;
+  padding: 11px;
   transition: transform 0.2s ease-out;
 }
 
 .active {
-  padding-left: 3.2rem;
+  padding-left: 32px;
   background-color: var(--fills-brand-quaternary);
 }
 
 .answer {
   display: none;
-  margin-top: 2.4rem;
-  margin-right: 2.4rem;
+  margin-top: 24px;
+  margin-right: 24px;
 
   @include text-large;
 
@@ -56,16 +56,16 @@
   color: var(--labels-neutral-primary);
 }
 
-@media (width <= 1024px) {
+@include tablet {
   .wrapper {
-    padding: 2.4rem 1.6rem;
+    padding: 24px 16px;
   }
 }
 
-@media (width <= 634px) {
+@include mobile {
   .wrapper {
-    padding: 1.2rem 0.8rem 1.6rem 1.2rem;
-    border-radius: 0.8rem;
+    padding: 12px 8px 16px 12px;
+    border-radius: 8px;
   }
 
   .ask {
@@ -73,15 +73,15 @@
   }
 
   .answer {
-    margin-top: 1.6rem;
+    margin-top: 16px;
   }
 
   .button {
-    transform: translateY(-0.8rem);
+    transform: translateY(-8px);
   }
 
   .active .button {
-    transform: translateY(-0.8rem) rotate(-45deg);
+    transform: translateY(-8px) rotate(-45deg);
   }
 }
 

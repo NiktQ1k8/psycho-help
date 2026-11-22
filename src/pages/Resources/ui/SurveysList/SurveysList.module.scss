@@ -9,13 +9,13 @@
   display: flex;
 }
 
-@media (width <= 1023px) {
+@include tablet {
   .list {
     gap: 12px;
   }
 }
 
-@media (width <= 633px) {
+@include mobile {
   .list {
     grid-template-columns: 1fr;
     gap: 20px;

@@ -1,16 +1,20 @@
-import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Alert } from 'antd';
+import { useMemo } from 'react';
+
 import { appointmentQueries } from '@/entities/appointment/api';
+import { getAppointmentDisplayStatus } from '@/entities/appointment/status';
 import { getUserFullName } from '@/entities/auth/model/user-name';
 import { usePsychologistView } from '@/features/personal-cabinet/model/psychologist-view';
 import { AppointmentList } from '@/features/personal-cabinet/ui/AppointmentList/AppointmentList';
 import { getRequestErrorMessage } from '@/shared/api/errors';
 import { moscowDate } from '@/shared/lib/date-time';
-import Loader from '@/shared/ui/loader/loader';
+import { Loader } from '@/shared/ui/loader/loader';
 import { normalizeSearch } from '@/shared/utils/normalizeSearch';
-import styles from './PsychologistAppointments.module.scss';
+
 import { AppointmentFilters } from './components/AppointmentFilters/AppointmentFilters';
+
+import styles from './PsychologistAppointments.module.scss';
 
 export const PsychologistAppointments = () => {
   const { appointmentFilters, setCurrentPage } = usePsychologistView();
@@ -35,7 +39,9 @@ export const PsychologistAppointments = () => {
     let result = allAppointments;
 
     if (statusFilter !== 'all') {
-      result = result.filter((a) => a.status === statusFilter);
+      result = result.filter(
+        (a) => getAppointmentDisplayStatus(a.status) === statusFilter,
+      );
     }
 
     if (formatFilter !== 'all') {
@@ -108,6 +114,7 @@ export const PsychologistAppointments = () => {
       <AppointmentList
         appointments={filteredAppointments}
         currentPage={currentPage}
+        linkPatient
         onPageChange={setCurrentPage}
       />
     </section>

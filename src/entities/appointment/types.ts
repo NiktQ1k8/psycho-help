@@ -22,7 +22,7 @@ export type TAppointment = {
   emergency_contact: string | null;
 };
 
-export type TAppointmentStatus = 'awaiting' | 'cancelled' | 'done';
+export type TAppointmentStatus = 'awaiting' | 'cancelled' | 'done' | 'no_show';
 export type TAppointmentType = 'Offline' | 'Online';
 export type TAppointmentDuration = 60 | 90;
 

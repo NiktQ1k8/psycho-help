@@ -1,0 +1,72 @@
+.dialog {
+  .container {
+    padding: 32px 36px;
+    border-radius: 16px;
+  }
+
+  .title {
+    padding-inline-end: 32px;
+
+    @include header(4);
+
+    overflow-wrap: anywhere;
+  }
+
+  .footer {
+    margin-top: 24px;
+  }
+
+  .closeButton {
+    min-height: 44px;
+    padding-inline: 24px;
+    border-radius: 12px;
+
+    @include text-medium-button;
+  }
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  margin: 20px 0 0;
+
+  @include text-medium;
+
+  overflow-wrap: anywhere;
+
+  dt {
+    margin-bottom: 4px;
+    color: var(--labels-neutral-secondary);
+  }
+
+  dd {
+    white-space: pre-wrap;
+  }
+}
+
+@include mobile {
+  .dialog {
+    .container {
+      padding: 16px;
+    }
+
+    .closeButton {
+      width: 100%;
+    }
+  }
+
+  .details {
+    gap: 16px;
+    margin-top: 16px;
+  }
+}
+
+[data-theme='dark'] .details dt {
+  color: color-mix(
+    in oklab,
+    var(--labels-neutral-quaternary),
+    var(--labels-neutral-inverted-primary)
+  );
+}

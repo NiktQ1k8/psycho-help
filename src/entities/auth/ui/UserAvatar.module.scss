@@ -37,14 +37,14 @@
   --avatar-icon-size: 54px;
 }
 
-@media (width <= 1023px) {
+@include tablet {
   .large_ {
     --avatar-size: 200px;
     --avatar-icon-size: 120px;
   }
 }
 
-@media (width <= 633px) {
+@include mobile {
   .large_ {
     --avatar-size: 170px;
     --avatar-icon-size: 100px;
@@ -60,7 +60,7 @@
 
 [data-theme='dark'] .avatar .icon {
   color: color-mix(
-    in srgb,
+    in oklab,
     var(--labels-neutral-secondary),
     var(--labels-neutral-inverted-primary)
   );

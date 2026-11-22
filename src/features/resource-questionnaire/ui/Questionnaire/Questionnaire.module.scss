@@ -70,13 +70,13 @@
     background-color 0.3s,
     border-color 0.3s;
 
-  &:hover:not(:has(input[type='radio']:checked)) {
+  &:hover:not(:has(input:disabled, input[type='radio']:checked)) {
     @media (hover: hover) {
       background-color: var(--option-hover-background);
     }
   }
 
-  &:has(input[type='radio']:checked) {
+  &:has(input:disabled, input[type='radio']:checked) {
     cursor: default;
   }
 
@@ -144,13 +144,13 @@
   @include text-medium;
 
   color: color-mix(
-    in srgb,
+    in oklab,
     var(--labels-danger-primary),
-    var(--labels-neutral-primary) 24%
+    var(--labels-neutral-primary)
   );
 }
 
-@media (width <= 1023px) {
+@include tablet {
   .root {
     max-width: 594px;
     padding: 89px 63px 130px;
@@ -175,7 +175,7 @@
   }
 }
 
-@media (width <= 633px) {
+@include mobile {
   .root {
     max-width: none;
     padding: 59px 14px 49px;
@@ -217,8 +217,8 @@
     --option-hover-background: var(--fills-neutral-tetriary);
 
     border-color: color-mix(
-      in srgb,
-      var(--labels-neutral-inverted-primary) 32%,
+      in oklab,
+      var(--labels-neutral-inverted-primary),
       transparent
     );
     background-color: var(--fills-neutral-primary);

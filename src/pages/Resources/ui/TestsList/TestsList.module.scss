@@ -15,7 +15,7 @@
   display: flex;
 }
 
-@media (width <= 1023px) {
+@include tablet {
   .root {
     gap: 36px;
   }
@@ -26,7 +26,7 @@
   }
 }
 
-@media (width <= 633px) {
+@include mobile {
   .root {
     gap: 20px;
   }

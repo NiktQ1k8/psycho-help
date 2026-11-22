@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
+import { useEffect, useRef, useState } from 'react';
+import { useParams } from 'react-router-dom';
+
 import { useAuth } from '@/entities/auth/model/useAuth';
-import { testQueries } from '@/entities/test/api/queries';
+import { testQueries, testQueryKey } from '@/entities/test/api/queries';
 import { getTestImageSrc, testApi } from '@/entities/test/api/tests';
 import type { TTestAnswer } from '@/entities/test/types';
-import ModalWindow from '@/features/auth/modal/modal';
+import { ModalWindow } from '@/features/auth/modal/modal';
 import { useResourceAttempts } from '@/features/resource-questionnaire/model/attempts';
 import { ResourceUnavailable } from '@/features/resources/ui/ResourceUnavailable/ResourceUnavailable';
 import { getRequestErrorMessage } from '@/shared/api/errors';
@@ -16,8 +17,10 @@ import { usePageTitle } from '@/shared/hooks/usePageTitle';
 import { Breadcrumbs } from '@/shared/ui/breadcrumbs/Breadcrumbs';
 import { ButtonLink } from '@/shared/ui/button-link/ButtonLink';
 import { QuestionnaireMeta } from '@/shared/ui/questionnaire-meta/QuestionnaireMeta';
+
 import { TestQuestion } from '../TestQuestion/TestQuestion';
 import { TestResult } from '../TestResult/TestResult';
+
 import styles from './Test.module.scss';
 
 interface ITestContentProps {
@@ -82,6 +85,7 @@ const TestContent = ({ testId, userId, isStudent }: ITestContentProps) => {
   const isMissing = isMissingResource(testQuery.error);
   const test = isMissing ? undefined : testQuery.data;
   const [isAttemptOpen, setAttemptOpen] = useState(false);
+  const [reviewIndex, setReviewIndex] = useState<number | null>(null);
   const [isLoginOpen, setLoginOpen] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const attemptId = useResourceAttempts(
@@ -97,6 +101,13 @@ const TestContent = ({ testId, userId, isStudent }: ITestContentProps) => {
   const attemptQuery = useQuery(testQueries.attempt(testId, userId, attemptId));
   const isAttemptMissing = isMissingResource(attemptQuery.error);
   const attempt = isAttemptMissing ? undefined : attemptQuery.data;
+  const questionCountQuery = useQuery({
+    ...testQueries.questionCount(testId),
+    enabled: test?.type === 'Медицинский',
+  });
+  const questionCount =
+    questionCountQuery.data ??
+    (attempt?.completed_at ? attempt.answers.length : undefined);
   const progressError =
     attemptQuery.isError && !isAttemptMissing
       ? getRequestErrorMessage(
@@ -105,6 +116,8 @@ const TestContent = ({ testId, userId, isStudent }: ITestContentProps) => {
         )
       : undefined;
   const question = attempt?.next_question;
+  const reviewedAnswer =
+    reviewIndex === null ? undefined : attempt?.answers[reviewIndex];
   const draftMatchesQuestion =
     draft &&
     draft.attemptId === attempt?.id &&
@@ -117,9 +130,17 @@ const TestContent = ({ testId, userId, isStudent }: ITestContentProps) => {
   usePageTitle(title ?? 'Тест');
 
   useEffect(() => {
-    if (draft && attempt && !draftMatchesQuestion)
+    if (draft && (isAttemptMissing || (attempt && !draftMatchesQuestion)))
       clearTestDraft(userId, testId);
-  }, [attempt, clearTestDraft, draft, draftMatchesQuestion, testId, userId]);
+  }, [
+    attempt,
+    clearTestDraft,
+    draft,
+    draftMatchesQuestion,
+    isAttemptMissing,
+    testId,
+    userId,
+  ]);
 
   useEffect(() => {
     if (focusResult) {
@@ -130,20 +151,37 @@ const TestContent = ({ testId, userId, isStudent }: ITestContentProps) => {
     }
   }, [focusResult, hasDetails, isPassage]);
 
+  const mutationScope = `psy-test:${userId}:${testId}`;
   const mutation = useMutation({
-    scope: { id: `psy-test:${userId}:${testId}` },
+    mutationKey: [testQueryKey.attempt, userId, testId],
+    scope: { id: mutationScope },
     networkMode: 'always',
     mutationFn: (action: TAttemptAction) => {
-      if (useAuth.getState().user?.id !== userId)
-        throw new Error('Сессия изменилась');
-      return action.type === 'start'
-        ? testApi.startAttempt(testId)
-        : testApi.saveAnswer(
-            testId,
-            action.attemptId,
-            action.questionId,
-            action.answer,
-          );
+      const run = async () => {
+        if (useAuth.getState().user?.id !== userId)
+          throw new Error('Сессия изменилась');
+        if (action.type === 'start') return testApi.startAttempt(testId);
+
+        const progress = await testApi.attempt(testId, action.attemptId);
+        if (
+          progress.user_id !== userId ||
+          useAuth.getState().user?.id !== userId
+        )
+          throw new Error('Сессия изменилась');
+        if (progress.next_question?.id !== action.questionId) return progress;
+
+        return testApi.saveAnswer(
+          testId,
+          action.attemptId,
+          action.questionId,
+          action.answer,
+        );
+      };
+
+      // Сериализуем проверку и отправку также между вкладками браузера.
+      return navigator.locks
+        ? navigator.locks.request(mutationScope, run)
+        : run();
     },
     onSuccess: async (progress) => {
       if (progress.user_id !== userId || useAuth.getState().user?.id !== userId)
@@ -166,7 +204,7 @@ const TestContent = ({ testId, userId, isStudent }: ITestContentProps) => {
     onError: async (error, action) => {
       if (useAuth.getState().user?.id !== userId) return;
       const status = getStatus(error);
-      if (action.type === 'answer' && (status === 409 || status === 404)) {
+      if (action.type === 'answer' && status !== 422) {
         const progress = await attemptQuery.refetch();
         if (progress.isError) setAttemptOpen(false);
       } else if (action.type === 'start' && status === 404) {
@@ -177,6 +215,7 @@ const TestContent = ({ testId, userId, isStudent }: ITestContentProps) => {
 
   const start = () => {
     mutation.reset();
+    setReviewIndex(null);
     if (question) {
       setAttemptOpen(true);
       return;
@@ -188,7 +227,7 @@ const TestContent = ({ testId, userId, isStudent }: ITestContentProps) => {
   };
 
   const save = (answer: TTestAnswer) => {
-    if (!attempt || !question) return;
+    if (!attempt || !question || mutation.isPending) return;
     mutation.mutate({
       type: 'answer',
       attemptId: attempt.id,
@@ -248,22 +287,46 @@ const TestContent = ({ testId, userId, isStudent }: ITestContentProps) => {
   }
 
   if (isPassage && attempt && question) {
+    const viewedQuestion = reviewedAnswer?.question ?? question;
+    const previousIndex = (reviewIndex ?? attempt.answers.length) - 1;
+
     return (
       <TestQuestion
-        draft={draftMatchesQuestion ? draft.answer : undefined}
-        error={actionError}
+        answer={
+          reviewedAnswer ?? (draftMatchesQuestion ? draft.answer : undefined)
+        }
+        error={reviewedAnswer ? undefined : actionError}
+        isAnswered={!!reviewedAnswer}
         isSaving={mutation.isPending}
-        key={question.id}
-        question={question}
-        onBack={() => setAttemptOpen(false)}
-        onChange={(answer) =>
+        key={viewedQuestion.id}
+        question={viewedQuestion}
+        questionCount={questionCount}
+        onBack={() => {
+          if (previousIndex < 0) {
+            setReviewIndex(null);
+            setAttemptOpen(false);
+          } else {
+            setReviewIndex(previousIndex);
+          }
+        }}
+        onChange={(answer) => {
+          if (reviewedAnswer) return;
           setTestDraft(userId, testId, {
             attemptId: attempt.id,
             questionId: question.id,
             answer,
-          })
-        }
-        onSave={save}
+          });
+        }}
+        onNext={() => {
+          if (reviewIndex !== null && reviewedAnswer) {
+            const nextIndex = reviewIndex + 1;
+            setReviewIndex(
+              nextIndex < attempt.answers.length ? nextIndex : null,
+            );
+          } else if (draftMatchesQuestion) {
+            save(draft.answer);
+          }
+        }}
       />
     );
   }
@@ -297,13 +360,18 @@ const TestContent = ({ testId, userId, isStudent }: ITestContentProps) => {
           {isArchived && <p>Тест убрали из каталога.</p>}
           <QuestionnaireMeta
             estimated_duration_minutes={test?.estimated_duration_minutes}
-            questions_count={test?.questions_count}
+            questions_count={questionCount}
             textClassName={styles.infoText}
           />
           <div className={styles.actions}>
             {test?.type === 'Развлекательный' ? (
               externalUrl ? (
-                <ButtonLink className={styles.startButton} href={externalUrl}>
+                <ButtonLink
+                  className={styles.startButton}
+                  href={externalUrl}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
                   Пройти тест на другом сайте
                 </ButtonLink>
               ) : (

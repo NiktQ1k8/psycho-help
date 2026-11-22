@@ -38,6 +38,40 @@
   }
 }
 
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.upcomingStatus {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+
+  @include text-small;
+
+  color: var(--labels-neutral-secondary);
+
+  &::before {
+    content: '';
+
+    flex-shrink: 0;
+
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+
+    background-color: currentcolor;
+  }
+}
+
+@include tablet {
+  .upcomingStatus::before {
+    display: none;
+  }
+}
+
 @media (width <= 700px) {
   .patientInfo {
     display: flex;
@@ -57,10 +91,13 @@
   }
 }
 
-[data-theme='dark'] .details dt {
-  color: color-mix(
-    in srgb,
-    var(--labels-neutral-quaternary),
-    var(--labels-neutral-inverted-primary)
-  );
+[data-theme='dark'] {
+  .details dt,
+  .upcomingStatus {
+    color: color-mix(
+      in oklab,
+      var(--labels-neutral-quaternary),
+      var(--labels-neutral-inverted-primary)
+    );
+  }
 }

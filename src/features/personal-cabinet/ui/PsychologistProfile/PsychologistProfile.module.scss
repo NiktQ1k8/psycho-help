@@ -1,0 +1,107 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  min-width: 0;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-neutral-soft);
+
+  @include text-medium;
+
+  color: var(--labels-neutral-primary);
+
+  h2,
+  p {
+    margin: 0;
+  }
+
+  h2 {
+    @include header(4);
+  }
+}
+
+.header,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+  margin: 0;
+}
+
+.form,
+.field,
+.wideField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.wideField {
+  grid-column: 1 / -1;
+}
+
+.form {
+  gap: 16px;
+}
+
+.value {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.field dt,
+.wideField dt,
+.hint {
+  color: var(--labels-neutral-secondary);
+}
+
+.error,
+.hint {
+  @include text-small;
+}
+
+.error {
+  color: var(--labels-danger-primary);
+}
+
+.actions {
+  justify-content: flex-end;
+}
+
+@include mobile {
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .actions > button {
+    flex: 1;
+  }
+}
+
+[data-theme='dark'] {
+  .section {
+    color: var(--labels-neutral-inverted-primary);
+  }
+
+  .field dt,
+  .wideField dt,
+  .hint {
+    color: color-mix(
+      in oklab,
+      var(--labels-neutral-inverted-primary) 75%,
+      transparent
+    );
+  }
+}

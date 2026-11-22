@@ -48,7 +48,7 @@
   }
 }
 
-@media (width <= 1023px) {
+@include tablet {
   .greeting {
     padding-right: 0;
     padding-left: 0;
@@ -135,7 +135,7 @@
 
   .greeting__subtitle {
     color: color-mix(
-      in srgb,
+      in oklab,
       var(--labels-neutral-secondary),
       var(--labels-neutral-inverted-primary)
     );

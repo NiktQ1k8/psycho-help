@@ -1,8 +1,9 @@
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import ModalWindow from '@/features/auth/modal/modal';
+
+import { ModalWindow } from '@/features/auth/modal/modal';
 import { SLUG } from '@/shared/config/slug';
 
-const ResetPassword = () => {
+export const ResetPassword = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   return (
@@ -14,5 +15,3 @@ const ResetPassword = () => {
     />
   );
 };
-
-export default ResetPassword;

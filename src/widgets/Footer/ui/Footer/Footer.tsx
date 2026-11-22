@@ -1,13 +1,15 @@
-import type { FC } from 'react';
 import { Link } from 'react-router-dom';
+
 import Logo from '@/shared/assets/images/logo.svg?react';
 import { EXTERNAL_LINKS } from '@/shared/config/externalLinks';
 import { SLUG } from '@/shared/config/slug';
 import { moscowDate } from '@/shared/lib/date-time';
+
 import { locations, socials } from '../../model/constants';
+
 import styles from './Footer.module.scss';
 
-export const Footer: FC = () => {
+export const Footer = () => {
   return (
     <footer className={styles.footer}>
       <div className={styles.inner}>

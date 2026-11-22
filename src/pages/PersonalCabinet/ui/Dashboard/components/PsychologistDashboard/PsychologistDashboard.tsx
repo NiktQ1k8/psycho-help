@@ -1,12 +1,18 @@
-import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { EnvironmentOutlined, UserOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
 import { Alert, Button } from 'antd';
 import clsx from 'clsx';
 import type { DateTime } from 'luxon';
+import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+
 import { appointmentQueries } from '@/entities/appointment/api';
-import { AppointmentStatusTag } from '@/entities/appointment/status';
+import {
+  AppointmentStatusTag,
+  getAppointmentDisplayStatus,
+} from '@/entities/appointment/status';
+import { getUserFullName } from '@/entities/auth/model/user-name';
+import { MedicalRecordLink } from '@/entities/medical-record/ui/MedicalRecordLink/MedicalRecordLink';
 import {
   CONSULTATION_END_HOUR,
   CONSULTATION_START_HOUR,
@@ -16,7 +22,8 @@ import { getRequestErrorMessage } from '@/shared/api/errors';
 import { SLUG } from '@/shared/config/slug';
 import { moscowDate } from '@/shared/lib/date-time';
 import { DatePicker } from '@/shared/ui/date-picker/MoscowDatePicker';
-import Loader from '@/shared/ui/loader/loader';
+import { Loader } from '@/shared/ui/loader/loader';
+
 import styles from './PsychologistDashboard.module.scss';
 
 const HOUR_HEIGHT = 80;
@@ -41,7 +48,7 @@ export const PsychologistDashboard = () => {
     return appointments.filter((apt) => {
       const aptTime = moscowDate(apt.scheduled_time).toMillis();
       return (
-        apt.status !== 'cancelled' &&
+        (apt.status === 'awaiting' || apt.status === 'done') &&
         aptTime >= startOfDay &&
         aptTime <= endOfDay
       );
@@ -165,33 +172,42 @@ export const PsychologistDashboard = () => {
 
                 const venueStr =
                   apt.type === 'Online' ? 'Онлайн' : apt.venue || 'Очно';
+                const patientName = getUserFullName(apt.patient);
+                const timeAndStatus = `${getTimeRange(apt.scheduled_time, apt.duration)} · ${
+                  AppointmentStatusTag[getAppointmentDisplayStatus(apt.status)]
+                    .text
+                }`;
 
                 return (
-                  <button
+                  <div
                     className={clsx(
                       styles.eventCard,
                       isSelected && styles.eventCardActive,
                     )}
-                    aria-pressed={isSelected}
                     key={apt.id}
                     style={{
                       top: `${topPosition}px`,
                       height: `${durationHeight}px`,
                     }}
-                    type="button"
-                    onClick={() => setSelectedAptId(apt.id)}
                   >
-                    <div className={styles.eventTime}>
-                      {getTimeRange(apt.scheduled_time, apt.duration)} ·{' '}
-                      {AppointmentStatusTag[apt.status].text}
-                    </div>
+                    <button
+                      className={styles.eventSelect}
+                      aria-label={`${timeAndStatus} · ${patientName} · ${venueStr}`}
+                      aria-pressed={isSelected}
+                      type="button"
+                      onClick={() => setSelectedAptId(apt.id)}
+                    />
+                    <div className={styles.eventTime}>{timeAndStatus}</div>
                     <div className={styles.eventName}>
-                      {[apt.patient.first_name, apt.patient.last_name].join(
-                        ' ',
-                      ) || 'Пациент не указан'}
+                      <MedicalRecordLink
+                        className={styles.eventNameLink}
+                        patientId={apt.patient.id}
+                      >
+                        {patientName}
+                      </MedicalRecordLink>
                     </div>
                     <div className={styles.eventVenue}>{venueStr}</div>
-                  </button>
+                  </div>
                 );
               })}
             </div>
@@ -212,10 +228,11 @@ export const PsychologistDashboard = () => {
                 <div className={styles.infoRow}>
                   <UserOutlined className={styles.infoIcon} />
                   <span>
-                    {[
-                      selectedAppointment.patient.first_name,
-                      selectedAppointment.patient.last_name,
-                    ].join(' ') || 'Пациент не указан'}
+                    <MedicalRecordLink
+                      patientId={selectedAppointment.patient.id}
+                    >
+                      {getUserFullName(selectedAppointment.patient)}
+                    </MedicalRecordLink>
                   </span>
                 </div>
                 <div className={styles.infoRow}>

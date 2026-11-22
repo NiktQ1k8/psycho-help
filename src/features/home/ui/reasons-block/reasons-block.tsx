@@ -1,4 +1,5 @@
 import { REASONS_TO_VISIT } from '@/features/home/config/constants';
+
 import styles from './ReasonsBlock.module.scss';
 
 const ReasonsBlock = () => {

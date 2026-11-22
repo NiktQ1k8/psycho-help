@@ -1,5 +1,6 @@
 import { type ReactNode, useId } from 'react';
 import { Link } from 'react-router-dom';
+
 import styles from './ResourcesTabs.module.scss';
 
 export interface ITab {

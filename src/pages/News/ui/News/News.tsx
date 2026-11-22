@@ -1,11 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { Result } from 'antd';
+
 import { newsQueries } from '@/entities/news/api/queries';
 import { ButtonLink } from '@/shared/ui/button-link/ButtonLink';
-import Loader from '@/shared/ui/loader/loader';
+import { Loader } from '@/shared/ui/loader/loader';
+
 import { NewsBanner } from '../NewsBanner/NewsBanner';
 import { NewsHero } from '../NewsHero/NewsHero';
 import { NewsList } from '../NewsList/NewsList';
+
 import styles from './News.module.scss';
 
 export const News = () => {

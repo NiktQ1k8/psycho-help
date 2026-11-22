@@ -1,6 +1,7 @@
 import CallsDesktop from '@/features/home/ui/5-calls-block/img/calls-desktop.png';
 import CallsMobile from '@/features/home/ui/5-calls-block/img/calls-mobile.png';
 import CallsTablet from '@/features/home/ui/5-calls-block/img/calls-tablet.png';
+
 import styles from './CallsBlock.module.scss';
 
 const CallsBlock = () => {

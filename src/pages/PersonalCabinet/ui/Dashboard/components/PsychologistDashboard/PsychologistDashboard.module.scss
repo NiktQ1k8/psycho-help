@@ -157,12 +157,15 @@
   left: 0;
 
   overflow: hidden;
+  display: grid;
+  align-content: safe center;
 
   padding: 12px 16px;
   border: none;
   border-left: 3px solid transparent;
   border-radius: 8px;
 
+  font-family: Arial, sans-serif;
   text-align: left;
 
   background-color: #f9fafb;
@@ -173,10 +176,29 @@
     background-color: #f3f4f6;
   }
 
-  &:focus-visible {
+  &:has(.eventSelect:focus-visible) {
     outline: 2px solid var(--interactive-brand-primary);
     outline-offset: 2px;
   }
+}
+
+.eventSelect {
+  cursor: inherit;
+
+  position: absolute;
+  inset: 0;
+
+  border: none;
+
+  background: transparent;
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.eventNameLink {
+  position: relative;
 }
 
 .eventCardActive {
@@ -363,7 +385,7 @@
   .commentText,
   .eventTime {
     color: color-mix(
-      in srgb,
+      in oklab,
       var(--labels-neutral-quaternary),
       var(--labels-neutral-inverted-primary)
     );
@@ -380,7 +402,7 @@
   .emptyDetails {
     border: 1px solid var(--border-neutral-disable);
     color: color-mix(
-      in srgb,
+      in oklab,
       var(--labels-neutral-quaternary),
       var(--labels-neutral-inverted-primary)
     );

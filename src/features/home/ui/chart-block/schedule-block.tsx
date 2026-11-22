@@ -1,6 +1,7 @@
 import ScheduleDesktop from '@/features/home/ui/chart-block/img/schedule-desktop.png';
 import ScheduleMobile from '@/features/home/ui/chart-block/img/schedule-mobile.png';
 import ScheduleTablet from '@/features/home/ui/chart-block/img/schedule-tablet.png';
+
 import styles from './ScheduleBlock.module.scss';
 
 const ScheduleBlock = () => {

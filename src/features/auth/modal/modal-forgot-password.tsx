@@ -1,13 +1,16 @@
 import { useState } from 'react';
+
 import { authApi } from '@/entities/auth/api';
 import { getAuthErrorMessage } from '@/entities/auth/model/auth-errors';
 import { validateProfileField } from '@/entities/auth/model/profile-form';
 import { useAuthDrafts } from '@/features/auth/model/auth-drafts';
 import { useFetch } from '@/shared/api/useFetch';
+
 import type { TAuthModalProps } from '../model/modal-types';
+
 import styles from './Modal.module.scss';
 
-const ModalForgotPassword = ({
+export const ModalForgotPassword = ({
   setWindow,
   isOpen,
   setModalOpen,
@@ -134,5 +137,3 @@ const ModalForgotPassword = ({
     </div>
   );
 };
-
-export default ModalForgotPassword;

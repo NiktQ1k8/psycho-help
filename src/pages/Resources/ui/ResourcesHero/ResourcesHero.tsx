@@ -1,5 +1,6 @@
-import styles from './ResourcesHero.module.scss';
 import ResourcesImage from './assets/resources-hero.svg';
+
+import styles from './ResourcesHero.module.scss';
 
 export const ResourcesHero = () => (
   <div className={styles.root}>

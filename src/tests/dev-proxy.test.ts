@@ -3,6 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { type Server, createServer as createHttpServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+
 import { type ViteDevServer, createServer } from 'vite';
 import {
   afterAll,
@@ -14,6 +15,7 @@ import {
   it,
   vi,
 } from 'vitest';
+
 import viteConfig from '../../vite.config';
 
 // Exercise real HTTP forwarding with both layouts, without calling the stand.

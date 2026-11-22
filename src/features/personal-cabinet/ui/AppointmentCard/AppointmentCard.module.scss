@@ -94,7 +94,7 @@
   margin-left: auto;
 }
 
-@media (width <= 1023px) {
+@include tablet {
   .actions {
     flex-direction: column;
     width: 100%;

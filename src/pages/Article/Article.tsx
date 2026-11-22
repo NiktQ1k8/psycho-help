@@ -1,5 +1,6 @@
-import { useParams } from 'react-router-dom';
 import { LeftOutlined } from '@ant-design/icons';
+import { useParams } from 'react-router-dom';
+
 import { articleMocks } from '@/entities/article/model/mock';
 import { ResourceUnavailable } from '@/features/resources/ui/ResourceUnavailable/ResourceUnavailable';
 import { SLUG } from '@/shared/config/slug';
@@ -8,6 +9,7 @@ import { moscowDate } from '@/shared/lib/date-time';
 import { sanitizeHtml } from '@/shared/lib/html';
 import { BackButton } from '@/shared/ui/back-button/BackButton';
 import { ButtonLink } from '@/shared/ui/button-link/ButtonLink';
+
 import styles from './Article.module.scss';
 
 export const Article = () => {

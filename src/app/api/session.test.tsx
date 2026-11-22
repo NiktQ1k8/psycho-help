@@ -1,5 +1,3 @@
-import { StrictMode } from 'react';
-import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
 import {
   cleanup as cleanupRender,
   fireEvent,
@@ -12,6 +10,8 @@ import type {
   AxiosResponse,
   InternalAxiosRequestConfig,
 } from 'axios';
+import { StrictMode } from 'react';
+import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
 import {
   afterAll,
   afterEach,
@@ -21,7 +21,8 @@ import {
   expect,
   it,
 } from 'vitest';
-import { useAppContext } from '@/app/context';
+
+import { useAppContext } from '@/app/context/app-context';
 import { AppContextProvider } from '@/app/context/provider';
 import { authApi } from '@/entities/auth/api';
 import { getAuthErrorMessage } from '@/entities/auth/model/auth-errors';
@@ -32,13 +33,14 @@ import { useAppointmentBooking } from '@/features/personal-cabinet/model/appoint
 import { useCabinetDrafts } from '@/features/personal-cabinet/model/cabinet-drafts';
 import { usePsychologistDrafts } from '@/features/personal-cabinet/model/psychologist-drafts';
 import { usePsychologistView } from '@/features/personal-cabinet/model/psychologist-view';
-import Logout from '@/pages/Logout/Logout';
+import { Logout } from '@/pages/Logout/Logout';
 import { $api, $serviceClient } from '@/shared/api/http';
 import { queryClient } from '@/shared/api/queryClient';
 import { SLUG } from '@/shared/config/slug';
+
 import { setupSession } from './setupSession';
 
-const user: TUser = {
+const user = {
   id: 'test-user',
   first_name: 'Иван',
   last_name: 'Иванов',
@@ -48,7 +50,7 @@ const user: TUser = {
   social_media: null,
   study_group: null,
   roles: [{ code: 'user', name: 'Пользователь', description: null }],
-};
+} satisfies TUser;
 const credentials = { email: user.email, password: 'LocalDemo123!' };
 const registration = {
   ...credentials,

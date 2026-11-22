@@ -1,5 +1,6 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { isAxiosError } from 'axios';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+
 import { getErrorMessage } from './errors';
 import type { TResponseError } from './types';
 

@@ -7,14 +7,12 @@ import { MainSchedule } from '../MainSchedule/MainSchedule';
 
 import styles from './Main.module.scss';
 
-export const Main = () => {
-  return (
-    <div className={styles.wrapper}>
-      <MainHero />
-      <MainReasons />
-      <MainDetails />
-      <MainSchedule />
-      <Contacts />
-    </div>
-  );
-};
+export const Main = () => (
+  <div className={styles.wrapper}>
+    <MainHero />
+    <MainReasons />
+    <MainDetails />
+    <MainSchedule />
+    <Contacts />
+  </div>
+);

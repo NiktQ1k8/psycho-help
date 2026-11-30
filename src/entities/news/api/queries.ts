@@ -21,9 +21,8 @@ export const newsQueries = {
   byId: (id: string) =>
     queryOptions({
       queryKey: [newsQueryKey.byId, id],
-      queryFn: async () => {
-        return (await getMockNews()).find((item) => item.id === id) ?? null;
-      },
+      queryFn: async () =>
+        (await getMockNews()).find((item) => item.id === id) ?? null,
       enabled: !!id,
     }),
 };

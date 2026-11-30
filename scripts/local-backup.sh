@@ -1,5 +1,5 @@
 #!/bin/sh
-# PostgreSQL dump + files; no backend tables, models or API calls.
+# PostgreSQL dump + files; no backend tables, models or API calls
 set -eu
 umask 077
 export LC_ALL=C
@@ -16,7 +16,7 @@ files=${LOCAL_FILES_CONTAINER:-app}
 images=${LOCAL_FILES_PATH:-/srv/images}
 case "$images" in /) fail 'The file directory must not be /' ;; /*) ;; *) fail 'The file directory must be absolute' ;; esac
 
-# Resolve PostgreSQL defaults inside its container; credentials stay there.
+# Resolve PostgreSQL defaults inside its container; credentials stay there
 postgres() {
     docker exec -i -e PGUSER="${LOCAL_DB_USER:-}" -e PGDATABASE="${LOCAL_DB_NAME:-}" "$db" sh -c '
         exec "$@" -U "${PGUSER:-${POSTGRES_USER:-postgres}}" -d "${PGDATABASE:-${POSTGRES_DB:-${POSTGRES_USER:-postgres}}}"
@@ -38,12 +38,12 @@ if [ "$action" = backup ]; then
     postgres pg_dump --format=custom --no-owner --no-privileges > "$work/database.dump"
     docker exec "$files" tar -czf - -C "$images" . > "$work/files.tar.gz"
     tar -czf "$work/backup.tar.gz" -C "$work" database.dump files.tar.gz
-    # Publish atomically, refusing to overwrite an existing archive.
+    # Publish atomically, refusing to overwrite an existing archive
     ln -- "$work/backup.tar.gz" "$archive"
     printf 'Backup saved: %s\n' "$archive"
 else
     tar -tzf "$archive" > "$work/members"
-    # Read only regular, unique root members without extracting arbitrary paths.
+    # Read only regular, unique root members without extracting arbitrary paths
     extract() {
         [ "$(grep -cxF "$1" "$work/members")" = 1 ] || fail "Invalid archive member: $1"
         tar -tvzf "$archive" -- "$1" > "$work/details"
@@ -51,7 +51,7 @@ else
         tar -xOzf "$archive" -- "$1" > "$2"
     }
     extract database.dump "$work/database.dump"
-    # The earlier demo archive called this member images.tar.gz.
+    # The earlier demo archive called this member images.tar.gz
     file_member=files.tar.gz
     grep -qxF "$file_member" "$work/members" || file_member=images.tar.gz
     extract "$file_member" "$work/files.tar.gz"
@@ -63,7 +63,7 @@ else
     docker exec "$files" find "$images" -type l > "$work/links"
     [ ! -s "$work/links" ] || fail 'The destination must not contain symbolic links'
     docker exec -i "$db" pg_restore --list < "$work/database.dump" > /dev/null
-    # One transaction: a database error rolls back the entire restore.
+    # One transaction: a database error rolls back the entire restore
     postgres pg_restore --clean --if-exists --single-transaction --exit-on-error \
         --no-owner --no-privileges < "$work/database.dump"
     docker exec -i "$files" tar -xzf - --no-same-owner --no-same-permissions -C "$images" < "$work/files.tar.gz"

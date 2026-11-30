@@ -11,11 +11,19 @@ import type {
 const path = '/medical-records/';
 const recordPath = (id: string) => `${path}${encodeURIComponent(id)}`;
 const attemptsPath = (id: string) => `${recordPath(id)}/test-attempts`;
-const timeout = 15000;
+const timeout = 15_000;
 
 export const medicalRecordApi = {
-  list: async (signal?: AbortSignal) =>
-    (await $api.get<TMedicalRecordPreview[]>(path, { signal, timeout })).data,
+  list: async (psychologistId: string, signal?: AbortSignal) =>
+    (
+      await $api.get<TMedicalRecordPreview[]>(path, {
+        params: psychologistId
+          ? { psychologist_id: psychologistId }
+          : undefined,
+        signal,
+        timeout,
+      })
+    ).data,
 
   byId: async (id: string, signal?: AbortSignal) =>
     (await $api.get<TMedicalRecord>(recordPath(id), { signal, timeout })).data,

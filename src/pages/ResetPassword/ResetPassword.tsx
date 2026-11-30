@@ -1,6 +1,6 @@
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
-import { ModalWindow } from '@/features/auth/modal/modal';
+import { ModalWindow } from '@/features/auth/ui/ModalWindow/ModalWindow';
 import { SLUG } from '@/shared/config/slug';
 
 export const ResetPassword = () => {
@@ -10,8 +10,8 @@ export const ResetPassword = () => {
     <ModalWindow
       initialView="change"
       isOpen
-      resetToken={params.get('token') || ''}
       onClose={() => navigate(SLUG.MAIN, { replace: true })}
+      resetToken={params.get('token') || ''}
     />
   );
 };

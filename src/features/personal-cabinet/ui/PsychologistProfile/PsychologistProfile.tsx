@@ -41,20 +41,22 @@ const fields = [
     limit: 2047,
     rows: 4,
   },
-] as const satisfies ReadonlyArray<{
+] as const satisfies readonly {
   name: keyof TTherapistProfileUpdate;
   label: string;
   limit: number;
   rows?: number;
   hint?: string;
-}>;
+}[];
 
 const getProfileError = (error: unknown, fallback: string) => {
   const status = isAxiosError(error) ? error.response?.status : undefined;
-  if (status === 404)
+  if (status === 404) {
     return 'Профиль психолога не найден. Обратитесь к администратору.';
-  if (status === 422)
+  }
+  if (status === 422) {
     return 'Проверьте длину и содержимое изменённых полей и повторите попытку.';
+  }
   return getRequestErrorMessage(error, fallback);
 };
 
@@ -86,10 +88,11 @@ export const PsychologistProfile = ({ userId }: IPsychologistProfileProps) => {
     const value = draft?.[name];
     if (value === undefined || value === profile?.[name]) continue;
     changes[name] = value;
-    if (Array.from(value).length > limit)
+    if (Array.from(value).length > limit) {
       errors[name] = `Максимальная длина — ${limit} симв.`;
-    else if (value.includes('\u0000'))
+    } else if (value.includes('\u0000')) {
       errors[name] = 'Поле содержит недопустимый символ.';
+    }
   }
   const canSave =
     !isSaving &&
@@ -127,7 +130,9 @@ export const PsychologistProfile = ({ userId }: IPsychologistProfileProps) => {
           action={
             <Button
               disabled={query.isFetching}
-              onClick={() => void query.refetch()}
+              onClick={() => {
+                void query.refetch();
+              }}
             >
               Повторить
             </Button>
@@ -143,7 +148,9 @@ export const PsychologistProfile = ({ userId }: IPsychologistProfileProps) => {
           <form
             className={styles.form}
             noValidate
-            onSubmit={(event) => void handleSubmit(event)}
+            onSubmit={(event) => {
+              void handleSubmit(event);
+            }}
           >
             <div className={styles.fields}>
               {fields.map((field) => {
@@ -163,7 +170,7 @@ export const PsychologistProfile = ({ userId }: IPsychologistProfileProps) => {
                   onChange: (
                     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
                   ) => {
-                    const value = event.target.value;
+                    const { value } = event.target;
                     setDraft({
                       [name]: value === profile[name] ? undefined : value,
                     });

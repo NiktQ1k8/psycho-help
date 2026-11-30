@@ -1,10 +1,10 @@
 import type { TSurveyPreview } from '@/entities/survey/types';
-import { ModalWindow } from '@/features/auth/modal/modal';
-import { useAuthNavigation } from '@/features/auth/model/useAuthNavigation';
+import { useAuthNavigation } from '@/features/auth/model/use-auth-navigation';
+import { ModalWindow } from '@/features/auth/ui/ModalWindow/ModalWindow';
 import cover from '@/shared/assets/images/resources/test-cover.png';
 import { SLUG } from '@/shared/config/slug';
-import { ButtonLink } from '@/shared/ui/button-link/ButtonLink';
-import { QuestionnaireMeta } from '@/shared/ui/questionnaire-meta/QuestionnaireMeta';
+import { ButtonLink } from '@/shared/ui/ButtonLink/ButtonLink';
+import { QuestionnaireMeta } from '@/shared/ui/QuestionnaireMeta/QuestionnaireMeta';
 
 import styles from './SurveyCard.module.scss';
 
@@ -24,11 +24,12 @@ export const SurveyCard = ({ survey }: TProps) => {
           className={styles.image}
           alt=""
           loading="lazy"
-          src={survey.image_url ?? cover}
           onError={({ currentTarget }) => {
-            if (currentTarget.getAttribute('src') !== cover)
+            if (currentTarget.getAttribute('src') !== cover) {
               currentTarget.src = cover;
+            }
           }}
+          src={survey.image_url ?? cover}
         />
         <div className={styles.content}>
           <div className={styles.description}>
@@ -46,8 +47,8 @@ export const SurveyCard = ({ survey }: TProps) => {
         <ButtonLink
           className={styles.button}
           aria-label={`Пройти опрос «${survey.title}»`}
-          to={to}
           onClick={handleClick}
+          to={to}
         >
           Пройти опрос
         </ButtonLink>

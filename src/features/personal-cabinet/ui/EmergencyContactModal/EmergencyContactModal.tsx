@@ -60,18 +60,26 @@ export const EmergencyContactModal = ({
           queryKey: [appointmentQueryKey.byId, appointment.id],
         });
       }
-      setErrorMessage(
-        status === 409
-          ? 'Запись уже завершена или отменена. Изменить экстренный контакт больше нельзя.'
-          : status === 404
-            ? 'Запись не найдена или доступ к ней изменился. Закройте окно и обновите список записей.'
-            : status === 422
-              ? 'Не удалось сохранить контакт. Укажите не более 512 символов.'
-              : getRequestErrorMessage(
-                  error,
-                  'Не удалось сохранить контакт. Повторите попытку.',
-                ),
-      );
+      if (status === 409) {
+        setErrorMessage(
+          'Запись уже завершена или отменена. Изменить экстренный контакт больше нельзя.',
+        );
+      } else if (status === 404) {
+        setErrorMessage(
+          'Запись не найдена или доступ к ней изменился. Закройте окно и обновите список записей.',
+        );
+      } else if (status === 422) {
+        setErrorMessage(
+          'Не удалось сохранить контакт. Укажите не более 512 символов.',
+        );
+      } else {
+        setErrorMessage(
+          getRequestErrorMessage(
+            error,
+            'Не удалось сохранить контакт. Повторите попытку.',
+          ),
+        );
+      }
     },
   });
 
@@ -95,8 +103,6 @@ export const EmergencyContactModal = ({
         disabled: contact.trim().length > 512,
       }}
       okText="Сохранить"
-      open
-      title="Экстренный контакт"
       onCancel={() => {
         if (!mutation.isPending) onClose();
       }}
@@ -106,6 +112,8 @@ export const EmergencyContactModal = ({
           mutation.mutate();
         }
       }}
+      open
+      title="Экстренный контакт"
     >
       <div className={styles.content}>
         <p id="emergency-contact-hint">
@@ -120,12 +128,12 @@ export const EmergencyContactModal = ({
           disabled={mutation.isPending}
           id="emergency-contact"
           maxLength={512}
+          onChange={(event) => setContact(appointment.id, event.target.value)}
           placeholder="Например, мама Анна, +7 999 123-45-67"
           readOnly={readOnly}
           rows={4}
           showCount
           value={contact}
-          onChange={(event) => setContact(appointment.id, event.target.value)}
         />
         {readOnly && !errorMessage && (
           <p>

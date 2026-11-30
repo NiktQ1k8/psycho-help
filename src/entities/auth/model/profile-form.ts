@@ -29,10 +29,13 @@ export const getProfileFormData = (user: TUser | null): TProfileFormData => ({
 
 export const validatePassword = (password: string): string | undefined => {
   if (!password) return 'Введите пароль';
-  if (password.length < 8 || password.length > 64)
+  if (password.length < 8 || password.length > 64) {
     return 'Пароль должен содержать от 8 до 64 символов';
-  if (password !== password.trim())
+  }
+  if (password !== password.trim()) {
     return 'Пароль не должен начинаться или заканчиваться пробелами';
+  }
+  return undefined;
 };
 
 export const validateProfileField = (
@@ -56,7 +59,7 @@ export const validateProfileField = (
     case 'social_media':
       break;
     case 'study_group':
-      if (!/^\d{2}[1-4А]-\d{3,4}$/.test(value)) {
+      if (!/^\d{2}[1-4А]-\d{3,4}$/u.test(value)) {
         return 'Две цифры, затем цифра от 1 до 4 или заглавная русская буква «А», дефис и ещё 3–4 цифры';
       }
       break;
@@ -71,7 +74,7 @@ export const validateProfileField = (
       break;
     case 'email':
       if (
-        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(value) ||
         value
           .split('@')
           .some(
@@ -86,7 +89,7 @@ export const validateProfileField = (
       if (
         value.length < 10 ||
         value.length > PHONE_MAX_LENGTH ||
-        !/^\+\d+$/.test(value) ||
+        !/^\+\d+$/u.test(value) ||
         !isValidPhoneNumber(value)
       ) {
         return 'Введите полный номер с кодом страны, например +79991234567';

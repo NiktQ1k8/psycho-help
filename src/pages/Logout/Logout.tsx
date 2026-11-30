@@ -3,9 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { getAuthErrorMessage } from '@/entities/auth/model/auth-errors';
-import { useAuth } from '@/entities/auth/model/useAuth';
+import { useAuth } from '@/entities/auth/model/use-auth';
 import { SLUG } from '@/shared/config/slug';
-import { Loader } from '@/shared/ui/loader/loader';
+import { Loader } from '@/shared/ui/Loader/Loader';
 
 export const Logout = () => {
   const logOut = useAuth((state) => state.logOut);
@@ -21,8 +21,8 @@ export const Logout = () => {
       () => {
         if (active) navigate(SLUG.MAIN, { replace: true });
       },
-      (error) => {
-        if (active) setError(getAuthErrorMessage(error, 'logout'));
+      (logoutError: unknown) => {
+        if (active) setError(getAuthErrorMessage(logoutError, 'logout'));
       },
     );
     return () => {
@@ -35,12 +35,12 @@ export const Logout = () => {
     <Result
       extra={
         <Button
-          type="primary"
           onClick={() => {
             pendingLogout.current = null;
             setError('');
             setAttempt((value) => value + 1);
           }}
+          type="primary"
         >
           Повторить
         </Button>

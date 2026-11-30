@@ -42,19 +42,22 @@ export const testQueries = {
         const cachedItem = cached?.pages
           .flat()
           .find((test) => test.id === testId);
-        if (cachedItem?.questions_count !== undefined)
+        if (cachedItem?.questions_count !== undefined) {
           return cachedItem.questions_count;
+        }
 
-        // Детальный API не отдаёт число вопросов. Оно доступно в каталоге.
+        // Детальный API не отдаёт число вопросов. Оно доступно в каталоге
         for (let skip = 0; ; skip += CATALOG_LOOKUP_PAGE_SIZE) {
+          // oxlint-disable-next-line no-await-in-loop -- Следующая страница нужна только после полной страницы без нужного теста
           const page = await testApi.list(
             skip,
             CATALOG_LOOKUP_PAGE_SIZE,
             signal,
           );
           const item = page.find((test) => test.id === testId);
-          if (item || page.length < CATALOG_LOOKUP_PAGE_SIZE)
+          if (item || page.length < CATALOG_LOOKUP_PAGE_SIZE) {
             return item?.questions_count ?? null;
+          }
         }
       },
     }),

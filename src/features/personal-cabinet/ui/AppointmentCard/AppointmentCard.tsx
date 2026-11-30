@@ -3,7 +3,7 @@ import {
   EnvironmentOutlined,
   UserOutlined,
 } from '@ant-design/icons';
-import clsx from 'clsx';
+import { clsx } from 'clsx';
 
 import { AppointmentStatusTag } from '@/entities/appointment/status';
 import type { TAppointmentStatus } from '@/entities/appointment/types';
@@ -35,9 +35,11 @@ const getStatusConfig = (status?: TAppointmentStatus) => {
       };
     case 'done':
       return { text: 'Завершено', dotClass: styles.dotNeutral };
-    default:
-      return { text: 'Ожидает', dotClass: styles.dotWarning };
+    case 'awaiting':
+    case undefined:
+      break;
   }
+  return { text: 'Ожидает', dotClass: styles.dotWarning };
 };
 
 export const AppointmentCard = ({
@@ -46,7 +48,7 @@ export const AppointmentCard = ({
   address,
   type,
   status,
-  hasComment,
+  hasComment = false,
   onConfirm,
   onComment,
   onCancel,
@@ -93,8 +95,8 @@ export const AppointmentCard = ({
             <button
               className={styles.confirmButton}
               disabled={disabled}
-              type="button"
               onClick={onConfirm}
+              type="button"
             >
               Подтвердить
             </button>
@@ -104,8 +106,8 @@ export const AppointmentCard = ({
             <button
               className={styles.contactButton}
               disabled={disabled}
-              type="button"
               onClick={onEmergencyContact}
+              type="button"
             >
               Экстренный контакт
             </button>
@@ -115,8 +117,8 @@ export const AppointmentCard = ({
             <button
               className={styles.cancelButton}
               disabled={disabled}
-              type="button"
               onClick={onCancel}
+              type="button"
             >
               Отменить
             </button>
@@ -125,8 +127,8 @@ export const AppointmentCard = ({
           {type === 'past' && hasComment && (
             <button
               className={styles.commentLink}
-              type="button"
               onClick={onComment}
+              type="button"
             >
               Посмотреть комментарий
             </button>

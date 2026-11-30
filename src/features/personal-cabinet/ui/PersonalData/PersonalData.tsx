@@ -2,20 +2,27 @@ import { useQueryClient } from '@tanstack/react-query';
 import { App, Input, Modal, Upload } from 'antd';
 import ImgCrop from 'antd-img-crop';
 import { templateParser } from 'input-format';
-import { type ChangeEvent, Fragment, type SubmitEvent, useState } from 'react';
+import {
+  type ChangeEvent,
+  Fragment,
+  type ReactNode,
+  type SubmitEvent,
+  useId,
+  useState,
+} from 'react';
 
 import { authApi, authQueries } from '@/entities/auth/api';
 import { getAuthErrorMessage } from '@/entities/auth/model/auth-errors';
 import {
+  getProfileFormData,
   type TProfileFormData,
   type TProfileFormErrors,
-  getProfileFormData,
   validatePassword,
   validateProfileField,
 } from '@/entities/auth/model/profile-form';
-import { useAuth } from '@/entities/auth/model/useAuth';
+import { useAuth } from '@/entities/auth/model/use-auth';
 import type { TUser, TUserProfileUpdate } from '@/entities/auth/types';
-import { UserAvatar } from '@/entities/auth/ui/UserAvatar';
+import { UserAvatar } from '@/entities/auth/ui/UserAvatar/UserAvatar';
 import { Role } from '@/entities/role/helpers';
 import {
   therapistQueries,
@@ -35,14 +42,18 @@ import styles from './PersonalData.module.scss';
 
 const parseStudyGroup = templateParser('xxx-xxxx', (character, value) => {
   const symbol = character.toUpperCase().replace('A', 'А');
-  const pattern = value.length === 2 ? /^[1-4А]$/ : /^\d$/;
-  if (pattern.test(symbol)) return symbol;
+  const pattern = value.length === 2 ? /^[1-4А]$/u : /^\d$/u;
+  return pattern.test(symbol) ? symbol : undefined;
 });
 
 const formatStudyGroup = (value = '') => ({
   text: value.length >= 3 ? `${value.slice(0, 3)}-${value.slice(3)}` : value,
   template: 'xxx-xxxx',
 });
+
+const renderAvatarCrop = (content: ReactNode) => (
+  <div data-avatar-crop>{content}</div>
+);
 
 const getAvatarFileError = async (file: File): Promise<string | undefined> => {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
@@ -57,6 +68,7 @@ const getAvatarFileError = async (file: File): Promise<string | undefined> => {
   } catch {
     return 'Не удалось открыть фотографию. Выберите другое изображение';
   }
+  return undefined;
 };
 
 type TPersonalDataProps = {
@@ -64,6 +76,7 @@ type TPersonalDataProps = {
 };
 
 export const PersonalData = ({ user }: TPersonalDataProps) => {
+  const passwordId = useId();
   const { logOut, setUser } = useAuth();
   const isStaff = new Role(user?.roles ?? []).isStaff();
   const showStudyGroup = !isStaff;
@@ -86,15 +99,18 @@ export const PersonalData = ({ user }: TPersonalDataProps) => {
   const clearProfile = useCabinetDrafts((state) => state.clearProfile);
   const originalData = getProfileFormData(user);
   const formData = { ...originalData, ...changes };
+  const isProfileField = (name: string): name is keyof TProfileFormData =>
+    Object.hasOwn(originalData, name);
+  const fields = Object.keys(originalData).filter((name) =>
+    isProfileField(name),
+  );
   const [isEditingName, setIsEditingName] = useState(
     () =>
       formData.first_name !== originalData.first_name ||
       formData.last_name !== originalData.last_name ||
       formData.middle_name !== originalData.middle_name,
   );
-  const hasChanges = (
-    Object.keys(formData) as Array<keyof TProfileFormData>
-  ).some(
+  const hasChanges = fields.some(
     (key) =>
       (key !== 'study_group' || showStudyGroup) &&
       formData[key].trim() !== originalData[key].trim(),
@@ -110,7 +126,8 @@ export const PersonalData = ({ user }: TPersonalDataProps) => {
   };
 
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
-    handleFieldChange(e.target.name as keyof TProfileFormData, e.target.value);
+    const { name, value } = e.currentTarget;
+    if (isProfileField(name)) handleFieldChange(name, value);
   };
 
   const handleNameEdit = () => {
@@ -136,9 +153,9 @@ export const PersonalData = ({ user }: TPersonalDataProps) => {
 
   const handleAvatarUpload = async (file: File) => {
     if (!user || isUploadingAvatar) return;
-    const error = await getAvatarFileError(file);
-    if (error) {
-      messageApi.error(error);
+    const fileError = await getAvatarFileError(file);
+    if (fileError) {
+      messageApi.error(fileError);
       return;
     }
     setIsUploadingAvatar(true);
@@ -169,11 +186,11 @@ export const PersonalData = ({ user }: TPersonalDataProps) => {
 
   const validateForm = (): boolean => {
     const newErrors: TProfileFormErrors = {};
-    (Object.keys(formData) as Array<keyof TProfileFormData>).forEach((key) => {
-      if (key === 'study_group' && !showStudyGroup) return;
+    for (const key of fields) {
+      if (key === 'study_group' && !showStudyGroup) continue;
       const error = validateProfileField(key, formData[key]);
       if (error) newErrors[key] = error;
-    });
+    }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -185,10 +202,12 @@ export const PersonalData = ({ user }: TPersonalDataProps) => {
 
     setIsSaving(true);
     try {
-      const user = await authApi.updateProfile(toProfileUpdate(formData));
+      const updatedUser = await authApi.updateProfile(
+        toProfileUpdate(formData),
+      );
       setErrors({});
       setIsEditingName(false);
-      setUser(user);
+      setUser(updatedUser);
       clearProfile();
       messageApi.success('Изменения профиля сохранены');
     } catch (error) {
@@ -273,7 +292,9 @@ export const PersonalData = ({ user }: TPersonalDataProps) => {
       <form
         className={styles.container}
         noValidate
-        onSubmit={(event) => void handleSubmit(event)}
+        onSubmit={(event) => {
+          void handleSubmit(event);
+        }}
       >
         <div className={styles.avatarSection}>
           <UserAvatar userId={user?.id} />
@@ -283,7 +304,7 @@ export const PersonalData = ({ user }: TPersonalDataProps) => {
             modalCancel="Отмена"
             modalOk="Сохранить"
             modalProps={{
-              modalRender: (content) => <div data-avatar-crop>{content}</div>,
+              modalRender: renderAvatarCrop,
             }}
             modalTitle="Настроить фотографию"
             quality={0.9}
@@ -325,10 +346,10 @@ export const PersonalData = ({ user }: TPersonalDataProps) => {
                         disabled={isSaving}
                         maxLength={50}
                         name="last_name"
+                        onChange={handleInputChange}
                         placeholder="Фамилия"
                         type="text"
                         value={formData.last_name}
-                        onChange={handleInputChange}
                       />
                       {errors.last_name && (
                         <span className={styles.nameErrorText}>
@@ -343,10 +364,10 @@ export const PersonalData = ({ user }: TPersonalDataProps) => {
                         disabled={isSaving}
                         maxLength={50}
                         name="first_name"
+                        onChange={handleInputChange}
                         placeholder="Имя"
                         type="text"
                         value={formData.first_name}
-                        onChange={handleInputChange}
                       />
                       {errors.first_name && (
                         <span className={styles.nameErrorText}>
@@ -361,10 +382,10 @@ export const PersonalData = ({ user }: TPersonalDataProps) => {
                         disabled={isSaving}
                         maxLength={50}
                         name="middle_name"
+                        onChange={handleInputChange}
                         placeholder="Отчество"
                         type="text"
                         value={formData.middle_name}
-                        onChange={handleInputChange}
                       />
                       {errors.middle_name && (
                         <span className={styles.nameErrorText}>
@@ -377,16 +398,18 @@ export const PersonalData = ({ user }: TPersonalDataProps) => {
                     <button
                       className={styles.saveNameButton}
                       disabled={isSaving || !hasChanges}
+                      onClick={() => {
+                        void handleSubmit();
+                      }}
                       type="button"
-                      onClick={() => void handleSubmit()}
                     >
                       {isSaving ? 'Сохранение...' : 'Сохранить'}
                     </button>
                     <button
                       className={styles.cancelButton}
                       disabled={isSaving}
-                      type="button"
                       onClick={handleCancelChanges}
+                      type="button"
                     >
                       Отмена
                     </button>
@@ -403,8 +426,8 @@ export const PersonalData = ({ user }: TPersonalDataProps) => {
                   className={styles.editButton}
                   aria-label="Редактировать имя"
                   disabled={isSaving}
-                  type="button"
                   onClick={handleNameEdit}
+                  type="button"
                 >
                   <EditIcon />
                 </button>
@@ -423,16 +446,16 @@ export const PersonalData = ({ user }: TPersonalDataProps) => {
                     format={formatStudyGroup}
                     id="study_group"
                     name="study_group"
-                    parse={parseStudyGroup}
-                    placeholder="Введите номер группы"
-                    type="text"
-                    value={formData.study_group.replace('-', '')}
                     onChange={(value) =>
                       handleFieldChange(
                         'study_group',
                         formatStudyGroup(value).text,
                       )
                     }
+                    parse={parseStudyGroup}
+                    placeholder="Введите номер группы"
+                    type="text"
+                    value={formData.study_group.replace('-', '')}
                   />
                   <button className={styles.editButton} type="button">
                     <EditIcon />
@@ -452,8 +475,8 @@ export const PersonalData = ({ user }: TPersonalDataProps) => {
                   disabled={isSaving}
                   id="phone_number"
                   name="phone_number"
-                  value={formData.phone_number}
                   onChange={(value) => handleFieldChange('phone_number', value)}
+                  value={formData.phone_number}
                 />
                 <button className={styles.editButton} type="button">
                   <EditIcon />
@@ -473,10 +496,10 @@ export const PersonalData = ({ user }: TPersonalDataProps) => {
                   id="email"
                   maxLength={64}
                   name="email"
+                  onChange={handleInputChange}
                   placeholder="example@mail.ru"
                   type="email"
                   value={formData.email}
-                  onChange={handleInputChange}
                 />
                 <button className={styles.editButton} type="button">
                   <EditIcon />
@@ -496,10 +519,10 @@ export const PersonalData = ({ user }: TPersonalDataProps) => {
                   id="social_media"
                   maxLength={50}
                   name="social_media"
+                  onChange={handleInputChange}
                   placeholder="Ссылка на профиль или @username"
                   type="text"
                   value={formData.social_media}
-                  onChange={handleInputChange}
                 />
                 <button className={styles.editButton} type="button">
                   <EditIcon />
@@ -511,19 +534,19 @@ export const PersonalData = ({ user }: TPersonalDataProps) => {
             </div>
 
             <div className={styles.field}>
-              <label>Пароль</label>
+              <label htmlFor={`${passwordId}-display`}>Пароль</label>
               <div className={styles.passwordField}>
                 <input
                   disabled
+                  id={`${passwordId}-display`}
                   placeholder="*********"
-                  style={{ backgroundColor: 'transparent' }}
                   type="password"
                 />
               </div>
               <button
                 className={styles.changePasswordLink}
-                type="button"
                 onClick={() => setIsPasswordModalOpen(true)}
+                type="button"
               >
                 Сменить пароль?
               </button>
@@ -534,8 +557,8 @@ export const PersonalData = ({ user }: TPersonalDataProps) => {
             <button
               className={styles.cancelButton}
               disabled={isSaving || Object.keys(changes).length === 0}
-              type="button"
               onClick={handleCancelChanges}
+              type="button"
             >
               Отменить изменения
             </button>
@@ -549,8 +572,10 @@ export const PersonalData = ({ user }: TPersonalDataProps) => {
             <button
               className={styles.logoutButton}
               disabled={isSaving}
+              onClick={() => {
+                void handleLogout();
+              }}
               type="button"
-              onClick={() => void handleLogout()}
             >
               <ExitIcon />
               {isSaving ? 'Сохранение...' : 'Выйти'}
@@ -571,8 +596,6 @@ export const PersonalData = ({ user }: TPersonalDataProps) => {
         confirmLoading={isSavingPassword}
         destroyOnHidden
         okText="Сохранить"
-        open={isPasswordModalOpen}
-        title="Смена пароля"
         onCancel={() => {
           setIsPasswordModalOpen(false);
           setPasswordData({
@@ -581,74 +604,77 @@ export const PersonalData = ({ user }: TPersonalDataProps) => {
             confirm_password: '',
           });
         }}
-        onOk={() => void handlePasswordSubmit()}
+        onOk={() => {
+          void handlePasswordSubmit();
+        }}
+        open={isPasswordModalOpen}
+        title="Смена пароля"
       >
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '16px',
-            marginTop: '20px',
-          }}
-        >
+        <div className={styles.passwordForm}>
           <div>
             <label
-              style={{ display: 'block', marginBottom: '8px', color: '#666' }}
+              className={styles.passwordLabel}
+              htmlFor={`${passwordId}-old`}
             >
               Старый пароль
             </label>
             <Input.Password
               autoComplete="current-password"
+              id={`${passwordId}-old`}
               maxLength={64}
-              placeholder="Введите старый пароль"
-              size="large"
-              value={passwordData.old_password}
               onChange={(e) =>
                 setPasswordData((prev) => ({
                   ...prev,
                   old_password: e.target.value,
                 }))
               }
+              placeholder="Введите старый пароль"
+              size="large"
+              value={passwordData.old_password}
             />
           </div>
           <div>
             <label
-              style={{ display: 'block', marginBottom: '8px', color: '#666' }}
+              className={styles.passwordLabel}
+              htmlFor={`${passwordId}-new`}
             >
               Новый пароль
             </label>
             <Input.Password
               autoComplete="new-password"
+              id={`${passwordId}-new`}
               maxLength={64}
-              placeholder="Введите новый пароль"
-              size="large"
-              value={passwordData.new_password}
               onChange={(e) =>
                 setPasswordData((prev) => ({
                   ...prev,
                   new_password: e.target.value,
                 }))
               }
+              placeholder="Введите новый пароль"
+              size="large"
+              value={passwordData.new_password}
             />
           </div>
           <div>
             <label
-              style={{ display: 'block', marginBottom: '8px', color: '#666' }}
+              className={styles.passwordLabel}
+              htmlFor={`${passwordId}-confirm`}
             >
               Подтвердите пароль
             </label>
             <Input.Password
               autoComplete="new-password"
+              id={`${passwordId}-confirm`}
               maxLength={64}
-              placeholder="Повторите новый пароль"
-              size="large"
-              value={passwordData.confirm_password}
               onChange={(e) =>
                 setPasswordData((prev) => ({
                   ...prev,
                   confirm_password: e.target.value,
                 }))
               }
+              placeholder="Повторите новый пароль"
+              size="large"
+              value={passwordData.confirm_password}
             />
           </div>
         </div>

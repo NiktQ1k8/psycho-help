@@ -19,14 +19,12 @@ import type {
 let refreshPromise: Promise<void> | null = null;
 
 export const refreshSession = (): Promise<void> => {
-  if (!refreshPromise) {
-    refreshPromise = $serviceClient
-      .post('/users/refresh')
-      .then(() => undefined)
-      .finally(() => {
-        refreshPromise = null;
-      });
-  }
+  refreshPromise ??= $serviceClient
+    .post('/users/refresh')
+    .then(() => undefined)
+    .finally(() => {
+      refreshPromise = null;
+    });
   return refreshPromise;
 };
 
@@ -45,14 +43,13 @@ export const authApi = {
     try {
       await $api.post<TMessageResponse>('/users/logout');
     } catch (error) {
-      // После неудачного refresh сессии уже нет. Остальные ошибки не скрываем.
+      // После неудачного refresh сессии уже нет. Остальные ошибки не скрываем
       if (!isAxiosError(error) || error.response?.status !== 401) throw error;
     }
   },
 
-  getUser: async (signal?: AbortSignal): Promise<TUser> => {
-    return (await $api.get<TUser>('/users/user', { signal })).data;
-  },
+  getUser: async (signal?: AbortSignal): Promise<TUser> =>
+    (await $api.get<TUser>('/users/user', { signal })).data,
 
   updateProfile: async (data: TUserProfileUpdate): Promise<TUser> => {
     const response = await $api.put<TUser>('/users/me', data);
@@ -61,18 +58,18 @@ export const authApi = {
 
   updatePassword: async (
     data: TUserPasswordUpdate,
-  ): Promise<TMessageResponse> => {
-    return (await $api.post<TMessageResponse>('/users/me/password', data)).data;
-  },
+  ): Promise<TMessageResponse> =>
+    (await $api.post<TMessageResponse>('/users/me/password', data)).data,
 
   getAvatar: async (userId: string): Promise<TUserAvatar> => {
     const { data } = await $api.get<TUserAvatar>(`/users/avatar/${userId}/`);
     return {
       ...data,
-      // Локальный бэк возвращает путь без /api, стенд может включать его.
-      avatar_url: data.avatar_url?.startsWith('/media/')
-        ? $api.getUri({ url: data.avatar_url })
-        : data.avatar_url,
+      // Локальный бэк возвращает путь без /api, стенд может включать его
+      avatar_url:
+        data.avatar_url?.startsWith('/media/') === true
+          ? $api.getUri({ url: data.avatar_url })
+          : data.avatar_url,
     };
   },
 
@@ -85,25 +82,23 @@ export const authApi = {
 
   requestPasswordReset: async (
     data: TPasswordResetRequest,
-  ): Promise<TMessageResponse> => {
-    return (
+  ): Promise<TMessageResponse> =>
+    (
       await $serviceClient.post<TMessageResponse>(
         '/users/password-reset/request',
         data,
       )
-    ).data;
-  },
+    ).data,
 
   resetPassword: async (
     data: TPasswordResetConfirmRequest,
-  ): Promise<TMessageResponse> => {
-    return (
+  ): Promise<TMessageResponse> =>
+    (
       await $serviceClient.post<TMessageResponse>(
         '/users/password-reset/confirm',
         data,
       )
-    ).data;
-  },
+    ).data,
 };
 
 export const authQueryKey = { avatar: 'auth.avatar' };

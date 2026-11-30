@@ -3,7 +3,7 @@ import type { TArticle } from '@/entities/article/types';
 import articleCover from '@/shared/assets/images/resources/article-cover.jpg';
 import { SLUG } from '@/shared/config/slug';
 import { moscowDate } from '@/shared/lib/date-time';
-import { ButtonLink } from '@/shared/ui/button-link/ButtonLink';
+import { ButtonLink } from '@/shared/ui/ButtonLink/ButtonLink';
 
 import styles from './ArticleCard.module.scss';
 
@@ -21,11 +21,12 @@ export const ArticleCard = ({ article }: IArticleCardProps) => {
         className={styles.image}
         alt=""
         loading="lazy"
-        src={article.image ?? articleCover}
         onError={({ currentTarget }) => {
-          if (currentTarget.getAttribute('src') !== articleCover)
+          if (currentTarget.getAttribute('src') !== articleCover) {
             currentTarget.src = articleCover;
+          }
         }}
+        src={article.image ?? articleCover}
       />
       <div className={styles.content}>
         <div className={styles.description}>

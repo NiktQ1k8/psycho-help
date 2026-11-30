@@ -5,3 +5,10 @@ export type TAuthModalProps = {
   isOpen: boolean;
   setModalOpen: (open: boolean) => void;
 };
+
+export type TModalWindowProps = {
+  isOpen: boolean;
+  onClose: () => void;
+  initialView?: TAuthModalView;
+  resetToken?: string;
+};

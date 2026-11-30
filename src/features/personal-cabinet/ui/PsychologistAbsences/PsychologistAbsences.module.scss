@@ -94,6 +94,10 @@
   min-width: 0;
 }
 
+.dateSeparator {
+  color: #c4c4c4;
+}
+
 .calendarPopup {
   overflow-y: auto;
   max-height: calc(100dvh - 24px);

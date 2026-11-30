@@ -20,7 +20,7 @@ const Psychologists = lazy(() =>
   ),
 );
 const Psychologist = lazy(() =>
-  import('@/pages/Psychologist/ui/Psychologist/Psychologist').then(
+  import('@/pages/psychologist/ui/Psychologist/Psychologist').then(
     (module) => ({
       default: module.Psychologist,
     }),
@@ -52,32 +52,32 @@ const Article = lazy(() =>
   })),
 );
 const Test = lazy(() =>
-  import('@/pages/Test/ui/Test/Test').then((module) => ({
+  import('@/pages/test/ui/Test/Test').then((module) => ({
     default: module.Test,
   })),
 );
 const Survey = lazy(() =>
-  import('@/pages/Survey/ui/Survey/Survey').then((module) => ({
+  import('@/pages/survey/ui/Survey/Survey').then((module) => ({
     default: module.Survey,
   })),
 );
 const FaqPage = lazy(() =>
-  import('@/pages/faq-page/faq-page').then((module) => ({
-    default: module.FaqPage,
+  import('@/pages/faq/ui/Faq/Faq').then((module) => ({
+    default: module.Faq,
   })),
 );
 const PersonalCabinet = lazy(() =>
-  import('@/pages/PersonalCabinet/ui/PersonalCabinet/PersonalCabinet').then(
+  import('@/pages/personal-cabinet/ui/PersonalCabinet/PersonalCabinet').then(
     (module) => ({ default: module.PersonalCabinet }),
   ),
 );
 const PsychologistAppointmentPage = lazy(() =>
-  import('@/pages/PersonalCabinet/ui/PsychologistAppointmentPage/PsychologistAppointmentPage').then(
+  import('@/pages/personal-cabinet/ui/PsychologistAppointmentPage/PsychologistAppointmentPage').then(
     (module) => ({ default: module.PsychologistAppointmentPage }),
   ),
 );
 const MedicalRecordPage = lazy(() =>
-  import('@/pages/PersonalCabinet/ui/MedicalRecordPage/MedicalRecordPage').then(
+  import('@/pages/personal-cabinet/ui/MedicalRecordPage/MedicalRecordPage').then(
     (module) => ({ default: module.MedicalRecordPage }),
   ),
 );

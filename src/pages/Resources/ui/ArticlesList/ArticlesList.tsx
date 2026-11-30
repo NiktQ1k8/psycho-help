@@ -1,7 +1,7 @@
 import { articleMocks } from '@/entities/article/model/mock';
 
 import { ResourceEntities } from '../../model/entities';
-import { useResourcePagination } from '../../model/useResourcePagination';
+import { useResourcePagination } from '../../model/use-resource-pagination';
 import { ArticleCard } from './components/ArticleCard/ArticleCard';
 
 import styles from './ArticlesList.module.scss';

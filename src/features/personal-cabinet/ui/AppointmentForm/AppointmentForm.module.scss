@@ -359,6 +359,8 @@
 }
 
 .backButton {
+  --back-button-color: var(--labels-neutral-secondary);
+
   margin-top: 4px;
 }
 
@@ -416,6 +418,10 @@
     gap: 8px;
     align-items: flex-start;
   }
+}
+
+[data-theme='dark'] .backButton {
+  --back-button-color: var(--labels-neutral-inverted-primary);
 }
 
 [data-theme='dark'] {

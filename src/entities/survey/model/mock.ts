@@ -137,15 +137,21 @@ const definitions: TSurveyDefinition[] = [
   },
 ];
 
-export const surveyMocks: TSurveyDetail[] = definitions.map(
-  ({ questions, ...survey }) => ({
-    ...survey,
-    image_url: null,
-    questions_count: questions.length,
-    questions: questions.map(({ options = [], ...question }) => ({
-      ...question,
-      options: options.map((text) => ({ id: text, text })),
+export const surveyMocks: TSurveyDetail[] = definitions.map((survey) => ({
+  id: survey.id,
+  title: survey.title,
+  created_at: survey.created_at,
+  description: survey.description,
+  estimated_duration_minutes: survey.estimated_duration_minutes,
+  image_url: null,
+  questions_count: survey.questions.length,
+  questions: survey.questions.map(({ id, text, options = [] }) => ({
+    id,
+    text,
+    options: options.map((optionText) => ({
+      id: optionText,
+      text: optionText,
     })),
-    is_completed: false,
-  }),
-);
+  })),
+  is_completed: false,
+}));

@@ -9,8 +9,6 @@ export type TScheduleDraft = {
 
 interface IPsychologistDraftsState {
   reasonDrafts: Record<string, string>;
-  emergencyCancellationDrafts: Record<string, boolean>;
-  setEmergencyCancellation: (id: string, isEmergency: boolean) => void;
   patientCommentDrafts: Record<string, string>;
   psychologistCommentDrafts: Record<string, string>;
   scheduleDrafts: Record<string, TScheduleDraft>;
@@ -31,64 +29,58 @@ export const usePsychologistDrafts = create<IPsychologistDraftsState>()(
   persist(
     (set) => ({
       reasonDrafts: {},
-      emergencyCancellationDrafts: {},
-      setEmergencyCancellation: (id, isEmergency) =>
-        set((state) => ({
-          emergencyCancellationDrafts: {
-            ...state.emergencyCancellationDrafts,
-            [id]: isEmergency,
-          },
-        })),
       patientCommentDrafts: {},
       psychologistCommentDrafts: {},
       scheduleDrafts: {},
-      clearAppointmentDrafts: (id) =>
+      clearAppointmentDrafts: (id) => {
         set((state) => ({
           reasonDrafts: omitKey(state.reasonDrafts, id),
-          emergencyCancellationDrafts: omitKey(
-            state.emergencyCancellationDrafts,
-            id,
-          ),
           patientCommentDrafts: omitKey(state.patientCommentDrafts, id),
           psychologistCommentDrafts: omitKey(
             state.psychologistCommentDrafts,
             id,
           ),
           scheduleDrafts: omitKey(state.scheduleDrafts, id),
-        })),
-      setScheduleDraft: (id, patch) =>
+        }));
+      },
+      setScheduleDraft: (id, patch) => {
         set((state) => ({
           scheduleDrafts: {
             ...state.scheduleDrafts,
             [id]: { ...state.scheduleDrafts[id], ...patch },
           },
-        })),
-      clearScheduleDraft: (id) =>
-        set((state) => ({ scheduleDrafts: omitKey(state.scheduleDrafts, id) })),
+        }));
+      },
+      clearScheduleDraft: (id) => {
+        set((state) => ({ scheduleDrafts: omitKey(state.scheduleDrafts, id) }));
+      },
 
-      setReasonDraft: (appointmentId, reason) =>
+      setReasonDraft: (appointmentId, reason) => {
         set((state) => ({
           reasonDrafts: {
             ...state.reasonDrafts,
             [appointmentId]: reason,
           },
-        })),
+        }));
+      },
 
-      setPatientCommentDraft: (appointmentId, comment) =>
+      setPatientCommentDraft: (appointmentId, comment) => {
         set((state) => ({
           patientCommentDrafts: {
             ...state.patientCommentDrafts,
             [appointmentId]: comment,
           },
-        })),
+        }));
+      },
 
-      setPsychologistCommentDraft: (appointmentId, comment) =>
+      setPsychologistCommentDraft: (appointmentId, comment) => {
         set((state) => ({
           psychologistCommentDrafts: {
             ...state.psychologistCommentDrafts,
             [appointmentId]: comment,
           },
-        })),
+        }));
+      },
     }),
     {
       name: 'psychologist-appointment-drafts',

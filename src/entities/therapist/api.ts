@@ -3,10 +3,16 @@ import type { TMessageResponse } from '@/shared/api/types';
 
 import type {
   TTherapist,
+  TTherapistListParams,
   TTherapistProfileUpdate,
   TTherapistStatus,
   TTherapistStatusRequest,
 } from './types';
+
+export const getTherapists = async (
+  params: TTherapistListParams,
+  signal?: AbortSignal,
+) => (await $api.get<TTherapist[]>('/therapists/', { params, signal })).data;
 
 export const getOwnTherapist = async (signal?: AbortSignal) =>
   (await $api.get<TTherapist>('/therapists/me', { signal })).data;

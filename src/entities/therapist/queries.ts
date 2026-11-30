@@ -1,13 +1,13 @@
 import {
-  type QueryObserverOptions,
   mutationOptions,
+  type QueryObserverOptions,
   queryOptions,
 } from '@tanstack/react-query';
 
-import { useAuth } from '@/entities/auth/model/useAuth';
+import { useAuth } from '@/entities/auth/model/use-auth';
 import { $api } from '@/shared/api/http.ts';
 
-import { getOwnTherapist, updateOwnTherapist } from './api';
+import { getOwnTherapist, getTherapists, updateOwnTherapist } from './api';
 import type {
   TTherapist,
   TTherapistListParams,
@@ -24,6 +24,8 @@ export const therapistQueryKey = {
   schedule: 'therapist.schedule',
   statuses: 'therapist.statuses',
 };
+
+const THERAPIST_PAGE_SIZE = 100;
 
 export const therapistQueries = {
   me: (userId: string) =>
@@ -59,24 +61,32 @@ export const therapistQueries = {
     }),
 
   list: (params?: TTherapistListParams) => {
-    const requestParams = { take: 100, ...params };
-    return queryOptions<TTherapist[], Error>({
+    const requestParams = { take: THERAPIST_PAGE_SIZE, ...params };
+    return queryOptions<TTherapist[]>({
       queryKey: [therapistQueryKey.list, requestParams],
-      queryFn: async ({ signal }) =>
-        (
-          await $api.get<TTherapist[]>('/therapists/', {
-            signal,
-            params: requestParams,
-          })
-        ).data,
+      queryFn: ({ signal }) => getTherapists(requestParams, signal),
     });
   },
 
-  byId: (
-    id: string,
-    options?: Partial<QueryObserverOptions<TTherapist, Error>>,
-  ) =>
-    queryOptions<TTherapist, Error>({
+  all: () =>
+    queryOptions({
+      queryKey: [therapistQueryKey.list, 'all'],
+      queryFn: async ({ signal }) => {
+        const therapists: TTherapist[] = [];
+        for (let skip = 0; ; skip += THERAPIST_PAGE_SIZE) {
+          // oxlint-disable-next-line no-await-in-loop -- Полная страница означает, что нужно запросить следующую
+          const page = await getTherapists(
+            { skip, take: THERAPIST_PAGE_SIZE },
+            signal,
+          );
+          therapists.push(...page);
+          if (page.length < THERAPIST_PAGE_SIZE) return therapists;
+        }
+      },
+    }),
+
+  byId: (id: string, options?: Partial<QueryObserverOptions<TTherapist>>) =>
+    queryOptions<TTherapist>({
       ...options,
       queryKey: [therapistQueryKey.byId, id],
       queryFn: async ({ signal }) =>
@@ -91,15 +101,17 @@ export const therapistMutations = {
       mutationKey: [therapistQueryKey.me, userId],
       scope: { id: `therapist.me:${userId}` },
       mutationFn: (body: TTherapistProfileUpdate) => {
-        if (useAuth.getState().user?.id !== userId)
+        if (useAuth.getState().user?.id !== userId) {
           throw new Error('Сессия изменилась');
+        }
         return updateOwnTherapist(body);
       },
       onSuccess: async (profile, body, _result, { client }) => {
         const { queryKey } = therapistQueries.me(userId);
         await client.cancelQueries({ queryKey });
-        if (useAuth.getState().user?.id === userId)
+        if (useAuth.getState().user?.id === userId) {
           client.setQueryData(queryKey, profile);
+        }
         await Promise.all([
           client.invalidateQueries({ queryKey: [therapistQueryKey.list] }),
           client.invalidateQueries({

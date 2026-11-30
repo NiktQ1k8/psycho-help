@@ -2,12 +2,12 @@ import { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 import { SLUG } from '@/shared/config/slug';
-import { usePageTitle } from '@/shared/hooks/usePageTitle';
+import { usePageTitle } from '@/shared/hooks/use-page-title';
 import { optionalSessionStorage } from '@/shared/lib/session-storage';
 
 import {
-  RESOURCES_ENTITY_STORAGE_KEY,
   ResourceEntities,
+  RESOURCES_ENTITY_STORAGE_KEY,
   type TResourceEntity,
 } from '../../model/entities';
 import { ArticlesList } from '../ArticlesList/ArticlesList';

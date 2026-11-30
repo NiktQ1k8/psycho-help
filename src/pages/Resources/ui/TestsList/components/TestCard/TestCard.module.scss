@@ -51,6 +51,7 @@
   @include headline(4);
 
   color: var(--interactive-neutral-primary);
+  overflow-wrap: anywhere;
 }
 
 .text {

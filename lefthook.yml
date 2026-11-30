@@ -9,7 +9,7 @@ pre-commit:
         parallel: true
         jobs:
           - name: Oxlint
-            glob: '**/*.{js,cjs,mjs,ts,tsx}'
+            glob: '**/*.{ts,tsx}'
             run: node_modules/.bin/oxlint --fix -- {staged_files}
             stage_fixed: true
           - name: Stylelint
@@ -19,7 +19,7 @@ pre-commit:
     - name: Oxfmt
       run: node_modules/.bin/oxfmt --write --no-error-on-unmatched-pattern -- {staged_files}
       stage_fixed: true
-    - name: Parallel checks
+    - name: Type check, tests, and build
       group:
         parallel: true
         jobs:

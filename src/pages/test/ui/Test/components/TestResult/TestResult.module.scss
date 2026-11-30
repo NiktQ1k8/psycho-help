@@ -1,0 +1,66 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  margin: 32px 0 64px;
+}
+
+.title {
+  @include headline(2);
+}
+
+.title:focus {
+  outline: none;
+}
+
+.cover {
+  width: 100%;
+  height: 393px;
+  border-radius: 20px;
+  object-fit: cover;
+}
+
+.results {
+  display: grid;
+  gap: 24px;
+  padding-inline: 10px;
+}
+
+.resultTitle {
+  @include headline(5);
+
+  margin-bottom: 8px;
+}
+
+.description {
+  @include text-m;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.action {
+  @include text-m-button;
+
+  width: 100%;
+  padding: 14px 12px;
+  text-align: center;
+}
+
+@include mobile {
+  .root {
+    gap: 24px;
+    margin: 24px 0 32px;
+  }
+
+  .cover {
+    height: 190px;
+  }
+
+  .actions {
+    grid-template-columns: 1fr;
+  }
+}

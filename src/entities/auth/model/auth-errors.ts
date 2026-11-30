@@ -42,47 +42,59 @@ export const getAuthErrorMessage = (
   action: TAuthAction,
 ): string => {
   const fallback = actionMessages[action];
-  if (!isAxiosError<{ detail?: string | TValidationError[] }>(error))
+  if (!isAxiosError<{ detail?: string | TValidationError[] } | null>(error)) {
     return fallback;
-  if (!error.response)
+  }
+  if (!error.response) {
     return 'Не удалось связаться с сервером. Проверьте подключение и попробуйте снова';
+  }
   const { status, data } = error.response;
-  if (status === 429)
+  if (status === 429) {
     return 'Слишком много попыток. Подождите немного и попробуйте снова';
+  }
   if (status >= 500) return `${fallback}. Ошибка сервера — попробуйте позже`;
-  if (status === 401)
+  if (status === 401) {
     return action === 'login'
       ? 'Неверная почта или пароль'
       : 'Сессия истекла. Войдите в аккаунт и повторите действие';
+  }
   if (status === 403) return 'Недостаточно прав для этого действия';
   if (action === 'updateAvatar') {
-    if (status === 400)
+    if (status === 400) {
       return 'Файл повреждён или имеет неподдерживаемый формат. Выберите изображение JPEG, PNG или WebP';
+    }
     if (status === 413) return 'Размер фотографии не должен превышать 10 МБ';
   }
 
   const detail = data?.detail;
-  if (typeof detail === 'string' && /[а-яё]/i.test(detail)) return detail;
+  if (typeof detail === 'string' && /[А-Яа-яЁё]/u.test(detail)) return detail;
   if (Array.isArray(detail)) {
     const messages = detail.map(({ loc, type, ctx, msg }) => {
-      if (msg && /[а-яё]/i.test(msg)) return msg.replace(/^Value error, /, '');
+      if (msg && /[А-Яа-яЁё]/u.test(msg)) {
+        return msg.replace(/^Value error, /u, '');
+      }
       const field = String(loc?.at(-1) ?? '');
       const label = fieldNames[field];
       if (!label) return 'Проверьте заполненные поля';
       if (type === 'missing') return `${label}: обязательное поле`;
-      if (ctx?.min_length)
+      if (ctx?.min_length != null) {
         return `${label}: не менее ${ctx.min_length} символов`;
-      if (ctx?.max_length)
+      }
+      if (ctx?.max_length != null) {
         return `${label}: не более ${ctx.max_length} символов`;
-      if (field === 'email')
+      }
+      if (field === 'email') {
         return 'Введите корректный адрес электронной почты';
-      if (field === 'phone_number')
+      }
+      if (field === 'phone_number') {
         return 'Введите корректный номер телефона с кодом страны';
-      if (field === 'token')
+      }
+      if (field === 'token') {
         return 'Ссылка восстановления некорректна. Запросите новое письмо';
+      }
       return `${label}: проверьте значение`;
     });
-    if (messages.length) return [...new Set(messages)].join('. ');
+    if (messages.length > 0) return [...new Set(messages)].join('. ');
   }
   return `${fallback}. Попробуйте ещё раз`;
 };

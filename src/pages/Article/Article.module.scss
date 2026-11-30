@@ -182,6 +182,10 @@
   }
 }
 
+[data-theme='dark'] .backButton {
+  --back-button-color: var(--labels-brand-tertiary);
+}
+
 [data-theme='dark'] {
   .content a {
     color: var(--labels-brand-tertiary);

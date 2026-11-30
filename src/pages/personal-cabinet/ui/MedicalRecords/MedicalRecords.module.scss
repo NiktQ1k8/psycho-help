@@ -1,0 +1,169 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.title {
+  margin-bottom: 24px;
+
+  @include headline(4);
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 224px));
+  gap: 16px;
+}
+
+.psychologistSelect {
+  @include native-select;
+
+  min-height: 32px;
+  padding-block: 0;
+}
+
+.table {
+  table-layout: fixed;
+  border-spacing: 0;
+
+  width: 100%;
+
+  text-align: left;
+  overflow-wrap: anywhere;
+
+  @include text-m;
+
+  thead th {
+    @include text-l;
+
+    padding: 24px 8px;
+    border-bottom: 1px solid var(--border-neutral-base);
+    background-color: var(--backgrounds-neutral-secondary);
+  }
+
+  thead th:first-child {
+    width: 36%;
+    border-top-left-radius: 16px;
+  }
+
+  thead th:last-child {
+    border-top-right-radius: 16px;
+  }
+
+  tbody td {
+    padding: 24px 8px;
+    border-bottom: 1px solid var(--border-neutral-base);
+    color: var(--record-secondary-color, var(--labels-neutral-secondary));
+    vertical-align: top;
+  }
+}
+
+.group {
+  width: 18%;
+}
+
+.initial th {
+  @include headline(4);
+
+  height: 40px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--border-neutral-base);
+}
+
+.row {
+  position: relative;
+  transition: background-color 0.3s;
+
+  &:hover {
+    background-color: var(--fills-neutral-tertiary);
+  }
+}
+
+.patient {
+  color: inherit;
+  text-decoration: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:focus-visible::after {
+    outline: 2px solid var(--labels-brand-primary);
+    outline-offset: -2px;
+  }
+}
+
+.note {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+
+  white-space: pre-line;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+}
+
+@include mobile {
+  .wrapper {
+    gap: 16px;
+  }
+
+  .title {
+    margin-bottom: 0;
+  }
+
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .psychologistSelect {
+    grid-column: 1 / -1;
+  }
+
+  .table {
+    @include text-s;
+
+    thead th {
+      @include text-m;
+
+      padding: 10px 8px;
+    }
+
+    tbody td {
+      padding: 10px 8px;
+    }
+  }
+
+  .initial th {
+    padding-inline: 8px;
+  }
+
+  .group {
+    width: 23%;
+  }
+}
+
+[data-theme='dark'] .table {
+  --record-secondary-color: #{color-mix(
+      in oklab,
+      var(--labels-neutral-quaternary),
+      var(--labels-neutral-inverted-primary)
+    )};
+
+  thead th {
+    background: var(--fills-neutral-tertiary);
+  }
+}

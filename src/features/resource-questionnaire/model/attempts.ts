@@ -16,7 +16,7 @@ type TTestDraft = {
 };
 
 type TUserAttempts = {
-  testAttemptIds: Record<string, string>;
+  testAttemptIds?: Record<string, string>;
   surveys: Record<string, boolean>;
   drafts: Record<string, TQuestionnaireDraft>;
 };
@@ -47,7 +47,7 @@ export const useResourceAttempts = create<IResourceAttempts>()(
     (set) => ({
       users: {},
       testDrafts: {},
-      setDraft: (userId, key, draft) =>
+      setDraft: (userId, key, draft) => {
         set((state) => {
           const user = state.users[userId] ?? emptyAttempts;
           return {
@@ -56,20 +56,21 @@ export const useResourceAttempts = create<IResourceAttempts>()(
               [userId]: { ...user, drafts: { ...user.drafts, [key]: draft } },
             },
           };
-        }),
-      clearUserDrafts: (userId) =>
+        });
+      },
+      clearUserDrafts: (userId) => {
         set((state) => {
           const user = state.users[userId];
-          const testDrafts = { ...state.testDrafts };
-          delete testDrafts[userId];
+          const { [userId]: removedDrafts, ...testDrafts } = state.testDrafts;
           return {
             testDrafts,
             users: user
               ? { ...state.users, [userId]: { ...user, drafts: {} } }
               : state.users,
           };
-        }),
-      rememberTestAttempt: (userId, testId, attemptId) =>
+        });
+      },
+      rememberTestAttempt: (userId, testId, attemptId) => {
         set((state) => {
           const user = state.users[userId] ?? emptyAttempts;
           return {
@@ -81,25 +82,28 @@ export const useResourceAttempts = create<IResourceAttempts>()(
               },
             },
           };
-        }),
-      setTestDraft: (userId, testId, draft) =>
+        });
+      },
+      setTestDraft: (userId, testId, draft) => {
         set((state) => ({
           testDrafts: {
             ...state.testDrafts,
             [userId]: { ...state.testDrafts[userId], [testId]: draft },
           },
-        })),
-      clearTestDraft: (userId, testId) =>
+        }));
+      },
+      clearTestDraft: (userId, testId) => {
         set((state) => {
-          const drafts = { ...state.testDrafts[userId] };
-          delete drafts[testId];
+          const { [testId]: removedDraft, ...drafts } =
+            state.testDrafts[userId] ?? {};
           return { testDrafts: { ...state.testDrafts, [userId]: drafts } };
-        }),
-      completeSurvey: (userId, surveyId) =>
+        });
+      },
+      completeSurvey: (userId, surveyId) => {
         set((state) => {
           const user = state.users[userId] ?? emptyAttempts;
-          const drafts = { ...user.drafts };
-          delete drafts[`survey:${surveyId}`];
+          const { [`survey:${surveyId}`]: removedDraft, ...drafts } =
+            user.drafts;
           return {
             users: {
               ...state.users,
@@ -110,7 +114,8 @@ export const useResourceAttempts = create<IResourceAttempts>()(
               },
             },
           };
-        }),
+        });
+      },
     }),
     {
       name: 'resource-questionnaire-mock',
@@ -119,3 +124,5 @@ export const useResourceAttempts = create<IResourceAttempts>()(
     },
   ),
 );
+
+export const getResourceAttempts = useResourceAttempts.getState;

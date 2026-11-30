@@ -5,9 +5,9 @@ import { BrowserRouter } from 'react-router-dom';
 import '@/shared/scss/styles.scss';
 import { App } from './app/App';
 
-const root = ReactDOM.createRoot(
-  document.getElementById('root') as HTMLElement,
-);
+const container = document.querySelector('#root');
+if (!container) throw new Error('В HTML отсутствует корневой элемент #root');
+const root = ReactDOM.createRoot(container);
 
 root.render(
   <React.StrictMode>

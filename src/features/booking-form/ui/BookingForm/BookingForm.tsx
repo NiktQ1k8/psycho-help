@@ -1,12 +1,12 @@
-import clsx from 'clsx';
+import { clsx } from 'clsx';
 import { useId, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { useAuth } from '@/entities/auth/model/useAuth';
-import { ModalWindow } from '@/features/auth/modal/modal';
+import { useAuth } from '@/entities/auth/model/use-auth';
+import { ModalWindow } from '@/features/auth/ui/ModalWindow/ModalWindow';
 import { useAppointmentBooking } from '@/features/personal-cabinet/model/appointment-booking';
 import { SLUG } from '@/shared/config/slug';
-import { ButtonLink } from '@/shared/ui/button-link/ButtonLink';
+import { ButtonLink } from '@/shared/ui/ButtonLink/ButtonLink';
 
 import OfflineIcon from '../../assets/offline.svg?react';
 import OnlineIcon from '../../assets/online.svg?react';
@@ -18,16 +18,16 @@ export const BookingForm = () => {
   const landingFormat = useAppointmentBooking((state) => state.landingFormat);
   const setFormat = useAppointmentBooking((state) => state.setLandingFormat);
   const format = landingFormat === 'Online' ? 'online' : 'offline';
-  const [isModalOpen, setModalOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const isAuth = useAuth((state) => state.isAuth);
   const navigate = useNavigate();
 
   const goToBooking = () => {
     const roles = useAuth.getState().user?.roles;
-    const hasOtherRole = roles?.some(({ code }) => code !== 'user');
+    const hasOtherRole = roles?.some(({ code }) => code !== 'user') ?? false;
     navigate(
       hasOtherRole
-        ? `${SLUG.CABINET}`
+        ? SLUG.CABINET
         : `${SLUG.CABINET}?tab=userAppointments&format=${format}`,
     );
   };
@@ -36,12 +36,12 @@ export const BookingForm = () => {
     if (isAuth) {
       goToBooking();
     } else {
-      setModalOpen(true);
+      setIsModalOpen(true);
     }
   };
 
   const handleModalClose = () => {
-    setModalOpen(false);
+    setIsModalOpen(false);
     if (useAuth.getState().isAuth) {
       goToBooking();
     }
@@ -62,9 +62,9 @@ export const BookingForm = () => {
               className={styles.radio}
               checked={format === 'offline'}
               name={formatName}
+              onChange={() => setFormat('Offline')}
               type="radio"
               value="offline"
-              onChange={() => setFormat('Offline')}
             />
             <OfflineIcon className={styles.icon} aria-hidden />
             <span>лично</span>
@@ -79,9 +79,9 @@ export const BookingForm = () => {
               className={styles.radio}
               checked={format === 'online'}
               name={formatName}
+              onChange={() => setFormat('Online')}
               type="radio"
               value="online"
-              onChange={() => setFormat('Online')}
             />
             <OnlineIcon className={styles.icon} aria-hidden />
             <span>онлайн</span>

@@ -23,7 +23,7 @@
 
 ## Быстрый старт
 
-Нужен Node.js 24.15+ (ветка 24 LTS, версия в `.nvmrc`). С nvm: `nvm install && nvm use`.
+Нужен Node.js 26.x (LTS). Для nvm — `nvm install && nvm use`.
 
 ```bash
 npm ci

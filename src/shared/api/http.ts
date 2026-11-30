@@ -1,19 +1,19 @@
-import axios from 'axios';
+import { create, isAxiosError, isCancel } from 'axios';
 
 import { getErrorMessage } from './errors';
 
-export const $serviceClient = axios.create({
+export const $serviceClient = create({
   baseURL: import.meta.env.VITE_REACT_APP_API_URL,
   withCredentials: true,
 });
 
-export const $api = axios.create({
+export const $api = create({
   baseURL: import.meta.env.VITE_REACT_APP_API_URL,
   withCredentials: true,
 });
 
 const rejectWithMessage = (error: unknown) => {
-  if (axios.isAxiosError(error) && !axios.isCancel(error)) {
+  if (isAxiosError(error) && !isCancel(error)) {
     error.message = getErrorMessage(error);
   }
   throw error;

@@ -12,10 +12,12 @@
     "moduleDetection": "force",
     "noEmit": true,
     "strict": true,
+    "noImplicitReturns": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true,
+    "noUncheckedIndexedAccess": true,
     "noUncheckedSideEffectImports": true
   },
   "include": ["vite.config.ts", "vitest.config.ts"]

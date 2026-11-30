@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import type { TNews } from '@/entities/news/types';
 import { SLUG } from '@/shared/config/slug';
 import { moscowDate } from '@/shared/lib/date-time';
-import { getImageSrc } from '@/shared/lib/getImageSrc';
+import { getImageSrc } from '@/shared/lib/get-image-src';
 
 import link from './assets/link.svg';
 

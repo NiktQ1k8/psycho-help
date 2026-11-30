@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert, App, Button, Popconfirm } from 'antd';
 import { isAxiosError } from 'axios';
 import type { DateTime } from 'luxon';
-import { type SubmitEvent, useState } from 'react';
+import { type ReactNode, type SubmitEvent, useState } from 'react';
 
 import {
   createTherapistStatus,
@@ -31,13 +31,18 @@ const statusNames = { vacation: 'Отпуск', sick: 'Больничный' };
 const displayDate = (value: string) =>
   moscowDate(value).toFormat('dd.MM.yyyy, HH:mm');
 
+const renderCalendarPanel = (panel: ReactNode) => (
+  <div data-psychologist-absence-calendar>{panel}</div>
+);
+
 const statusError = (error: unknown, fallback: string) => {
   const code = isAxiosError(error) ? error.response?.status : undefined;
   if (code === 403) return 'Недостаточно прав. Обратитесь к администратору.';
-  if (code === 404)
+  if (code === 404) {
     return 'Период или профиль психолога не найден. Обновите список.';
+  }
   if (code === 400) {
-    const detail = isAxiosError<{ detail?: string }>(error)
+    const detail = isAxiosError<{ detail?: string } | null>(error)
       ? error.response?.data?.detail
       : undefined;
     return typeof detail === 'string' && detail.includes('пересекающийся')
@@ -75,8 +80,8 @@ export const PsychologistAbsences = ({
     dates: [DateTime | null, DateTime | null] | null,
   ) => {
     setAbsence({
-      start: dates?.[0] ? toApiDate(dates[0]) : null,
-      end: dates?.[1] ? toApiDate(dates[1]) : null,
+      start: dates?.[0]?.isValid === true ? toApiDate(dates[0]) : null,
+      end: dates?.[1]?.isValid === true ? toApiDate(dates[1]) : null,
     });
   };
 
@@ -122,7 +127,7 @@ export const PsychologistAbsences = ({
       try {
         return await createTherapistStatus(userId, body);
       } catch (error) {
-        // После обрыва соединения новый период мог сохраниться на сервере.
+        // После обрыва соединения новый период мог сохраниться на сервере
         const periods = await queryClient
           .query({ ...therapistQueries.statuses(userId), staleTime: 0 })
           .catch(() => []);
@@ -130,14 +135,13 @@ export const PsychologistAbsences = ({
         if (saved) return saved;
 
         const existing = periods.find((period) => samePeriod(period, original));
-        let restored = existing;
-        if (!restored) {
-          restored = await createTherapistStatus(userId, {
+        const restored =
+          existing ??
+          (await createTherapistStatus(userId, {
             status: original.status,
             start_date: toApiDate(moscowDate(original.start_date)),
             end_date: toApiDate(moscowDate(original.end_date)),
-          }).catch(() => undefined);
-        }
+          }).catch(() => undefined));
         setAbsence({ editing: restored ?? null });
         throw new Error(
           restored
@@ -249,7 +253,9 @@ export const PsychologistAbsences = ({
           action={
             <Button
               disabled={query.isFetching}
-              onClick={() => void query.refetch()}
+              onClick={() => {
+                void query.refetch();
+              }}
             >
               Повторить
             </Button>
@@ -271,9 +277,9 @@ export const PsychologistAbsences = ({
                 <input
                   checked={status === value}
                   name="absence-status"
+                  onChange={() => setAbsence({ status: value })}
                   type="radio"
                   value={value}
-                  onChange={() => setAbsence({ status: value })}
                 />
                 {statusNames[value]}
               </label>
@@ -291,9 +297,12 @@ export const PsychologistAbsences = ({
               format="DD.MM.YYYY HH:mm"
               id={{ start: 'absence-start', end: 'absence-end' }}
               needConfirm={false}
-              panelRender={(panel) => (
-                <div data-psychologist-absence-calendar>{panel}</div>
-              )}
+              onCalendarChange={handleDatesChange}
+              onChange={handleDatesChange}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') event.preventDefault();
+              }}
+              panelRender={renderCalendarPanel}
               placeholder={['Дата и время начала', 'Дата и время окончания']}
               popupAlign={{
                 offset: [0, 0],
@@ -304,14 +313,10 @@ export const PsychologistAbsences = ({
                   shiftY: true,
                 },
               }}
+              separator={<span className={styles.dateSeparator}>&#10132;</span>}
               showTime={{ format: 'HH:mm' }}
               size="large"
               value={[start, end]}
-              onCalendarChange={handleDatesChange}
-              onChange={handleDatesChange}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') event.preventDefault();
-              }}
             />
           </div>
           <div className={styles.actions}>
@@ -330,10 +335,10 @@ export const PsychologistAbsences = ({
         </form>
       )}
 
-      {!query.isPending && !query.isError && !periods.length && (
+      {!query.isPending && !query.isError && periods.length === 0 && (
         <p className={styles.hint}>Периодов отпуска и больничного пока нет.</p>
       )}
-      {!!periods.length && (
+      {periods.length > 0 && (
         <ul className={styles.list} aria-label="Периоды отсутствия">
           {periods.map((period) => (
             <li className={styles.period} key={period.id}>
@@ -358,10 +363,10 @@ export const PsychologistAbsences = ({
                   description={`${statusNames[period.status]}: ${displayDate(period.start_date)} — ${displayDate(period.end_date)}`}
                   disabled={disabled}
                   okText="Удалить"
-                  title="Удалить период?"
                   onConfirm={() => {
                     if (!disabled) deleteMutation.mutate(period);
                   }}
+                  title="Удалить период?"
                 >
                   <Button danger disabled={disabled}>
                     Удалить

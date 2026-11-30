@@ -1,17 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
 import { Result } from 'antd';
-import DOMPurify from 'dompurify';
 import { useParams } from 'react-router-dom';
 
 import { newsQueries } from '@/entities/news/api/queries';
 import { SLUG } from '@/shared/config/slug';
 import { moscowDate } from '@/shared/lib/date-time';
-import { getImageSrc } from '@/shared/lib/getImageSrc';
-import ChevronLeft from '@/shared/ui/back-button/assets/chevron-left.svg?react';
-import { BackButton } from '@/shared/ui/back-button/BackButton';
-import { ButtonLink } from '@/shared/ui/button-link/ButtonLink';
-import { Gallery } from '@/shared/ui/gallery/Gallery';
-import { Loader } from '@/shared/ui/loader/loader';
+import { getImageSrc } from '@/shared/lib/get-image-src';
+import ChevronLeft from '@/shared/ui/BackButton/assets/chevron-left.svg?react';
+import { BackButton } from '@/shared/ui/BackButton/BackButton';
+import { ButtonLink } from '@/shared/ui/ButtonLink/ButtonLink';
+import { Gallery } from '@/shared/ui/Gallery/Gallery';
+import { Loader } from '@/shared/ui/Loader/Loader';
+import { SanitizedHtml } from '@/shared/ui/SanitizedHtml/SanitizedHtml';
 
 import styles from './NewsItem.module.scss';
 
@@ -39,7 +39,12 @@ export const NewsItem = () => {
         <Result
           extra={
             <div className={styles.actions}>
-              <ButtonLink disabled={isFetching} onClick={() => void refetch()}>
+              <ButtonLink
+                disabled={isFetching}
+                onClick={() => {
+                  void refetch();
+                }}
+              >
                 Попробовать снова
               </ButtonLink>
               <ButtonLink to={SLUG.NEWS}>Все новости</ButtonLink>
@@ -96,13 +101,10 @@ export const NewsItem = () => {
       />
 
       {newsItem.text && (
-        <div
+        <SanitizedHtml
           className={styles.content}
-          dangerouslySetInnerHTML={{
-            __html: DOMPurify.sanitize(newsItem.text, {
-              USE_PROFILES: { html: true },
-            }),
-          }}
+          allowStyles
+          html={newsItem.text}
         />
       )}
 

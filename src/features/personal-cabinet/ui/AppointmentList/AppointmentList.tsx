@@ -1,6 +1,6 @@
 import { InfoCircleOutlined } from '@ant-design/icons';
 import { Empty, Pagination } from 'antd';
-import clsx from 'clsx';
+import { clsx } from 'clsx';
 
 import {
   AppointmentStatusTag,
@@ -11,7 +11,7 @@ import { getUserFullName } from '@/entities/auth/model/user-name';
 import { MedicalRecordLink } from '@/entities/medical-record/ui/MedicalRecordLink/MedicalRecordLink';
 import { SLUG } from '@/shared/config/slug';
 import { moscowDate } from '@/shared/lib/date-time';
-import { ButtonLink } from '@/shared/ui/button-link/ButtonLink';
+import { ButtonLink } from '@/shared/ui/ButtonLink/ButtonLink';
 
 import './AppointmentList.antd.scss';
 import styles from './AppointmentList.module.scss';
@@ -43,13 +43,18 @@ export const AppointmentList = ({
     (page - 1) * ITEMS_PER_PAGE,
     page * ITEMS_PER_PAGE,
   );
-  const groups: { date: string; appointments: TAppointment[] }[] = [];
+  const groups: {
+    date: string;
+    appointments: [TAppointment, ...TAppointment[]];
+  }[] = [];
   for (const appointment of paginated) {
     const date = moscowDate(appointment.scheduled_time).toFormat('d MMMM yyyy');
     const lastGroup = groups.at(-1);
-    if (!onShowInfo && lastGroup?.date === date)
+    if (!onShowInfo && lastGroup?.date === date) {
       lastGroup.appointments.push(appointment);
-    else groups.push({ date, appointments: [appointment] });
+    } else {
+      groups.push({ date, appointments: [appointment] });
+    }
   }
 
   return (
@@ -58,7 +63,7 @@ export const AppointmentList = ({
         className={clsx(styles.list, onShowInfo && styles.history)}
         role="list"
       >
-        {!appointments.length && <Empty description="Записей нет" />}
+        {appointments.length === 0 && <Empty description="Записей нет" />}
         {groups.map((group) => (
           <div className={styles.dateGroup} key={group.appointments[0].id}>
             {onShowInfo ? (
@@ -68,9 +73,9 @@ export const AppointmentList = ({
                   className={styles.infoButton}
                   aria-haspopup="dialog"
                   aria-label={`Информация о приёме ${group.date} в ${moscowDate(group.appointments[0].scheduled_time).toFormat('HH:mm')}`}
+                  onClick={() => onShowInfo(group.appointments[0].id)}
                   title="Информация о приёме"
                   type="button"
-                  onClick={() => onShowInfo(group.appointments[0].id)}
                 >
                   <InfoCircleOutlined aria-hidden />
                 </button>
@@ -147,10 +152,10 @@ export const AppointmentList = ({
         <div className={styles.pagination} data-appointment-pagination>
           <Pagination
             current={page}
+            onChange={onPageChange}
             pageSize={ITEMS_PER_PAGE}
             showSizeChanger={false}
             total={appointments.length}
-            onChange={onPageChange}
           />
         </div>
       )}

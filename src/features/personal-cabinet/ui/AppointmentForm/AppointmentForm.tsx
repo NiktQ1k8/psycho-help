@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert, App, Button, Result } from 'antd';
 import { isAxiosError } from 'axios';
-import clsx from 'clsx';
+import { clsx } from 'clsx';
 import type { DateTime } from 'luxon';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -15,7 +15,7 @@ import type {
   TAppointmentCreateRequest,
   TAppointmentType,
 } from '@/entities/appointment/types';
-import { useAuth } from '@/entities/auth/model/useAuth';
+import { useAuth } from '@/entities/auth/model/use-auth';
 import {
   therapistQueries,
   therapistQueryKey,
@@ -25,10 +25,10 @@ import { getRequestErrorMessage } from '@/shared/api/errors';
 import altPhoto from '@/shared/assets/images/altPhotos/User_Accounts_alt.png';
 import Arrow from '@/shared/assets/images/appointments/arrow.svg?react';
 import { moscowDate, toApiDate } from '@/shared/lib/date-time';
-import { getImageSrc } from '@/shared/lib/getImageSrc';
-import { BackButton } from '@/shared/ui/back-button/BackButton';
+import { getImageSrc } from '@/shared/lib/get-image-src';
+import { BackButton } from '@/shared/ui/BackButton/BackButton';
 import { DatePicker } from '@/shared/ui/date-picker/MoscowDatePicker';
-import { Loader } from '@/shared/ui/loader/loader';
+import { Loader } from '@/shared/ui/Loader/Loader';
 
 import './AppointmentForm.antd.scss';
 import privacyFile from './assets/Privacy_police.pdf';
@@ -39,12 +39,9 @@ export const AppointmentForm = () => {
   const { message } = App.useApp();
   const [searchParams, setSearchParams] = useSearchParams();
   const formatParam = searchParams.get('format');
-  const formatFromQuery: TAppointmentType | null =
-    formatParam === 'online'
-      ? 'Online'
-      : formatParam === 'offline'
-        ? 'Offline'
-        : null;
+  let formatFromQuery: TAppointmentType | null = null;
+  if (formatParam === 'online') formatFromQuery = 'Online';
+  if (formatParam === 'offline') formatFromQuery = 'Offline';
   const {
     data: doctors = [],
     isLoading,
@@ -88,6 +85,7 @@ export const AppointmentForm = () => {
     ? moscowDate(appointment.scheduled_time)
     : null;
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submitLabel = createdAppointmentId ? 'Сохранить контакт' : 'Записаться';
 
   useEffect(() => {
     if (
@@ -111,13 +109,15 @@ export const AppointmentForm = () => {
 
     if (meetingType === 'Offline') {
       availableDoctors = availableDoctors.filter(
-        (doctor) => doctor.office && doctor.office.toLowerCase() !== 'онлайн',
+        (doctor) =>
+          doctor.office !== '' && doctor.office.toLowerCase() !== 'онлайн',
       );
     }
 
     if (meetingType === 'Offline' && selectedOffices.length > 0) {
       availableDoctors = availableDoctors.filter(
-        (doctor) => doctor.office && selectedOffices.includes(doctor.office),
+        (doctor) =>
+          doctor.office !== '' && selectedOffices.includes(doctor.office),
       );
     }
 
@@ -137,30 +137,32 @@ export const AppointmentForm = () => {
   );
   const currentTherapistIndex = Math.max(0, selectedIndex);
   const handleNextTherapist = () => {
-    if (currentTherapistIndex < filteredDoctors.length - 1) {
+    const nextTherapist = filteredDoctors[currentTherapistIndex + 1];
+    if (nextTherapist) {
       setAppointment({
-        psychologist_id: filteredDoctors[currentTherapistIndex + 1].id,
+        psychologist_id: nextTherapist.id,
         scheduled_time: undefined,
       });
     }
   };
 
   const handlePrevTherapist = () => {
-    if (currentTherapistIndex > 0) {
+    const previousTherapist = filteredDoctors[currentTherapistIndex - 1];
+    if (previousTherapist) {
       setAppointment({
-        psychologist_id: filteredDoctors[currentTherapistIndex - 1].id,
+        psychologist_id: previousTherapist.id,
         scheduled_time: undefined,
       });
     }
   };
 
   const currentTherapist = filteredDoctors[currentTherapistIndex];
-  const isOnlineOnly = currentTherapist?.office?.toLowerCase() === 'онлайн';
+  const isOnlineOnly = currentTherapist?.office.toLowerCase() === 'онлайн';
 
   const uniqueOffices = useMemo(
     () =>
       Array.from(new Set(doctors.map((d) => d.office).filter(Boolean))).filter(
-        (office) => office?.toLowerCase() !== 'онлайн',
+        (office) => office.toLowerCase() !== 'онлайн',
       ),
     [doctors],
   );
@@ -247,8 +249,9 @@ export const AppointmentForm = () => {
       !currentTherapist ||
       !selectedDate ||
       !meetingType
-    )
+    ) {
       return;
+    }
     if (
       !createdAppointmentId &&
       (!selectedSlot ||
@@ -278,19 +281,20 @@ export const AppointmentForm = () => {
       setIsSubmitting(false);
       return;
     }
-    const requestData: TAppointmentCreateRequest = {
-      psychologist_id: currentTherapist.id,
-      type: meetingType,
-      duration: appointment.duration ?? 60,
-      scheduled_time: toApiDate(selectedDate),
-      reason: appointment.reason?.trim() || null,
-      comment: appointment.comment?.trim() || null,
-      ...(meetingType === 'Online' ? { venue: appointment.venue?.trim() } : {}),
-    };
-
     try {
       let appointmentId = createdAppointmentId;
       if (!appointmentId) {
+        const requestData: TAppointmentCreateRequest = {
+          psychologist_id: currentTherapist.id,
+          type: meetingType,
+          duration: appointment.duration ?? 60,
+          scheduled_time: toApiDate(selectedDate),
+          reason: appointment.reason?.trim() || null,
+          comment: appointment.comment?.trim() || null,
+          ...(meetingType === 'Online'
+            ? { venue: appointment.venue?.trim() }
+            : {}),
+        };
         const created = await createAppointment(requestData);
         appointmentId = created.id;
         useAppointmentBooking.getState().setCreatedAppointmentId(created.id);
@@ -370,508 +374,487 @@ export const AppointmentForm = () => {
     );
   }
 
-  return (
-    <>
-      {window === 'form' || !currentTherapist ? (
-        <div className={styles.form} data-appointment-form>
-          <div>
-            <h3 className={styles.label}>Выберите формат консультации</h3>
-            <div className={styles.format__btns}>
-              <button
-                className={clsx(styles.formatButton, {
-                  [styles.active]: meetingType === 'Online',
-                })}
-                aria-pressed={meetingType === 'Online'}
-                type="button"
-                onClick={() => handleMeetingTypeChange('Online')}
-              >
-                Онлайн
-              </button>
-              <button
-                className={clsx(styles.formatButton, {
-                  [styles.active]: meetingType === 'Offline',
-                })}
-                aria-pressed={meetingType === 'Offline'}
-                type="button"
-                onClick={() => handleMeetingTypeChange('Offline')}
-              >
-                Очно
-              </button>
-            </div>
-          </div>
-
-          {meetingType === 'Offline' && uniqueOffices.length > 0 && (
-            <div>
-              <p className={styles.label}>Выберите место консультации</p>
-              <div className={styles.location__btns}>
-                {uniqueOffices.map((office) => (
-                  <div className={styles.location__element} key={office}>
-                    <input
-                      checked={selectedOffices.includes(office)}
-                      id={`office-${office}`}
-                      type="checkbox"
-                      onChange={() => handleOfficeToggle(office)}
-                    />
-                    <label
-                      className={styles.location__text}
-                      htmlFor={`office-${office}`}
-                    >
-                      {office}
-                    </label>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div className={styles.therapist}>
-            <div className={styles.galleryHeader}>
-              <p className={styles.label}>Выберите специалиста</p>
-
-              {filteredDoctors.length > 1 && (
-                <div className={styles.galleryNav}>
-                  <button
-                    className={styles.galleryBtn}
-                    aria-label="Предыдущий специалист"
-                    disabled={currentTherapistIndex === 0}
-                    type="button"
-                    onClick={handlePrevTherapist}
-                  >
-                    <Arrow
-                      className={clsx(
-                        styles.galleryArrow,
-                        styles.galleryArrow__prev,
-                      )}
-                      aria-hidden
-                    />
-                  </button>
-                  <button
-                    className={styles.galleryBtn}
-                    aria-label="Следующий специалист"
-                    disabled={
-                      currentTherapistIndex === filteredDoctors.length - 1
-                    }
-                    type="button"
-                    onClick={handleNextTherapist}
-                  >
-                    <Arrow className={styles.galleryArrow} aria-hidden />
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {filteredDoctors.length > 0 && currentTherapist ? (
-              <div>
-                <div className={styles.mainInfo}>
-                  <div className={styles.imgWrapper}>
-                    <img
-                      className={styles.photo}
-                      alt={`Психолог ${currentTherapist.last_name} ${currentTherapist.first_name}`}
-                      key={currentTherapist.id || currentTherapist.photo}
-                      src={
-                        currentTherapist.photo
-                          ? getImageSrc(currentTherapist.photo)
-                          : altPhoto
-                      }
-                      onError={(event) => {
-                        if (
-                          event.currentTarget.getAttribute('src') !== altPhoto
-                        )
-                          event.currentTarget.src = altPhoto;
-                      }}
-                    />
-                  </div>
-                  <div className={styles.info}>
-                    <div className={styles.infoBlock}>
-                      <p className={styles.name}>
-                        {[
-                          currentTherapist.last_name,
-                          currentTherapist.first_name,
-                          currentTherapist.middle_name,
-                        ]
-                          .filter(Boolean)
-                          .join(' ')}
-                      </p>
-                      <p className={styles.qual}>
-                        {currentTherapist.qualification}
-                      </p>
-                      <p className={styles.exp}>
-                        Опыт {currentTherapist.experience}
-                      </p>
-                    </div>
-
-                    <div className={styles.infoBlock}>
-                      <p className={styles.qual}>
-                        {isOnlineOnly
-                          ? 'Принимает только онлайн'
-                          : 'Принимает лично и онлайн'}
-                      </p>
-                      {!isOnlineOnly && (
-                        <p className={styles.office}>
-                          {currentTherapist.office}
-                        </p>
-                      )}
-                    </div>
-
-                    <div>
-                      <p className={styles.qual}>С чем поможет</p>
-                      <div className={styles.consultAreas}>
-                        {currentTherapist.consult_areas
-                          ?.split(',')
-                          .map((item) => {
-                            const text =
-                              item.trim().charAt(0).toUpperCase() +
-                              item.trim().slice(1);
-                            if (!text) return null;
-                            return (
-                              <span className={styles.consultArea} key={text}>
-                                {text}
-                              </span>
-                            );
-                          })}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <p className={styles.empty}>
-                {meetingType === 'Offline'
-                  ? 'По выбранным фильтрам специалисты не найдены'
-                  : 'Нет доступных специалистов'}
-              </p>
-            )}
-          </div>
-
-          <fieldset className={clsx(styles.field, styles.chipField)}>
-            <legend className={styles.label}>Длительность консультации</legend>
-            <div className={styles.chips}>
-              {([60, 90] as const).map((duration) => (
-                <label className={styles.chip} key={duration}>
-                  <input
-                    className={styles.chipInput}
-                    checked={(appointment.duration ?? 60) === duration}
-                    name="appointment-duration"
-                    type="radio"
-                    value={duration}
-                    onChange={() =>
-                      setAppointment({
-                        duration,
-                        scheduled_time: undefined,
-                      })
-                    }
-                  />
-                  <span className={styles.chipLabel}>{duration} минут</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="booking-date">
-              Выберите дату
-            </label>
-            <DatePicker<DateTime>
-              className={styles.datePicker}
-              allowClear={false}
-              disabledDate={(current) =>
-                current.startOf('day') < moscowDate().startOf('day')
-              }
-              format="DD.MM.YYYY"
-              id="booking-date"
-              placeholder="Выберите дату"
-              value={scheduleDate}
-              onChange={(value) => {
-                if (value) {
-                  setScheduleDate(value.toFormat('yyyy-MM-dd'));
-                }
-              }}
-            />
-          </div>
-          <fieldset
-            className={clsx(styles.field, styles.chipField)}
-            disabled={!meetingType || isLoadingSchedule || !!scheduleError}
-          >
-            <legend className={styles.label}>Доступное время</legend>
-            {!meetingType && <p>Сначала выберите формат консультации.</p>}
-            {isLoadingSchedule && <p role="status">Загрузка времени…</p>}
-            {meetingType && !isLoadingSchedule && !scheduleError && (
-              <div className={styles.chips}>
-                {availableSlots.map((slot) => (
-                  <label className={styles.chip} key={slot.datetime}>
-                    <input
-                      className={styles.chipInput}
-                      checked={selectedSlot?.datetime === slot.datetime}
-                      name="booking-time"
-                      type="radio"
-                      value={slot.datetime}
-                      onChange={() =>
-                        setAppointment({
-                          psychologist_id: currentTherapist?.id,
-                          scheduled_time: slot.datetime,
-                        })
-                      }
-                    />
-                    <span className={styles.chipLabel}>
-                      {moscowDate(slot.datetime).toFormat('HH:mm')}
-                    </span>
-                  </label>
-                ))}
-              </div>
-            )}
-            {meetingType &&
-              !isLoadingSchedule &&
-              !scheduleError &&
-              !availableSlots.length && (
-                <p>
-                  На эту дату свободного времени нет. Выберите другую дату или
-                  специалиста.
-                </p>
-              )}
-          </fieldset>
-          {scheduleError && (
-            <Alert
-              action={
-                <Button onClick={() => void refetchSchedule()}>
-                  Повторить
-                </Button>
-              }
-              description={getRequestErrorMessage(scheduleError)}
-              showIcon
-              title="Не удалось загрузить доступное время"
-              type="error"
-            />
-          )}
-          {meetingType === 'Online' && (
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="booking-venue">
-                Место онлайн-консультации
-              </label>
-              <textarea
-                className={styles.textarea}
-                id="booking-venue"
-                maxLength={128}
-                placeholder="Укажите удобный сервис, способ связи или другие пожелания"
-                value={appointment.venue ?? ''}
-                onChange={(event) =>
-                  setAppointment({ venue: event.target.value })
-                }
-              />
-            </div>
-          )}
-
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="booking-reason">
-              Опишите вашу проблему
-            </label>
-            <textarea
-              className={styles.textarea}
-              id="booking-reason"
-              maxLength={2000}
-              placeholder="Ваш запрос"
-              value={appointment.reason ?? ''}
-              onChange={(e) => setAppointment({ reason: e.target.value })}
-            />
-          </div>
-
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="booking-comment">
-              Комментарий к записи (необязательно)
-            </label>
-            <textarea
-              className={styles.textarea}
-              id="booking-comment"
-              maxLength={512}
-              placeholder="Например, приду вместе с другом"
-              value={appointment.comment ?? ''}
-              onChange={(event) =>
-                setAppointment({ comment: event.target.value })
-              }
-            />
-          </div>
-
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="booking-emergency-contact">
-              Экстренный контакт (необязательно)
-            </label>
-            <input
-              className={styles.input}
-              aria-describedby="booking-emergency-contact-hint"
-              id="booking-emergency-contact"
-              maxLength={512}
-              placeholder="Например, мама Анна, +7 999 123-45-67"
-              type="text"
-              value={appointment.emergency_contact ?? ''}
-              onChange={(event) =>
-                setAppointment({ emergency_contact: event.target.value })
-              }
-            />
-            <p
-              className={styles.privacy_text}
-              id="booking-emergency-contact-hint"
-            >
-              С кем связаться в экстренной ситуации: имя, кем вам приходится
-              человек и телефон или другой способ связи. Контакт увидит
-              назначенный психолог.
-            </p>
-          </div>
-
-          <div>
-            <p className={styles.privacy_text}>
-              *Все данные пользователя надежно защищены и строго
-              конфиденциальны. Доступны для просмотра исключительно психологу.
-            </p>
-            <a
-              className={styles.privacy_link}
-              href={privacyFile}
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              Правила обработки специальных категорий персональных данных
-            </a>
-          </div>
-
+  return window === 'form' || !currentTherapist ? (
+    <div className={styles.form} data-appointment-form>
+      <div>
+        <h3 className={styles.label}>Выберите формат консультации</h3>
+        <div className={styles.format__btns}>
           <button
-            className={styles.subButton}
+            className={clsx(
+              styles.formatButton,
+              meetingType === 'Online' && styles.active,
+            )}
+            aria-pressed={meetingType === 'Online'}
+            onClick={() => handleMeetingTypeChange('Online')}
             type="button"
-            onClick={handleNextButton}
           >
-            Далее
+            Онлайн
+          </button>
+          <button
+            className={clsx(
+              styles.formatButton,
+              meetingType === 'Offline' && styles.active,
+            )}
+            aria-pressed={meetingType === 'Offline'}
+            onClick={() => handleMeetingTypeChange('Offline')}
+            type="button"
+          >
+            Очно
           </button>
         </div>
-      ) : (
+      </div>
+
+      {meetingType === 'Offline' && uniqueOffices.length > 0 && (
         <div>
-          {!createdAppointmentId && (
-            <BackButton
-              className={styles.backButton}
-              darkColor="var(--labels-neutral-inverted-primary)"
-              lightColor="var(--labels-neutral-secondary)"
-              onClick={() => setWindow('form')}
-            />
-          )}
-          <div className={styles.results__info}>
-            <h1 className={styles.results__title}>Запись</h1>
-
-            <p className={styles.results__text}>
-              <span
-                className={clsx(styles.results__text, styles.results__textGray)}
-              >
-                Дата и время:{' '}
-              </span>
-              {selectedDate?.toFormat('dd MMMM yyyy, HH:mm')}
-            </p>
-
-            <p className={styles.results__text}>
-              <span
-                className={clsx(styles.results__text, styles.results__textGray)}
-              >
-                Психолог:{' '}
-              </span>
-              {[
-                currentTherapist.last_name,
-                currentTherapist.first_name,
-                currentTherapist.middle_name,
-              ].join(' ')}
-            </p>
-
-            <p className={styles.results__text}>
-              <span
-                className={clsx(styles.results__text, styles.results__textGray)}
-              >
-                Место:{' '}
-              </span>
-              {meetingType === 'Online'
-                ? appointment.venue
-                : currentTherapist.office}
-            </p>
-
-            <p className={styles.results__text}>
-              Длительность: {appointment.duration ?? 60} минут
-            </p>
-
-            <label
-              className={clsx(styles.results__text, styles.results__textGray)}
-              htmlFor="booking-reason-preview"
-            >
-              Тема встречи:
-            </label>
-            <textarea
-              className={clsx(styles.textarea, styles.results__textarea)}
-              id="booking-reason-preview"
-              readOnly
-              value={appointment.reason ?? ''}
-            />
-
-            {appointment.comment?.trim() && (
-              <>
-                <label
-                  className={clsx(
-                    styles.results__text,
-                    styles.results__textGray,
-                  )}
-                  htmlFor="booking-comment-preview"
-                >
-                  Комментарий к записи:
-                </label>
-                <textarea
-                  className={clsx(styles.textarea, styles.results__textarea)}
-                  id="booking-comment-preview"
-                  readOnly
-                  value={appointment.comment.trim()}
+          <p className={styles.label}>Выберите место консультации</p>
+          <div className={styles.location__btns}>
+            {uniqueOffices.map((office) => (
+              <div className={styles.location__element} key={office}>
+                <input
+                  checked={selectedOffices.includes(office)}
+                  id={`office-${office}`}
+                  onChange={() => handleOfficeToggle(office)}
+                  type="checkbox"
                 />
-              </>
-            )}
-
-            {appointment.emergency_contact?.trim() && (
-              <>
                 <label
-                  className={clsx(
-                    styles.results__text,
-                    styles.results__textGray,
-                  )}
-                  htmlFor="booking-emergency-contact-preview"
+                  className={styles.location__text}
+                  htmlFor={`office-${office}`}
                 >
-                  Экстренный контакт:
+                  {office}
                 </label>
-                <textarea
-                  className={clsx(styles.textarea, styles.results__textarea)}
-                  id="booking-emergency-contact-preview"
-                  readOnly
-                  value={appointment.emergency_contact.trim()}
-                />
-              </>
-            )}
-
-            {createdAppointmentId && (
-              <Alert
-                description={
-                  contactSaveError ||
-                  'Осталось сохранить экстренный контакт. Повторная попытка не создаст новую запись.'
-                }
-                showIcon
-                title="Запись уже создана"
-                type="warning"
-              />
-            )}
-
-            <button
-              className={styles.submitBtn}
-              disabled={isSubmitting}
-              onClick={() => void handleSubmit()}
-            >
-              {isSubmitting
-                ? 'Отправка...'
-                : createdAppointmentId
-                  ? 'Сохранить контакт'
-                  : 'Записаться'}
-            </button>
-            {createdAppointmentId && (
-              <Button disabled={isSubmitting} onClick={finishBooking}>
-                Перейти к записям
-              </Button>
-            )}
+              </div>
+            ))}
           </div>
         </div>
       )}
-    </>
+
+      <div className={styles.therapist}>
+        <div className={styles.galleryHeader}>
+          <p className={styles.label}>Выберите специалиста</p>
+
+          {filteredDoctors.length > 1 && (
+            <div className={styles.galleryNav}>
+              <button
+                className={styles.galleryBtn}
+                aria-label="Предыдущий специалист"
+                disabled={currentTherapistIndex === 0}
+                onClick={handlePrevTherapist}
+                type="button"
+              >
+                <Arrow
+                  className={clsx(
+                    styles.galleryArrow,
+                    styles.galleryArrow__prev,
+                  )}
+                  aria-hidden
+                />
+              </button>
+              <button
+                className={styles.galleryBtn}
+                aria-label="Следующий специалист"
+                disabled={currentTherapistIndex === filteredDoctors.length - 1}
+                onClick={handleNextTherapist}
+                type="button"
+              >
+                <Arrow className={styles.galleryArrow} aria-hidden />
+              </button>
+            </div>
+          )}
+        </div>
+
+        {filteredDoctors.length > 0 && currentTherapist ? (
+          <div>
+            <div className={styles.mainInfo}>
+              <div className={styles.imgWrapper}>
+                <img
+                  className={styles.photo}
+                  alt={`Психолог ${currentTherapist.last_name} ${currentTherapist.first_name}`}
+                  key={currentTherapist.id || currentTherapist.photo}
+                  onError={(event) => {
+                    if (event.currentTarget.getAttribute('src') !== altPhoto) {
+                      event.currentTarget.src = altPhoto;
+                    }
+                  }}
+                  src={
+                    currentTherapist.photo
+                      ? getImageSrc(currentTherapist.photo)
+                      : altPhoto
+                  }
+                />
+              </div>
+              <div className={styles.info}>
+                <div className={styles.infoBlock}>
+                  <p className={styles.name}>
+                    {[
+                      currentTherapist.last_name,
+                      currentTherapist.first_name,
+                      currentTherapist.middle_name,
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                  </p>
+                  <p className={styles.qual}>
+                    {currentTherapist.qualification}
+                  </p>
+                  <p className={styles.exp}>
+                    Опыт {currentTherapist.experience}
+                  </p>
+                </div>
+
+                <div className={styles.infoBlock}>
+                  <p className={styles.qual}>
+                    {isOnlineOnly
+                      ? 'Принимает только онлайн'
+                      : 'Принимает лично и онлайн'}
+                  </p>
+                  {!isOnlineOnly && (
+                    <p className={styles.office}>{currentTherapist.office}</p>
+                  )}
+                </div>
+
+                <div>
+                  <p className={styles.qual}>С чем поможет</p>
+                  <div className={styles.consultAreas}>
+                    {currentTherapist.consult_areas.split(',').map((item) => {
+                      const text =
+                        item.trim().charAt(0).toUpperCase() +
+                        item.trim().slice(1);
+                      if (!text) return null;
+                      return (
+                        <span className={styles.consultArea} key={text}>
+                          {text}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <p className={styles.empty}>
+            {meetingType === 'Offline'
+              ? 'По выбранным фильтрам специалисты не найдены'
+              : 'Нет доступных специалистов'}
+          </p>
+        )}
+      </div>
+
+      <fieldset className={clsx(styles.field, styles.chipField)}>
+        <legend className={styles.label}>Длительность консультации</legend>
+        <div className={styles.chips}>
+          {([60, 90] as const).map((duration) => (
+            <label className={styles.chip} key={duration}>
+              <input
+                className={styles.chipInput}
+                checked={(appointment.duration ?? 60) === duration}
+                name="appointment-duration"
+                onChange={() =>
+                  setAppointment({
+                    duration,
+                    scheduled_time: undefined,
+                  })
+                }
+                type="radio"
+                value={duration}
+              />
+              <span className={styles.chipLabel}>{duration} минут</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div className={styles.field}>
+        <label className={styles.label} htmlFor="booking-date">
+          Выберите дату
+        </label>
+        <DatePicker<DateTime>
+          className={styles.datePicker}
+          allowClear={false}
+          disabledDate={(current) =>
+            current.startOf('day') < moscowDate().startOf('day')
+          }
+          format="DD.MM.YYYY"
+          id="booking-date"
+          onChange={(value) => {
+            if (value) {
+              setScheduleDate(value.toFormat('yyyy-MM-dd'));
+            }
+          }}
+          placeholder="Выберите дату"
+          value={scheduleDate}
+        />
+      </div>
+      <fieldset
+        className={clsx(styles.field, styles.chipField)}
+        disabled={!meetingType || isLoadingSchedule || !!scheduleError}
+      >
+        <legend className={styles.label}>Доступное время</legend>
+        {!meetingType && <p>Сначала выберите формат консультации.</p>}
+        {isLoadingSchedule && <p role="status">Загрузка времени…</p>}
+        {meetingType && !isLoadingSchedule && !scheduleError && (
+          <div className={styles.chips}>
+            {availableSlots.map((slot) => (
+              <label className={styles.chip} key={slot.datetime}>
+                <input
+                  className={styles.chipInput}
+                  checked={selectedSlot?.datetime === slot.datetime}
+                  name="booking-time"
+                  onChange={() =>
+                    setAppointment({
+                      psychologist_id: currentTherapist?.id,
+                      scheduled_time: slot.datetime,
+                    })
+                  }
+                  type="radio"
+                  value={slot.datetime}
+                />
+                <span className={styles.chipLabel}>
+                  {moscowDate(slot.datetime).toFormat('HH:mm')}
+                </span>
+              </label>
+            ))}
+          </div>
+        )}
+        {meetingType &&
+          !isLoadingSchedule &&
+          !scheduleError &&
+          availableSlots.length === 0 && (
+            <p>
+              На эту дату свободного времени нет. Выберите другую дату или
+              специалиста.
+            </p>
+          )}
+      </fieldset>
+      {scheduleError && (
+        <Alert
+          action={
+            <Button
+              onClick={() => {
+                void refetchSchedule();
+              }}
+            >
+              Повторить
+            </Button>
+          }
+          description={getRequestErrorMessage(scheduleError)}
+          showIcon
+          title="Не удалось загрузить доступное время"
+          type="error"
+        />
+      )}
+      {meetingType === 'Online' && (
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor="booking-venue">
+            Место онлайн-консультации
+          </label>
+          <textarea
+            className={styles.textarea}
+            id="booking-venue"
+            maxLength={128}
+            onChange={(event) => setAppointment({ venue: event.target.value })}
+            placeholder="Укажите удобный сервис, способ связи или другие пожелания"
+            value={appointment.venue ?? ''}
+          />
+        </div>
+      )}
+
+      <div className={styles.field}>
+        <label className={styles.label} htmlFor="booking-reason">
+          Ваш запрос
+        </label>
+        <textarea
+          className={styles.textarea}
+          id="booking-reason"
+          maxLength={2000}
+          onChange={(e) => setAppointment({ reason: e.target.value })}
+          placeholder="Опишите вашу проблему"
+          value={appointment.reason ?? ''}
+        />
+      </div>
+
+      <div className={styles.field}>
+        <label className={styles.label} htmlFor="booking-comment">
+          Комментарий к записи (необязательно)
+        </label>
+        <textarea
+          className={styles.textarea}
+          id="booking-comment"
+          maxLength={512}
+          onChange={(event) => setAppointment({ comment: event.target.value })}
+          placeholder="Например, приду вместе с другом"
+          value={appointment.comment ?? ''}
+        />
+      </div>
+
+      <div className={styles.field}>
+        <label className={styles.label} htmlFor="booking-emergency-contact">
+          Экстренный контакт (необязательно)
+        </label>
+        <input
+          className={styles.input}
+          aria-describedby="booking-emergency-contact-hint"
+          id="booking-emergency-contact"
+          maxLength={512}
+          onChange={(event) =>
+            setAppointment({ emergency_contact: event.target.value })
+          }
+          placeholder="Например, мама Анна, +7 999 123-45-67"
+          type="text"
+          value={appointment.emergency_contact ?? ''}
+        />
+        <p className={styles.privacy_text} id="booking-emergency-contact-hint">
+          С кем связаться в экстренной ситуации: имя, кем вам приходится человек
+          и телефон или другой способ связи. Контакт увидит назначенный
+          психолог.
+        </p>
+      </div>
+
+      <div>
+        <p className={styles.privacy_text}>
+          *Все данные пользователя надежно защищены и строго конфиденциальны.
+          Доступны для просмотра исключительно психологу.
+        </p>
+        <a
+          className={styles.privacy_link}
+          href={privacyFile}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          Правила обработки специальных категорий персональных данных
+        </a>
+      </div>
+
+      <button
+        className={styles.subButton}
+        onClick={handleNextButton}
+        type="button"
+      >
+        Далее
+      </button>
+    </div>
+  ) : (
+    <div>
+      {!createdAppointmentId && (
+        <BackButton
+          className={styles.backButton}
+          onClick={() => setWindow('form')}
+        />
+      )}
+      <div className={styles.results__info}>
+        <h1 className={styles.results__title}>Запись</h1>
+
+        <p className={styles.results__text}>
+          <span
+            className={clsx(styles.results__text, styles.results__textGray)}
+          >
+            Дата и время:{' '}
+          </span>
+          {selectedDate?.toFormat('dd MMMM yyyy, HH:mm')}
+        </p>
+
+        <p className={styles.results__text}>
+          <span
+            className={clsx(styles.results__text, styles.results__textGray)}
+          >
+            Психолог:{' '}
+          </span>
+          {[
+            currentTherapist.last_name,
+            currentTherapist.first_name,
+            currentTherapist.middle_name,
+          ].join(' ')}
+        </p>
+
+        <p className={styles.results__text}>
+          <span
+            className={clsx(styles.results__text, styles.results__textGray)}
+          >
+            Место:{' '}
+          </span>
+          {meetingType === 'Online'
+            ? appointment.venue
+            : currentTherapist.office}
+        </p>
+
+        <p className={styles.results__text}>
+          Длительность: {appointment.duration ?? 60} минут
+        </p>
+
+        <label
+          className={clsx(styles.results__text, styles.results__textGray)}
+          htmlFor="booking-reason-preview"
+        >
+          Тема встречи:
+        </label>
+        <textarea
+          className={clsx(styles.textarea, styles.results__textarea)}
+          id="booking-reason-preview"
+          readOnly
+          value={appointment.reason ?? ''}
+        />
+
+        {appointment.comment?.trim() && (
+          <>
+            <label
+              className={clsx(styles.results__text, styles.results__textGray)}
+              htmlFor="booking-comment-preview"
+            >
+              Комментарий к записи:
+            </label>
+            <textarea
+              className={clsx(styles.textarea, styles.results__textarea)}
+              id="booking-comment-preview"
+              readOnly
+              value={appointment.comment.trim()}
+            />
+          </>
+        )}
+
+        {appointment.emergency_contact?.trim() && (
+          <>
+            <label
+              className={clsx(styles.results__text, styles.results__textGray)}
+              htmlFor="booking-emergency-contact-preview"
+            >
+              Экстренный контакт:
+            </label>
+            <textarea
+              className={clsx(styles.textarea, styles.results__textarea)}
+              id="booking-emergency-contact-preview"
+              readOnly
+              value={appointment.emergency_contact.trim()}
+            />
+          </>
+        )}
+
+        {createdAppointmentId && (
+          <Alert
+            description={
+              contactSaveError ||
+              'Осталось сохранить экстренный контакт. Повторная попытка не создаст новую запись.'
+            }
+            showIcon
+            title="Запись уже создана"
+            type="warning"
+          />
+        )}
+
+        <button
+          className={styles.submitBtn}
+          disabled={isSubmitting}
+          onClick={() => {
+            void handleSubmit();
+          }}
+          type="button"
+        >
+          {isSubmitting ? 'Отправка...' : submitLabel}
+        </button>
+        {createdAppointmentId && (
+          <Button disabled={isSubmitting} onClick={finishBooking}>
+            Перейти к записям
+          </Button>
+        )}
+      </div>
+    </div>
   );
 };

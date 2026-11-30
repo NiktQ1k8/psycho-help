@@ -1,5 +1,5 @@
 import { $api } from '@/shared/api/http';
-import { getImageSrc } from '@/shared/lib/getImageSrc';
+import { getImageSrc } from '@/shared/lib/get-image-src';
 
 import type {
   TPsyTest,
@@ -12,7 +12,7 @@ import type {
 } from '../types';
 
 const catalogPath = '/psy-tests/';
-const timeout = 15000;
+const timeout = 15_000;
 const testPath = (testId: string) =>
   `${catalogPath}${encodeURIComponent(testId)}`;
 const questionsPath = (testId: string) => `${testPath(testId)}/questions`;
@@ -33,20 +33,29 @@ export const getTestImageSrc = (image: string) =>
     ? $api.getUri({ url: image })
     : getImageSrc(image);
 
-const isTest = (data: TPsyTest) =>
-  !!data &&
+const isTest = (data: unknown) =>
+  typeof data === 'object' &&
+  data !== null &&
+  'id' in data &&
   typeof data.id === 'string' &&
+  'title' in data &&
   typeof data.title === 'string' &&
+  'type' in data &&
   (data.type === 'Медицинский' || data.type === 'Развлекательный') &&
+  'image' in data &&
   (data.image === null || typeof data.image === 'string');
 
-const readAttempt = (data: TTestAttempt) => {
+const readAttempt = (data: TTestAttempt | null | undefined) => {
+  const nextQuestion: unknown = data?.next_question;
   if (
     !data ||
     typeof data.id !== 'string' ||
     typeof data.user_id !== 'string' ||
     !Array.isArray(data.answers) ||
-    (data.next_question !== null && !Array.isArray(data.next_question?.options))
+    (nextQuestion !== null &&
+      (typeof nextQuestion !== 'object' ||
+        !('options' in nextQuestion) ||
+        !Array.isArray(nextQuestion.options)))
   ) {
     throw new Error('Некорректные данные прохождения');
   }
@@ -60,8 +69,9 @@ export const testApi = {
       signal,
       timeout,
     });
-    if (!Array.isArray(data) || !data.every(isTest))
+    if (!Array.isArray(data) || !data.every((item) => isTest(item))) {
       throw new Error('Некорректный список тестов');
+    }
     return data;
   },
 

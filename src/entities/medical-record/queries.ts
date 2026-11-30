@@ -1,10 +1,14 @@
 import { mutationOptions, queryOptions } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 
-import { useAuth } from '@/entities/auth/model/useAuth';
+import { useAuth } from '@/entities/auth/model/use-auth';
 
 import { medicalRecordApi } from './api';
-import type { TMedicalRecordNote, TMedicalTestAttemptsParams } from './types';
+import type {
+  TMedicalRecordNote,
+  TMedicalRecordPreview,
+  TMedicalTestAttemptsParams,
+} from './types';
 
 export const medicalRecordQueryKey = {
   list: 'medicalRecord.list',
@@ -14,11 +18,16 @@ export const medicalRecordQueryKey = {
   testAttempt: 'medicalRecord.testAttempt',
 };
 
+const medicalRecordListKey = (staffId: string) => [
+  medicalRecordQueryKey.list,
+  staffId,
+];
+
 export const medicalRecordQueries = {
-  list: (staffId: string) =>
+  list: (staffId: string, psychologistId: string) =>
     queryOptions({
-      queryKey: [medicalRecordQueryKey.list, staffId],
-      queryFn: ({ signal }) => medicalRecordApi.list(signal),
+      queryKey: [...medicalRecordListKey(staffId), psychologistId],
+      queryFn: ({ signal }) => medicalRecordApi.list(psychologistId, signal),
       enabled: !!staffId,
     }),
 
@@ -60,40 +69,43 @@ export const medicalRecordQueries = {
 export const medicalRecordMutations = {
   updateNote: (staffId: string, id: string) => {
     const detail = medicalRecordQueries.byId(staffId, id);
-    const list = medicalRecordQueries.list(staffId);
+    const listKey = medicalRecordListKey(staffId);
     return mutationOptions({
       mutationKey: [medicalRecordQueryKey.note, staffId, id],
       scope: { id: `medicalRecord.note:${id}` },
       mutationFn: (body: TMedicalRecordNote) => {
-        if (useAuth.getState().user?.id !== staffId)
+        if (useAuth.getState().user?.id !== staffId) {
           throw new Error('Сессия изменилась');
+        }
         return medicalRecordApi.updateNote(id, body);
       },
       onSuccess: async (note, _body, _result, { client }) => {
         await Promise.all([
           client.cancelQueries({ queryKey: detail.queryKey }),
-          client.cancelQueries({ queryKey: list.queryKey }),
+          client.cancelQueries({ queryKey: listKey }),
         ]);
         if (useAuth.getState().user?.id !== staffId) return;
-        const record = client.getQueryData(detail.queryKey);
-        if (!record || record.note_version <= note.note_version) {
+        const cachedRecord = client.getQueryData(detail.queryKey);
+        if (!cachedRecord || cachedRecord.note_version <= note.note_version) {
           client.setQueryData(
             detail.queryKey,
             (record) => record && { ...record, ...note },
           );
-          client.setQueryData(list.queryKey, (records) =>
-            records?.map((record) =>
-              record.id === id ? { ...record, note: note.note } : record,
-            ),
+          client.setQueriesData<TMedicalRecordPreview[]>(
+            { queryKey: listKey },
+            (records) =>
+              records?.map((record) =>
+                record.id === id ? { ...record, note: note.note } : record,
+              ),
           );
         }
         void client.invalidateQueries({ queryKey: detail.queryKey });
-        void client.invalidateQueries({ queryKey: list.queryKey });
+        void client.invalidateQueries({ queryKey: listKey });
       },
       onError: (error, _body, _result, { client }) => {
         if (isAxiosError(error) && error.response?.status === 409) {
           void client.invalidateQueries({ queryKey: detail.queryKey });
-          void client.invalidateQueries({ queryKey: list.queryKey });
+          void client.invalidateQueries({ queryKey: listKey });
         }
       },
     });

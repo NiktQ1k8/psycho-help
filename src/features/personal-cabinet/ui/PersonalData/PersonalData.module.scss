@@ -378,6 +378,19 @@
   }
 }
 
+.passwordForm {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.passwordLabel {
+  display: block;
+  margin-bottom: 8px;
+  color: #666;
+}
+
 .changePasswordLink {
   cursor: pointer;
 

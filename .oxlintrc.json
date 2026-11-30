@@ -1,89 +1,254 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["eslint", "typescript", "unicorn", "oxc", "react"],
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "oxc",
+    "react",
+    "import",
+    "jsx-a11y",
+    "vitest"
+  ],
   "jsPlugins": ["./scripts/sort-jsx-props.js"],
   "categories": {
-    "correctness": "error"
+    "correctness": "error",
+    "nursery": "error",
+    "pedantic": "error",
+    "perf": "error",
+    "restriction": "error",
+    "style": "error",
+    "suspicious": "error"
   },
   "options": {
+    "reportUnusedDisableDirectives": "error",
     "typeAware": true
   },
   "env": {
     "browser": true
   },
-  "ignorePatterns": ["test-results/**"],
+  "ignorePatterns": ["*.js", "*.jsx", "*.cjs", "*.mjs", "test-results/**"],
   "rules": {
-    "sort-imports": ["error", { "ignoreDeclarationSort": true }],
-    "react/exhaustive-deps": "warn",
-    "react/incompatible-library": "warn",
-    "react/only-export-components": ["error", { "allowConstantExport": true }],
-    "react/rules-of-hooks": "error",
-    "react/unsupported-syntax": "warn"
-  },
-  "overrides": [
-    {
-      "files": ["**/*.{js,cjs,mjs}"],
-      "env": { "browser": false, "node": true },
-      "rules": { "no-undef": "error" }
-    },
-    {
-      "files": ["**/*.{ts,tsx}"],
-      "rules": {
-        "eqeqeq": ["error", "always", { "null": "ignore" }],
-        "no-array-constructor": "error",
-        "no-unused-vars": [
-          "error",
-          {
-            "varsIgnorePattern": "^_",
-            "argsIgnorePattern": "^_",
-            "caughtErrorsIgnorePattern": "^_",
-            "destructuredArrayIgnorePattern": "^_",
-            "ignoreRestSiblings": true,
-            "reportVarsOnlyUsedAsTypes": true
-          }
-        ],
-        "no-var": "error",
-        "object-shorthand": "error",
-        "prefer-const": "error",
-        "typescript/ban-ts-comment": "error",
-        "typescript/consistent-type-exports": "error",
-        "typescript/consistent-type-imports": "error",
-        "typescript/no-empty-object-type": "error",
-        "typescript/no-explicit-any": "error",
-        "typescript/no-import-type-side-effects": "error",
-        "typescript/no-misused-promises": "error",
-        "typescript/no-namespace": "error",
-        "typescript/no-require-imports": "error",
-        "typescript/no-unnecessary-type-assertion": "error",
-        "typescript/no-unnecessary-type-constraint": "error",
-        "typescript/no-unsafe-argument": "error",
-        "typescript/no-unsafe-assignment": "error",
-        "typescript/no-unsafe-call": "error",
-        "typescript/no-unsafe-enum-comparison": "error",
-        "typescript/no-unsafe-function-type": "error",
-        "typescript/no-unsafe-member-access": "error",
-        "typescript/no-unsafe-return": "error",
-        "typescript/only-throw-error": "error",
-        "typescript/prefer-promise-reject-errors": "error",
-        "typescript/require-await": "error",
-        "typescript/restrict-plus-operands": "error",
-        "typescript/switch-exhaustiveness-check": [
-          "error",
-          { "considerDefaultExhaustiveForUnions": true }
+    // Регистр в комментариях зависит от языка и содержимого, включая имена API
+    "capitalized-comments": "off",
+    // TODO: вернуть лимит после декомпозиции форм и страниц кабинета
+    "complexity": "off",
+    "curly": ["error", "multi-line", "consistent"],
+    // TODO: включить, когда правило будет учитывать исчерпывающие switch по типам
+    "default-case": "off",
+    "eqeqeq": ["error", "always", { "null": "ignore" }],
+    // TODO: включить для JS, если JS-файлы вернутся в область линтинга
+    "eslint/require-await": "off",
+    // Объявления и выражения функций полезны в разных случаях
+    "func-style": "off",
+    // Допустимы короткие имена координат, индексов и параметров сортировки
+    "id-length": "off",
+    "import/consistent-type-specifier-style": [
+      "error",
+      "prefer-top-level-if-only-type-imports"
+    ],
+    // Экспорты остаются рядом с объявлениями
+    "import/exports-last": "off",
+    // Именованные экспорты указываем при объявлении
+    "import/group-exports": "off",
+    // TODO: включить после декомпозиции страниц с большим числом зависимостей
+    "import/max-dependencies": "off",
+    "import/no-cycle": ["error", { "ignoreExternal": true }],
+    // В проекте приняты именованные экспорты
+    "import/no-named-export": "off",
+    // TODO: пересмотреть, если понадобится запрет импортов между слоями. Внутри модуля относительные пути короче
+    "import/no-relative-parent-imports": "off",
+    "import/no-unassigned-import": [
+      "error",
+      {
+        "allow": [
+          "**/*.css",
+          "**/*.scss",
+          "@/shared/lib/date-time",
+          "@testing-library/jest-dom/vitest",
+          "react-router"
         ]
       }
-    },
-    {
-      "files": ["**/*.tsx"],
-      "rules": { "local/sort-jsx-props": "error" }
-    },
-    {
-      "files": [
-        "*.config.ts",
-        "src/**/*.{test,spec}.{ts,tsx}",
-        "src/tests/**/*.ts"
-      ],
-      "env": { "node": true }
-    }
-  ]
+    ],
+    // Именованные экспорты нужны и в файлах с одним экспортом
+    "import/prefer-default-export": "off",
+    // TODO: включить, когда правило научится учитывать moduleDetection и глобальные .d.ts
+    "import/unambiguous": "off",
+    // Тестовые хуки и ветки с исчерпывающим присваиванием задают значения позже
+    "init-declarations": "off",
+    "jsx-a11y/no-redundant-roles": [
+      "error",
+      { "ul": ["list"], "ol": ["list"] }
+    ],
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "local/sort-jsx-props": "error",
+    // TODO: включить после декомпозиции крупных файлов и компонентов
+    "max-lines": "off",
+    "max-lines-per-function": "off",
+    "max-params": ["error", { "max": 4 }],
+    // TODO: пересмотреть после декомпозиции форм и страниц кабинета
+    "max-statements": "off",
+    // TODO: пересмотреть, если понадобится запрет битовых масок. Ошибочные выражения уже проверяет oxc/bad-bitwise-operator
+    "no-bitwise": "off",
+    // Ранний переход к следующей итерации помогает уменьшить вложенность
+    "no-continue": "off",
+    // Дубликаты уже проверяет import/no-duplicates, разрешая отдельный import type
+    "no-duplicate-imports": "off",
+    // TODO: пересмотреть, если уберём исключение eqeqeq для совместной проверки null и undefined
+    "no-eq-null": "off",
+    "no-implicit-coercion": ["error", { "allow": ["!!"] }],
+    // Понятные индексы, размеры и HTTP-коды не требуют отдельных констант
+    "no-magic-numbers": "off",
+    // TODO: включить после упрощения вложенных условий в формах и на странице теста
+    "no-negated-condition": "off",
+    "no-return-assign": ["error", "always"],
+    // Простые условные выражения оставляем в JSX и при вычислении значений
+    "no-ternary": "off",
+    // TODO: включить, когда правило научится отличать явное пустое значение от лишнего undefined
+    "no-undefined": "off",
+    "no-underscore-dangle": "off",
+    "no-unused-expressions": ["error", { "enforceForJSX": true }],
+    "no-unused-vars": [
+      "error",
+      {
+        "varsIgnorePattern": "^_",
+        "argsIgnorePattern": "^_",
+        "caughtErrorsIgnorePattern": "^_",
+        "destructuredArrayIgnorePattern": "^_",
+        "ignoreRestSiblings": true,
+        "reportVarsOnlyUsedAsTypes": true
+      }
+    ],
+    "no-use-before-define": ["error", { "functions": false }],
+    "no-void": ["error", { "allowAsStatement": true }],
+    // TODO: вернуть запрет TODO, когда эти задачи переедут из комментариев в трекер
+    "no-warning-comments": ["error", { "terms": ["fixme", "xxx"] }],
+    // Объявляем переменные отдельно, рядом с местом использования
+    "one-var": "off",
+    // TODO: пересмотреть, если появится отдельный код для среды без async/await
+    "oxc/no-async-await": "off",
+    "oxc/no-barrel-file": ["error", { "threshold": 0 }],
+    // TODO: пересмотреть для кода, который собирается без поддержки optional chaining
+    "oxc/no-optional-chaining": "off",
+    // TODO: пересмотреть, если отдельный код придётся собирать без object rest/spread
+    "oxc/no-rest-spread-properties": "off",
+    "react/exhaustive-effect-dependencies": "off",
+    // TODO: перенастроить, когда появится конкретный список запрещённых пропсов. className нужен для CSS Modules
+    "react/forbid-component-props": "off",
+    "react/function-component-definition": [
+      "error",
+      {
+        "namedComponents": ["arrow-function", "function-declaration"],
+        "unnamedComponents": ["arrow-function", "function-expression"]
+      }
+    ],
+    "react/jsx-filename-extension": [
+      "error",
+      { "extensions": [".tsx"], "allow": "as-needed" }
+    ],
+    "react/jsx-max-depth": ["error", { "max": 8 }],
+    // TODO: включить, если тексты переедут в словарь переводов
+    "react/jsx-no-literals": "off",
+    // Обёртки передают оставшиеся типизированные пропсы базовым элементам
+    "react/jsx-props-no-spreading": "off",
+    "react/only-export-components": ["error", { "allowConstantExport": true }],
+    "react/react-in-jsx-scope": "off",
+    // TODO: включить, когда React Compiler начнёт обрабатывать try/finally в обработчиках
+    "react/todo": "off",
+    "sort-imports": [
+      "error",
+      { "ignoreCase": true, "ignoreDeclarationSort": true }
+    ],
+    // Поля объектов группируем по смыслу, учитывая порядок обхода там, где он важен
+    "sort-keys": "off",
+    "typescript/consistent-return": "off",
+    // Именуем интерфейсы с I, а псевдонимы типов с T и используем обе формы
+    "typescript/consistent-type-definitions": "off",
+    // TODO: пересмотреть после типизации внешних контрактов. Для локальных функций используем вывод типов
+    "typescript/explicit-function-return-type": "off",
+    // TODO: вернуть после выделения публичных API. Прямые импорты внутри приложения сейчас дают слишком много замечаний
+    "typescript/explicit-module-boundary-types": "off",
+    "typescript/no-base-to-string": ["error", { "checkUnknown": true }],
+    "typescript/no-confusing-void-expression": [
+      "error",
+      { "ignoreArrowShorthand": true }
+    ],
+    // Пустые интерфейсы уже проверяет typescript/no-empty-object-type
+    "typescript/no-empty-interface": "off",
+    "typescript/no-misused-promises": [
+      "error",
+      { "checksConditionals": { "flagUnions": "all" } }
+    ],
+    "typescript/prefer-nullish-coalescing": [
+      "error",
+      { "ignorePrimitives": { "string": true } }
+    ],
+    // TODO: включить после перевода типов пропсов и данных API на readonly
+    "typescript/prefer-readonly-parameter-types": "off",
+    // TODO: включить, когда правило перестанет требовать async у React-компонентов и функций с общим Promise
+    "typescript/promise-function-async": "off",
+    "typescript/restrict-template-expressions": [
+      "error",
+      { "allowNullish": false }
+    ],
+    "typescript/strict-boolean-expressions": [
+      "error",
+      { "allowNullableString": true }
+    ],
+    "unicorn/filename-case": [
+      "error",
+      { "cases": { "kebabCase": true, "pascalCase": true } }
+    ],
+    // TODO: пересмотреть, если появятся трудночитаемые reduce. Сейчас тип аккумулятора уже проверяется отдельно
+    "unicorn/no-array-reduce": "off",
+    "unicorn/no-array-sort": "off",
+    // Для одноразового чтения поля результата запроса временная переменная лишняя
+    "unicorn/no-await-expression-member": "off",
+    // TODO: включить, когда Cookie Store API будет доступен во всех целевых браузерах
+    "unicorn/no-document-cookie": "off",
+    // TODO: при включении проверки отрицаний выбрать одну версию правила, чтобы диагностики не дублировались
+    "unicorn/no-negated-condition": "off",
+    // Вложенные тернарные выражения уже проверяет no-nested-ternary. Oxfmt убирает скобки, которые просит версия Unicorn
+    "unicorn/no-nested-ternary": "off",
+    // null явно передаётся в React, API и хранилища
+    "unicorn/no-null": "off",
+    // TODO: вернуть проверки аргументов и тел стрелок, когда правило научится учитывать сигнатуры
+    "unicorn/no-useless-undefined": [
+      "error",
+      { "checkArguments": false, "checkArrowFunctionBody": false }
+    ],
+    // window явно обозначает браузерное окружение
+    "unicorn/prefer-global-this": "off",
+    // TODO: включить, когда статический Response.json будет доступен во всех целевых браузерах
+    "unicorn/prefer-response-static-json": "off",
+    // Array.from явно преобразует строки и другие итерируемые значения без конфликта с проверками типов
+    "unicorn/prefer-spread": "off",
+    // Явные ветки удобны для отдельных действий, даже если в каждой ветке по одной строке
+    "unicorn/prefer-ternary": "off",
+    "unicorn/switch-case-braces": ["error", "avoid"],
+    "vitest/consistent-test-it": ["error", { "fn": "it" }],
+    // Интеграционные тесты проверяют запросы и состояние приложения за один сценарий
+    "vitest/max-expects": "off",
+    // Хуки настраивают и очищают общее окружение тестов
+    "vitest/no-hooks": "off",
+    // Функции Vitest импортируем явно
+    "vitest/no-importing-vitest-globals": "off",
+    // Отступы между блоками задают отдельные правила группы padding-around
+    "vitest/padding-around-all": "off",
+    // Сохраняем вместе проверку и действие, к которому она относится
+    "vitest/padding-around-expect-groups": "off",
+    // Для одного вызова используем toHaveBeenCalledOnce
+    "vitest/prefer-called-times": "off",
+    // Счётчик проверок нужен, когда до expect можно не дойти
+    "vitest/prefer-expect-assertions": "off",
+    // Для булевых результатов сравниваем точное значение false
+    "vitest/prefer-to-be-falsy": "off",
+    // Для булевых результатов сравниваем точное значение true
+    "vitest/prefer-to-be-truthy": "off",
+    // Правило считает обычную инициализацию приложения тестовой настройкой
+    "vitest/require-hook": "off",
+    // TODO: пересмотреть, если тестам понадобятся разные лимиты. Сейчас достаточно таймаута Vitest по умолчанию
+    "vitest/require-test-timeout": "off",
+    // Самостоятельные тесты достаточно группировать по файлам
+    "vitest/require-top-level-describe": "off"
+  }
 }

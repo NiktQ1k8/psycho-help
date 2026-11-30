@@ -50,13 +50,17 @@
 }
 
 .option {
+  position: relative;
+}
+
+.optionText {
   @include text-l-button;
 
   --option-hover-background: var(--interactive-neutral-hover-secondary);
 
   cursor: pointer;
 
-  position: relative;
+  display: block;
 
   padding: 16px 24px;
   border: 1px solid var(--interactive-neutral-active-secondary);
@@ -69,25 +73,25 @@
   transition:
     background-color 0.3s,
     border-color 0.3s;
+}
 
-  &:hover:not(:has(input:disabled, input[type='radio']:checked)) {
-    @media (hover: hover) {
-      background-color: var(--option-hover-background);
-    }
+@media (hover: hover) {
+  .input:not(:disabled, [type='radio']:checked) + .optionText:hover {
+    background-color: var(--option-hover-background);
   }
+}
 
-  &:has(input:disabled, input[type='radio']:checked) {
-    cursor: default;
-  }
+.input:is(:disabled, [type='radio']:checked) + .optionText {
+  cursor: default;
+}
 
-  &:has(input:checked) {
-    border-color: var(--border-brand-strong);
-  }
+.input:checked + .optionText {
+  border-color: var(--border-brand-strong);
+}
 
-  &:has(input:focus-visible) {
-    outline: 2px solid var(--border-brand-strong);
-    outline-offset: 4px;
-  }
+.input:focus-visible + .optionText {
+  outline: 2px solid var(--border-brand-strong);
+  outline-offset: 4px;
 }
 
 .input {
@@ -185,7 +189,7 @@
     @include text-m;
   }
 
-  .option {
+  .optionText {
     @include text-m-button;
   }
 
@@ -201,7 +205,7 @@
 
 [data-theme='dark'] {
   .title,
-  .option {
+  .optionText {
     color: var(--labels-neutral-inverted-primary);
   }
 
@@ -213,19 +217,19 @@
     color: var(--labels-danger-primary);
   }
 
-  .option {
+  .optionText {
     --option-hover-background: var(--fills-neutral-tertiary);
 
     border-color: with-alpha(--labels-neutral-inverted-primary, 50%);
     background-color: var(--fills-neutral-primary);
+  }
 
-    &:has(input:checked) {
-      border-color: var(--labels-brand-tertiary);
-    }
+  .input:checked + .optionText {
+    border-color: var(--labels-brand-tertiary);
+  }
 
-    &:has(input:focus-visible) {
-      outline-color: var(--labels-brand-tertiary);
-    }
+  .input:focus-visible + .optionText {
+    outline-color: var(--labels-brand-tertiary);
   }
 
   .textarea:focus-visible {

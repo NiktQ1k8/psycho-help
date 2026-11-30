@@ -4,11 +4,11 @@ import { useParams } from 'react-router-dom';
 import { articleMocks } from '@/entities/article/model/mock';
 import { ResourceUnavailable } from '@/features/resources/ui/ResourceUnavailable/ResourceUnavailable';
 import { SLUG } from '@/shared/config/slug';
-import { usePageTitle } from '@/shared/hooks/usePageTitle';
+import { usePageTitle } from '@/shared/hooks/use-page-title';
 import { moscowDate } from '@/shared/lib/date-time';
-import { sanitizeHtml } from '@/shared/lib/html';
-import { BackButton } from '@/shared/ui/back-button/BackButton';
-import { ButtonLink } from '@/shared/ui/button-link/ButtonLink';
+import { BackButton } from '@/shared/ui/BackButton/BackButton';
+import { ButtonLink } from '@/shared/ui/ButtonLink/ButtonLink';
+import { SanitizedHtml } from '@/shared/ui/SanitizedHtml/SanitizedHtml';
 
 import styles from './Article.module.scss';
 
@@ -31,7 +31,7 @@ export const Article = () => {
       <div>
         <div className={styles.top}>
           <BackButton
-            darkColor="var(--labels-brand-tertiary)"
+            className={styles.backButton}
             text="Полезные материалы"
             to={SLUG.RESOURCES_ARTICLES}
           />
@@ -49,10 +49,7 @@ export const Article = () => {
           {article.title}
         </h1>
       </div>
-      <div
-        className={styles.content}
-        dangerouslySetInnerHTML={{ __html: sanitizeHtml(article.text) }}
-      />
+      <SanitizedHtml className={styles.content} html={article.text} />
 
       <ButtonLink
         className={styles.bottomBtn}

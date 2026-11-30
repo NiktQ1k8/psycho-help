@@ -9,19 +9,17 @@ export const getArticlePreview = (html: string) => {
   });
   if (content === null) return '';
 
-  content.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach((element) => {
+  for (const element of content.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
     element.remove();
-  });
-  content.querySelectorAll('br, hr').forEach((element) => {
+  }
+  for (const element of content.querySelectorAll('br, hr')) {
     element.replaceWith(' ');
-  });
-  content
-    .querySelectorAll(
-      'p, div, li, blockquote, pre, figure, figcaption, tr, td, th',
-    )
-    .forEach((element) => {
-      element.append(' ');
-    });
+  }
+  for (const element of content.querySelectorAll(
+    'p, div, li, blockquote, pre, figure, figcaption, tr, td, th',
+  )) {
+    element.append(' ');
+  }
 
-  return (content.textContent ?? '').replace(/\s+/g, ' ').trim();
+  return content.textContent.replaceAll(/\s+/gu, ' ').trim();
 };

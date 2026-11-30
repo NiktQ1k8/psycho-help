@@ -1,10 +1,14 @@
 // @vitest-environment node
+/* oxlint-disable import/no-nodejs-modules -- Тест прокси поднимает HTTP-серверы в Node.js */
+import { Buffer } from 'node:buffer';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { type Server, createServer as createHttpServer } from 'node:http';
+import { createServer as createHttpServer, type Server } from 'node:http';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import nodePath from 'node:path';
+import process from 'node:process';
+/* oxlint-enable import/no-nodejs-modules */
 
-import { type ViteDevServer, createServer } from 'vite';
+import { createServer, type ViteDevServer } from 'vite';
 import {
   afterAll,
   afterEach,
@@ -18,18 +22,22 @@ import {
 
 import viteConfig from '../../vite.config';
 
-// Exercise real HTTP forwarding with both layouts, without calling the stand.
+// Exercise real HTTP forwarding with both layouts, without calling the stand
 describe.each(['/api/', '/'])('dev proxy with backend at %s', (backendPath) => {
-  let backend: Server;
-  let vite: ViteDevServer;
+  let backend: Server | undefined;
+  let vite: ViteDevServer | undefined;
   let frontendOrigin: string;
   let backendOrigin: string;
   let cacheDir: string;
-  const prefix = backendPath.replace(/\/$/, '');
+  const prefix = backendPath.replace(/\/$/u, '');
 
   beforeAll(async () => {
-    backend = createHttpServer((request, response) => {
-      const url = new URL(request.url!, backendOrigin);
+    const server = createHttpServer((request, response) => {
+      if (!request.url) {
+        response.writeHead(400).end();
+        return;
+      }
+      const url = new URL(request.url, backendOrigin);
       const path = url.pathname.slice(prefix.length);
 
       if (path === '/news') {
@@ -76,18 +84,20 @@ describe.each(['/api/', '/'])('dev proxy with backend at %s', (backendPath) => {
         });
       }
     });
-    await new Promise<void>((resolve) =>
-      backend.listen(0, '127.0.0.1', resolve),
-    );
-    const backendAddress = backend.address();
-    if (!backendAddress || typeof backendAddress === 'string')
+    backend = server;
+    await new Promise<void>((resolve) => {
+      server.listen(0, '127.0.0.1', resolve);
+    });
+    const backendAddress = server.address();
+    if (backendAddress === null || typeof backendAddress === 'string') {
       throw new Error('No backend port');
+    }
     backendOrigin = `http://127.0.0.1:${backendAddress.port}`;
 
     vi.stubEnv('DEVEL_BACKEND_URL', backendOrigin + backendPath);
     const config = viteConfig({ command: 'serve', mode: 'development' });
     vi.unstubAllEnvs();
-    cacheDir = await mkdtemp(join(tmpdir(), 'psycho-dev-proxy-'));
+    cacheDir = await mkdtemp(nodePath.join(tmpdir(), 'psycho-dev-proxy-'));
     vite = await createServer({
       ...config,
       configFile: false,
@@ -105,22 +115,27 @@ describe.each(['/api/', '/'])('dev proxy with backend at %s', (backendPath) => {
     });
     await vite.listen();
     const frontendAddress = vite.httpServer?.address();
-    if (!frontendAddress || typeof frontendAddress === 'string')
+    if (frontendAddress == null || typeof frontendAddress === 'string') {
       throw new Error('No frontend port');
+    }
     frontendOrigin = `http://127.0.0.1:${frontendAddress.port}`;
   });
 
   afterAll(async () => {
     vi.unstubAllEnvs();
     await vite?.close();
-    if (backend)
-      await new Promise<void>((resolve) => backend.close(() => resolve()));
+    const server = backend;
+    if (server) {
+      await new Promise<void>((resolve) => {
+        server.close(() => resolve());
+      });
+    }
     if (cacheDir) await rm(cacheDir, { recursive: true, force: true });
   });
 
   it('forwards API paths and query parameters with the backend prefix', async () => {
     const response = await fetch(`${frontendOrigin}/api/therapists/?page=1`);
-    expect(await response.json()).toMatchObject({
+    await expect(response.json()).resolves.toMatchObject({
       path: `${prefix}/therapists/?page=1`,
       method: 'GET',
     });
@@ -129,7 +144,7 @@ describe.each(['/api/', '/'])('dev proxy with backend at %s', (backendPath) => {
   it('serves images through the same proxy', async () => {
     const response = await fetch(`${frontendOrigin}/api/image/photo.png`);
     expect(response.headers.get('content-type')).toBe('image/png');
-    expect(new Uint8Array(await response.arrayBuffer())).toEqual(
+    expect(new Uint8Array(await response.arrayBuffer())).toStrictEqual(
       new Uint8Array([137, 80, 78, 71]),
     );
   });
@@ -152,7 +167,7 @@ describe.each(['/api/', '/'])('dev proxy with backend at %s', (backendPath) => {
     );
     expect(nested.headers.get('location')).toBe('/api/nested/next/?page=3');
     const followed = await fetch(`${frontendOrigin}/api/news`);
-    expect(await followed.json()).toMatchObject({
+    await expect(followed.json()).resolves.toMatchObject({
       path: `${prefix}/news/?page=2`,
     });
   });
@@ -174,24 +189,24 @@ describe.each(['/api/', '/'])('dev proxy with backend at %s', (backendPath) => {
       body,
       headers: { 'Content-Type': 'application/json' },
     });
-    expect(await response.json()).toMatchObject({
+    await expect(response.json()).resolves.toMatchObject({
       path: `${prefix}/users/login`,
       method: 'POST',
       body,
     });
     const cookies = response.headers.getSetCookie();
     expect(cookies).toHaveLength(2);
-    cookies.forEach((cookie) => {
-      expect(cookie).not.toMatch(/Domain=/i);
+    for (const cookie of cookies) {
+      expect(cookie).not.toMatch(/Domain=/iu);
       expect(cookie).toContain('Path=/;');
       expect(cookie).toContain('HttpOnly');
       expect(cookie).toContain('SameSite=Lax');
-    });
+    }
     const refresh = await fetch(`${frontendOrigin}/api/users/refresh`, {
       method: 'POST',
       headers: { Cookie: 'refresh_token=test-refresh' },
     });
-    expect(await refresh.json()).toMatchObject({
+    await expect(refresh.json()).resolves.toMatchObject({
       path: `${prefix}/users/refresh`,
       method: 'POST',
       cookie: 'refresh_token=test-refresh',
@@ -201,17 +216,28 @@ describe.each(['/api/', '/'])('dev proxy with backend at %s', (backendPath) => {
   it('returns backend errors without replacing them with mock data', async () => {
     const response = await fetch(`${frontendOrigin}/api/appointments/`);
     expect(response.status).toBe(503);
-    expect(await response.json()).toEqual({ detail: 'Backend unavailable' });
+    await expect(response.json()).resolves.toStrictEqual({
+      detail: 'Backend unavailable',
+    });
   });
 });
+
+const getProxyTarget = () => {
+  const config = viteConfig({ command: 'serve', mode: 'development' });
+  const proxy = config.server?.proxy?.['^/api(?:/|$)'];
+  if (proxy === undefined || typeof proxy === 'string') {
+    throw new Error('Missing backend proxy');
+  }
+  return proxy.target;
+};
 
 describe('development backend environment', () => {
   let envDirectory: string;
 
   beforeEach(async () => {
-    envDirectory = await mkdtemp(join(tmpdir(), 'psycho-dev-env-'));
+    envDirectory = await mkdtemp(nodePath.join(tmpdir(), 'psycho-dev-env-'));
     await writeFile(
-      join(envDirectory, '.env.development'),
+      nodePath.join(envDirectory, '.env.development'),
       'DEVEL_BACKEND_URL=http://shared.example.com/api/\n',
     );
     vi.stubEnv('DEVEL_BACKEND_URL', undefined);
@@ -224,38 +250,30 @@ describe('development backend environment', () => {
     await rm(envDirectory, { recursive: true, force: true });
   });
 
-  const target = () => {
-    const config = viteConfig({ command: 'serve', mode: 'development' });
-    const proxy = config.server?.proxy?.['^/api(?:/|$)'];
-    if (!proxy || typeof proxy === 'string')
-      throw new Error('Missing backend proxy');
-    return proxy.target;
-  };
-
   it('connects using .env.development when no local override exists', () => {
-    expect(target()).toBe('http://shared.example.com/api/');
+    expect(getProxyTarget()).toBe('http://shared.example.com/api/');
   });
 
   it('keeps shell environment variables above file overrides', () => {
     vi.stubEnv('DEVEL_BACKEND_URL', 'http://shell.example.com/');
-    expect(target()).toBe('http://shell.example.com/');
+    expect(getProxyTarget()).toBe('http://shell.example.com/');
   });
 
   it('fails clearly when the backend address is missing', async () => {
-    await rm(join(envDirectory, '.env.development'));
-    expect(target).toThrow('Set DEVEL_BACKEND_URL');
+    await rm(nodePath.join(envDirectory, '.env.development'));
+    expect(getProxyTarget).toThrow('Set DEVEL_BACKEND_URL');
   });
 
   it('rejects backend addresses without an HTTP(S) scheme', () => {
     vi.stubEnv('DEVEL_BACKEND_URL', 'localhost:8000');
-    expect(target).toThrow('must be an HTTP(S) URL');
+    expect(getProxyTarget).toThrow('must be an HTTP(S) URL');
   });
 
   it('uses the personal address from .env.development.local', async () => {
     await writeFile(
-      join(envDirectory, '.env.development.local'),
+      nodePath.join(envDirectory, '.env.development.local'),
       'DEVEL_BACKEND_URL=http://localhost:8000/\n',
     );
-    expect(target()).toBe('http://localhost:8000/');
+    expect(getProxyTarget()).toBe('http://localhost:8000/');
   });
 });

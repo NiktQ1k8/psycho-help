@@ -2,17 +2,17 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { App as AntdApp, ConfigProvider } from 'antd';
 import ru_RU from 'antd/locale/ru_RU';
 
-import { AppContextProvider } from '@/app/context/provider';
+import { AppContextProvider } from '@/app/context/AppContextProvider/AppContextProvider';
 import { getAntdTheme } from '@/app/theme/antd-theme';
-import { queryClient } from '@/shared/api/queryClient';
-import { useTheme } from '@/shared/hooks/useTheme';
+import { queryClient } from '@/shared/api/query-client';
+import { useTheme } from '@/shared/hooks/use-theme';
 import '@/shared/lib/date-time';
-import { BackToTop } from '@/shared/ui/back-to-top/BackToTop';
-import { CookieBanner } from '@/shared/ui/cookie-banner/CookieBanner';
+import { BackToTop } from '@/shared/ui/BackToTop/BackToTop';
+import { CookieBanner } from '@/shared/ui/CookieBanner/CookieBanner';
 import { Footer } from '@/widgets/Footer/ui/Footer/Footer';
-import { Header } from '@/widgets/header/header';
+import { Header } from '@/widgets/Header/ui/Header/Header';
 
-import { setupSession } from './api/setupSession';
+import { setupSession } from './api/setup-session';
 import { AppRouter } from './router/AppRouter';
 
 import styles from './App.module.scss';

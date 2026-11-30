@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { App, Checkbox, Input, Modal } from 'antd';
+import { App, Input, Modal } from 'antd';
 import { isAxiosError } from 'axios';
 
 import {
@@ -9,6 +9,8 @@ import {
 import { therapistQueryKey } from '@/entities/therapist/queries';
 import { usePsychologistDrafts } from '@/features/personal-cabinet/model/psychologist-drafts';
 import { getRequestErrorMessage } from '@/shared/api/errors';
+
+import styles from './PsychologistCancelModal.module.scss';
 
 type TPsychologistCancelModalProps = {
   appointmentId: string | null;
@@ -23,14 +25,6 @@ export const PsychologistCancelModal = ({
 }: TPsychologistCancelModalProps) => {
   const { message } = App.useApp();
   const queryClient = useQueryClient();
-  const isEmergency = usePsychologistDrafts((state) =>
-    appointmentId
-      ? (state.emergencyCancellationDrafts[appointmentId] ?? false)
-      : false,
-  );
-  const setIsEmergency = usePsychologistDrafts(
-    (state) => state.setEmergencyCancellation,
-  );
   const reason = usePsychologistDrafts((state) =>
     appointmentId ? state.reasonDrafts[appointmentId] || '' : '',
   );
@@ -38,6 +32,8 @@ export const PsychologistCancelModal = ({
   const clearAppointmentDrafts = usePsychologistDrafts(
     (state) => state.clearAppointmentDrafts,
   );
+  const cancelReason = reason.trim();
+  const canCancel = cancelReason.length > 0 && cancelReason.length <= 512;
 
   const refreshAppointment = (id: string) =>
     Promise.all([
@@ -52,10 +48,16 @@ export const PsychologistCancelModal = ({
     ]);
 
   const mutation = useMutation({
-    mutationFn: ({ id, reason }: { id: string; reason: string }) =>
+    mutationFn: ({
+      id,
+      reason: cancellationReason,
+    }: {
+      id: string;
+      reason: string;
+    }) =>
       cancelAppointment(id, {
-        cancel_reason: reason,
-        is_emergency: isEmergency,
+        cancel_reason: cancellationReason,
+        is_emergency: true,
       }),
     onSuccess: async (_data, variables) => {
       await refreshAppointment(variables.id);
@@ -90,54 +92,39 @@ export const PsychologistCancelModal = ({
       mask={{ closable: !mutation.isPending }}
       okButtonProps={{
         danger: true,
-        disabled: !isEmergency || !reason.trim() || reason.trim().length > 512,
+        disabled: !canCancel,
       }}
       okText="Отменить запись"
-      open={appointmentId !== null}
-      title="Отмена записи"
       onCancel={() => {
         if (!mutation.isPending) {
           onClose();
         }
       }}
       onOk={() => {
-        if (
-          isEmergency &&
-          appointmentId &&
-          reason.trim() &&
-          reason.trim().length <= 512 &&
-          !mutation.isPending
-        )
-          mutation.mutate({ id: appointmentId, reason: reason.trim() });
+        if (appointmentId && canCancel && !mutation.isPending) {
+          mutation.mutate({ id: appointmentId, reason: cancelReason });
+        }
       }}
+      open={appointmentId !== null}
+      title="Отмена записи"
     >
-      <p>Укажите причину отмены. Клиент увидит это сообщение.</p>
+      <p className={styles.reasonHint}>
+        Укажите причину отмены. Клиент увидит это сообщение.
+      </p>
       <Input.TextArea
         aria-label="Причина отмены записи"
         disabled={mutation.isPending}
         maxLength={512}
+        onChange={(event) => {
+          if (appointmentId) setReasonDraft(appointmentId, event.target.value);
+        }}
         placeholder="Причина отмены и рекомендации"
         rows={6}
         showCount
         value={reason}
-        onChange={(event) => {
-          if (appointmentId) setReasonDraft(appointmentId, event.target.value);
-        }}
       />
       <p>
-        <Checkbox
-          checked={isEmergency}
-          disabled={mutation.isPending}
-          onChange={(event) => {
-            if (appointmentId)
-              setIsEmergency(appointmentId, event.target.checked);
-          }}
-        >
-          Экстренная отмена
-        </Checkbox>
-      </p>
-      <p>
-        Психолог может отменить запись только при чрезвычайной ситуации. Для
+        Психолог может отменить запись только в экстренной ситуации. Для
         изменения времени предложите перенос.
       </p>
     </Modal>

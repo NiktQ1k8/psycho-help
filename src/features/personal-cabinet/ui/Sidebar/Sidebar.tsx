@@ -1,9 +1,12 @@
-import clsx from 'clsx';
+import { clsx } from 'clsx';
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
 import type { TUser } from '@/entities/auth/types';
-import { UserAvatar } from '@/entities/auth/ui/UserAvatar';
+import { UserAvatar } from '@/entities/auth/ui/UserAvatar/UserAvatar';
 import { SLUG } from '@/shared/config/slug';
+
+import { rememberCabinetTab } from '../../model/cabinet-tab';
 
 import styles from './Sidebar.module.scss';
 
@@ -15,10 +18,15 @@ export type TTabConfig = {
 type TSidebarProps = {
   user: TUser | null;
   activeTab: string;
-  tabs: TTabConfig[];
+  tabs: readonly TTabConfig[];
 };
 
 export const Sidebar = ({ user, activeTab, tabs }: TSidebarProps) => {
+  const userId = user?.id;
+  useEffect(() => {
+    if (userId) rememberCabinetTab(userId, activeTab);
+  }, [activeTab, userId]);
+
   return (
     <aside className={styles.sidebar}>
       <div className={styles.profileInfo}>

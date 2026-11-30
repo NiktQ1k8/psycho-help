@@ -20,6 +20,7 @@ interface IAppointmentFilters {
 interface IMedicalRecordFilters {
   nameQuery: string;
   groupQuery: string;
+  psychologistId: string;
   currentPage: number;
 }
 
@@ -28,9 +29,9 @@ interface IViewState {
   setDashboardDate: (date: DateTime) => void;
   appointmentFilters: IAppointmentFilters;
   medicalRecordFilters: IMedicalRecordFilters;
-  setMedicalRecordSearch: (
-    field: 'nameQuery' | 'groupQuery',
-    query: string,
+  setMedicalRecordFilter: (
+    field: 'nameQuery' | 'groupQuery' | 'psychologistId',
+    value: string,
   ) => void;
   setMedicalRecordPage: (page: number) => void;
   setCurrentPage: (page: number) => void;
@@ -59,7 +60,12 @@ const getDefaultFilters = (): IAppointmentFilters => ({
 
 const getDefaultView = () => ({
   dashboardDate: null,
-  medicalRecordFilters: { nameQuery: '', groupQuery: '', currentPage: 1 },
+  medicalRecordFilters: {
+    nameQuery: '',
+    groupQuery: '',
+    psychologistId: '',
+    currentPage: 1,
+  },
   appointmentFilters: {
     ...getDefaultFilters(),
     dateRange: getDefaultAppointmentDateRange(),
@@ -75,11 +81,11 @@ export const usePsychologistView = create<IViewState>((set, get) => {
     ...getDefaultView(),
     setDashboardDate: (date) => set({ dashboardDate: date }),
     resetView: () => set(getDefaultView()),
-    setMedicalRecordSearch: (field, query) =>
+    setMedicalRecordFilter: (field, value) =>
       set({
         medicalRecordFilters: {
           ...get().medicalRecordFilters,
-          [field]: query,
+          [field]: value,
           currentPage: 1,
         },
       }),

@@ -1,7 +1,7 @@
 import { surveyMocks } from '@/entities/survey/model/mock';
 
 import { ResourceEntities } from '../../model/entities';
-import { useResourcePagination } from '../../model/useResourcePagination';
+import { useResourcePagination } from '../../model/use-resource-pagination';
 import { SurveyCard } from './components/SurveyCard/SurveyCard';
 
 import styles from './SurveysList.module.scss';

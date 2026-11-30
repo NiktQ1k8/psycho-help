@@ -15,7 +15,7 @@
   display: flex;
 }
 
-@include tablet {
+@media (width <= 1200px) {
   .root {
     gap: 36px;
   }

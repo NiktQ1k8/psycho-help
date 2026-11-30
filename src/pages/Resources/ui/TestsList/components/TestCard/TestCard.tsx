@@ -9,12 +9,12 @@ import { pluralizeRu } from '@/shared/lib/format';
 import styles from './TestCard.module.scss';
 
 interface ITestCardProps {
-  test: TPsyTestListItem;
+  test: Omit<TPsyTestListItem, 'created_at' | 'url'>;
 }
 
 export const TestCard = ({ test }: ITestCardProps) => {
   const questionCount = test.type === 'Медицинский' ? test.questions_count : 0;
-  const duration = test.estimated_duration_minutes;
+  const duration = test.estimated_duration_minutes ?? 0;
 
   return (
     <Link
@@ -26,11 +26,12 @@ export const TestCard = ({ test }: ITestCardProps) => {
         className={styles.image}
         alt=""
         loading="lazy"
-        src={test.image ? getTestImageSrc(test.image) : cover}
         onError={({ currentTarget }) => {
-          if (currentTarget.getAttribute('src') !== cover)
+          if (currentTarget.getAttribute('src') !== cover) {
             currentTarget.src = cover;
+          }
         }}
+        src={test.image ? getTestImageSrc(test.image) : cover}
       />
       <div className={styles.content}>
         <div className={styles.description}>
@@ -39,15 +40,15 @@ export const TestCard = ({ test }: ITestCardProps) => {
             <p className={styles.text}>{test.description}</p>
           )}
         </div>
-        {(!!questionCount || !!duration) && (
+        {(questionCount > 0 || duration > 0) && (
           <div className={styles.info}>
-            {!!questionCount && (
+            {questionCount > 0 && (
               <span>
                 {questionCount}{' '}
                 {pluralizeRu(questionCount, ['вопрос', 'вопроса', 'вопросов'])}
               </span>
             )}
-            {!!duration && (
+            {duration > 0 && (
               <span>
                 {duration}{' '}
                 {pluralizeRu(duration, ['минута', 'минуты', 'минут'])}

@@ -11,7 +11,7 @@ export const optionalSessionStorage = {
     try {
       window.sessionStorage.setItem(key, value);
     } catch {
-      // Черновики остаются в памяти до перезагрузки страницы.
+      // Черновики остаются в памяти до перезагрузки страницы
     }
   },
 
@@ -19,7 +19,7 @@ export const optionalSessionStorage = {
     try {
       window.sessionStorage.removeItem(key);
     } catch {
-      // Хранилище может быть заблокировано браузером.
+      // Хранилище может быть заблокировано браузером
     }
   },
 };

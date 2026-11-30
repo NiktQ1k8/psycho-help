@@ -1,3 +1,4 @@
+/* oxlint-disable vitest/no-conditional-in-test -- TODO: включить, когда моки ответов будут задаваться декларативно */
 import {
   cleanup as cleanupRender,
   fireEvent,
@@ -23,10 +24,10 @@ import {
 } from 'vitest';
 
 import { useAppContext } from '@/app/context/app-context';
-import { AppContextProvider } from '@/app/context/provider';
+import { AppContextProvider } from '@/app/context/AppContextProvider/AppContextProvider';
 import { authApi } from '@/entities/auth/api';
 import { getAuthErrorMessage } from '@/entities/auth/model/auth-errors';
-import { useAuth } from '@/entities/auth/model/useAuth';
+import { useAuth } from '@/entities/auth/model/use-auth';
 import type { TUser } from '@/entities/auth/types';
 import { useAuthDrafts } from '@/features/auth/model/auth-drafts';
 import { useAppointmentBooking } from '@/features/personal-cabinet/model/appointment-booking';
@@ -35,10 +36,10 @@ import { usePsychologistDrafts } from '@/features/personal-cabinet/model/psychol
 import { usePsychologistView } from '@/features/personal-cabinet/model/psychologist-view';
 import { Logout } from '@/pages/Logout/Logout';
 import { $api, $serviceClient } from '@/shared/api/http';
-import { queryClient } from '@/shared/api/queryClient';
+import { queryClient } from '@/shared/api/query-client';
 import { SLUG } from '@/shared/config/slug';
 
-import { setupSession } from './setupSession';
+import { setupSession } from './setup-session';
 
 const user = {
   id: 'test-user',
@@ -58,6 +59,11 @@ const registration = {
   last_name: user.last_name,
   phone_number: user.phone_number,
 };
+const parseJson = (value: unknown): unknown => {
+  if (typeof value !== 'string') throw new TypeError('Ожидалась строка JSON');
+  return JSON.parse(value);
+};
+
 const response = (
   config: InternalAxiosRequestConfig,
   data: unknown = user,
@@ -120,6 +126,7 @@ const originalServiceUrl = $serviceClient.defaults.baseURL;
 beforeAll(() => {
   cleanup = setupSession();
 });
+
 beforeEach(() => {
   useAuth.getState().resetSession();
   requests = [];
@@ -129,13 +136,17 @@ beforeEach(() => {
     requests.push(axios.getUri(config));
     return respond(config);
   };
-  $api.defaults.adapter = $serviceClient.defaults.adapter = adapter;
-  $api.defaults.baseURL = $serviceClient.defaults.baseURL = '/api/';
+  $serviceClient.defaults.adapter = adapter;
+  $api.defaults.adapter = adapter;
+  $serviceClient.defaults.baseURL = '/api/';
+  $api.defaults.baseURL = '/api/';
 });
+
 afterEach(() => {
   cleanupRender();
   queryClient.clear();
 });
+
 afterAll(() => {
   cleanup();
   $api.defaults.adapter = originalApiAdapter;
@@ -147,16 +158,16 @@ afterAll(() => {
 describe('Авторизация и сессия', () => {
   it('проверяет сессию после перехода со страницы восстановления на главную', async () => {
     renderSession(SLUG.RESET_PASSWORD);
-    expect(requests).toEqual([]);
+    expect(requests).toStrictEqual([]);
     fireEvent.click(screen.getByRole('link', { name: 'На главную' }));
     await screen.findByText('Главная');
-    expect(requests).toEqual(['/api/users/user']);
+    expect(requests).toStrictEqual(['/api/users/user']);
   });
 
   it('при запуске под StrictMode проверяет пользователя одним запросом', async () => {
     renderSession(SLUG.MAIN);
     await screen.findByText('Главная');
-    expect(requests).toEqual(['/api/users/user']);
+    expect(requests).toStrictEqual(['/api/users/user']);
     expect(useAuth.getState()).toMatchObject({ isAuth: true, user });
   });
 
@@ -168,7 +179,7 @@ describe('Авторизация и сессия', () => {
     };
     renderSession(SLUG.LOGOUT);
     await screen.findByText('Главная');
-    expect(requests).toEqual(['/api/users/logout']);
+    expect(requests).toStrictEqual(['/api/users/logout']);
     expect(useAuth.getState()).toMatchObject({ isAuth: false, user: null });
   });
 
@@ -181,7 +192,7 @@ describe('Авторизация и сессия', () => {
       return response(config, { message: 'Успешный выход из системы' });
     };
     await useAuth.getState().logOut();
-    expect(requests).toEqual([
+    expect(requests).toStrictEqual([
       '/api/users/logout',
       '/api/users/refresh',
       '/api/users/logout',
@@ -193,7 +204,7 @@ describe('Авторизация и сессия', () => {
     useAuth.setState({ isAuth: true, user });
     respond = (config) => fail(config);
     await useAuth.getState().logOut();
-    expect(requests).toEqual(['/api/users/logout', '/api/users/refresh']);
+    expect(requests).toStrictEqual(['/api/users/logout', '/api/users/refresh']);
     expect(useAuth.getState()).toMatchObject({ isAuth: false, user: null });
   });
 
@@ -220,11 +231,11 @@ describe('Авторизация и сессия', () => {
       const result = { message: 'Запрос выполнен' };
       respond = (config) => {
         expect(config.method).toBe('post');
-        expect(JSON.parse(config.data as string)).toEqual(body);
+        expect(parseJson(config.data)).toStrictEqual(body);
         return response(config, result);
       };
-      expect(await request()).toEqual(result);
-      expect(requests).toEqual([`/api${path}`]);
+      await expect(request()).resolves.toStrictEqual(result);
+      expect(requests).toStrictEqual([`/api${path}`]);
     },
   );
 
@@ -240,15 +251,17 @@ describe('Авторизация и сессия', () => {
       useAuthDrafts.getState().setRegistration({ first_name: 'Черновик' });
       respond = (config) => {
         expect(config.method).toBe('post');
-        expect(JSON.parse(config.data as string)).toEqual(
+        expect(parseJson(config.data)).toStrictEqual(
           action === 'login' ? credentials : registration,
         );
         return response(config);
       };
-      if (action === 'login')
+      if (action === 'login') {
         await useAuth.getState().login(credentials.email, credentials.password);
-      else await useAuth.getState().registration(registration);
-      expect(requests).toEqual([
+      } else {
+        await useAuth.getState().registration(registration);
+      }
+      expect(requests).toStrictEqual([
         action === 'login' ? '/api/users/login' : '/api/users/register',
       ]);
       expect(useAuth.getState()).toMatchObject({ isAuth: true, user });
@@ -263,7 +276,7 @@ describe('Авторизация и сессия', () => {
     await expect(
       useAuth.getState().login(user.email, 'WrongPassword!'),
     ).rejects.toMatchObject({ response: { status: 401 } });
-    expect(requests).toEqual(['/api/users/login']);
+    expect(requests).toStrictEqual(['/api/users/login']);
     expect(useAuth.getState()).toMatchObject({ isAuth: false, user: null });
   });
 
@@ -276,11 +289,11 @@ describe('Авторизация и сессия', () => {
     useAuth.setState({ isAuth: true, user });
     respond = (config) => {
       expect(config.method).toBe('post');
-      expect(JSON.parse(config.data as string)).toEqual(data);
+      expect(parseJson(config.data)).toStrictEqual(data);
       return response(config, result);
     };
-    expect(await authApi.updatePassword(data)).toEqual(result);
-    expect(requests).toEqual(['/api/users/me/password']);
+    await expect(authApi.updatePassword(data)).resolves.toStrictEqual(result);
+    expect(requests).toStrictEqual(['/api/users/me/password']);
     expect(useAuth.getState()).toMatchObject({ isAuth: true, user });
   });
 
@@ -312,7 +325,7 @@ describe('Авторизация и сессия', () => {
           },
         );
       };
-      const error = await authApi
+      const requestError = await authApi
         .updatePassword({
           old_password:
             status === 400 ? 'WrongPassword123!' : credentials.password,
@@ -320,12 +333,12 @@ describe('Авторизация и сессия', () => {
             status === 400 ? 'NewPassword123!' : credentials.password,
         })
         .catch((error: unknown) => error);
-      expect(getAuthErrorMessage(error, 'changePassword')).toBe(
+      expect(getAuthErrorMessage(requestError, 'changePassword')).toBe(
         status === 400
           ? 'Неверный старый пароль'
           : 'Новый пароль должен отличаться от текущего',
       );
-      expect(requests).toEqual(['/api/users/me/password']);
+      expect(requests).toStrictEqual(['/api/users/me/password']);
       expect(useAuth.getState()).toMatchObject({ isAuth: true, user });
     },
   );
@@ -333,12 +346,15 @@ describe('Авторизация и сессия', () => {
   it('восстанавливает пользователя после истечения access cookie', async () => {
     let profileAttempts = 0;
     respond = (config) => {
-      if (config.url === '/users/user' && ++profileAttempts === 1) fail(config);
+      if (config.url === '/users/user') {
+        profileAttempts += 1;
+        if (profileAttempts === 1) fail(config);
+      }
       return response(config);
     };
     await useAuth.getState().getUser();
     expect(useAuth.getState()).toMatchObject({ isAuth: true, user });
-    expect(requests).toEqual([
+    expect(requests).toStrictEqual([
       '/api/users/user',
       '/api/users/refresh',
       '/api/users/user',
@@ -346,17 +362,14 @@ describe('Авторизация и сессия', () => {
   });
 
   it('объединяет параллельные проверки пользователя в один запрос', async () => {
-    expect(
-      await Promise.all([
-        useAuth.getState().getUser(),
-        useAuth.getState().getUser(),
-      ]),
-    ).toEqual([user, user]);
-    expect(requests).toEqual(['/api/users/user']);
+    await expect(
+      Promise.all([useAuth.getState().getUser(), useAuth.getState().getUser()]),
+    ).resolves.toStrictEqual([user, user]);
+    expect(requests).toStrictEqual(['/api/users/user']);
     expect(useAuth.getState()).toMatchObject({ isAuth: true, user });
 
     await useAuth.getState().getUser();
-    expect(requests).toEqual(['/api/users/user', '/api/users/user']);
+    expect(requests).toStrictEqual(['/api/users/user', '/api/users/user']);
   });
 
   it('позволяет повторить проверку пользователя после ошибки сервера', async () => {
@@ -367,8 +380,8 @@ describe('Авторизация и сессия', () => {
     expect(useAuth.getState()).toMatchObject({ isAuth: false, user: null });
 
     respond = (config) => response(config);
-    expect(await useAuth.getState().getUser()).toEqual(user);
-    expect(requests).toEqual(['/api/users/user', '/api/users/user']);
+    await expect(useAuth.getState().getUser()).resolves.toStrictEqual(user);
+    expect(requests).toStrictEqual(['/api/users/user', '/api/users/user']);
     expect(useAuth.getState()).toMatchObject({ isAuth: true, user });
   });
 
@@ -382,7 +395,9 @@ describe('Авторизация и сессия', () => {
       if (config.url === '/users/refresh') {
         await gate;
         refreshed = true;
-      } else if (!refreshed) fail(config);
+      } else if (!refreshed) {
+        fail(config);
+      }
       return response(config, { ok: true });
     };
     const pending = Promise.all([
@@ -391,7 +406,7 @@ describe('Авторизация и сессия', () => {
     ]);
     await expect.poll(() => requests.length).toBe(3);
     finishRefresh();
-    expect((await pending).map((result) => result.data)).toEqual([
+    expect((await pending).map((result) => result.data)).toStrictEqual([
       { ok: true },
       { ok: true },
     ]);
@@ -432,7 +447,7 @@ describe('Авторизация и сессия', () => {
     useAuthDrafts.getState().setRegistration({ first_name: 'Черновик' });
     usePsychologistDrafts
       .getState()
-      .setEmergencyCancellation('appointment', true);
+      .setReasonDraft('appointment', 'Личная причина психолога');
     useCabinetDrafts
       .getState()
       .setCancellationReason('appointment:private', 'Личная причина');
@@ -442,7 +457,10 @@ describe('Авторизация и сессия', () => {
     await expect($api.get('/appointments/')).rejects.toMatchObject({
       response: { status: 401 },
     });
-    expect(requests).toEqual(['/api/appointments/', '/api/users/refresh']);
+    expect(requests).toStrictEqual([
+      '/api/appointments/',
+      '/api/users/refresh',
+    ]);
     expect(useAuth.getState()).toMatchObject({ isAuth: false, user: null });
     expect(queryClient.getQueryData(['appointment.list'])).toBeUndefined();
     expect(useAppointmentBooking.getState().appointment.reason).toBe('');
@@ -451,31 +469,30 @@ describe('Авторизация и сессия', () => {
     ).toBeUndefined();
     expect(useAppointmentBooking.getState().createdAppointmentId).toBeNull();
     expect(useAppointmentBooking.getState().scheduleDate).toBeNull();
-    expect(usePsychologistDrafts.getState().patientCommentDrafts).toEqual({});
-    expect(usePsychologistDrafts.getState().psychologistCommentDrafts).toEqual(
+    expect(usePsychologistDrafts.getState().patientCommentDrafts).toStrictEqual(
       {},
     );
-    expect(usePsychologistDrafts.getState().scheduleDrafts).toEqual({});
-    expect(useCabinetDrafts.getState().cancellationReasons).toEqual({});
-    expect(useCabinetDrafts.getState().profile).toEqual({});
-    expect(useCabinetDrafts.getState().emergencyContacts).toEqual({});
+    expect(
+      usePsychologistDrafts.getState().psychologistCommentDrafts,
+    ).toStrictEqual({});
+    expect(usePsychologistDrafts.getState().scheduleDrafts).toStrictEqual({});
+    expect(useCabinetDrafts.getState().cancellationReasons).toStrictEqual({});
+    expect(useCabinetDrafts.getState().profile).toStrictEqual({});
+    expect(useCabinetDrafts.getState().emergencyContacts).toStrictEqual({});
     expect(useCabinetDrafts.getState().absence).toBeNull();
     expect(useAuthDrafts.getState().loginEmail).toBe('');
     expect(useAuthDrafts.getState().forgotEmail).toBe('');
     expect(useAuthDrafts.getState().registration.first_name).toBe('');
-    expect(
-      usePsychologistDrafts.getState().emergencyCancellationDrafts,
-    ).toEqual({});
+    expect(usePsychologistDrafts.getState().reasonDrafts).toStrictEqual({});
     expect(useAppointmentBooking.getState().appointment.type).toBeUndefined();
     expect(usePsychologistView.getState().appointmentFilters.searchQuery).toBe(
       '',
     );
-    expect(
-      JSON.parse(sessionStorage.getItem('psychologist-appointment-drafts')!),
-    ).toHaveProperty('state.patientCommentDrafts', {});
-    expect(
-      JSON.parse(sessionStorage.getItem('psychologist-appointment-drafts')!),
-    ).toHaveProperty('state.psychologistCommentDrafts', {});
+    const storedDrafts = parseJson(
+      sessionStorage.getItem('psychologist-appointment-drafts'),
+    );
+    expect(storedDrafts).toHaveProperty('state.patientCommentDrafts', {});
+    expect(storedDrafts).toHaveProperty('state.psychologistCommentDrafts', {});
   });
 
   it.each(['network', 'server'])(
@@ -492,18 +509,22 @@ describe('Авторизация и сессия', () => {
             throw new AxiosError('Network Error', 'ERR_NETWORK', config);
           }
           refreshed = true;
-        } else if (!refreshed) fail(config);
+        } else if (!refreshed) {
+          fail(config);
+        }
         return response(config, { ok: true });
       };
       await expect($api.get('/appointments/')).rejects.toBeInstanceOf(
         AxiosError,
       );
       expect(useAuth.getState()).toMatchObject({ isAuth: true, user });
-      expect(queryClient.getQueryData(['appointment.list'])).toEqual([
+      expect(queryClient.getQueryData(['appointment.list'])).toStrictEqual([
         'private data',
       ]);
       recovered = true;
-      expect((await $api.get('/appointments/')).data).toEqual({ ok: true });
+      expect((await $api.get('/appointments/')).data).toStrictEqual({
+        ok: true,
+      });
       expect(
         requests.filter((url) => url === '/api/users/refresh'),
       ).toHaveLength(2);
@@ -519,7 +540,7 @@ describe('Авторизация и сессия', () => {
     await expect($api.get('/appointments/')).rejects.toMatchObject({
       response: { status: 401 },
     });
-    expect(requests).toEqual([
+    expect(requests).toStrictEqual([
       '/api/appointments/',
       '/api/users/refresh',
       '/api/appointments/',
@@ -535,7 +556,7 @@ describe('Авторизация и сессия', () => {
       await expect($api.get('/appointments/')).rejects.toMatchObject({
         response: { status },
       });
-      expect(requests).toEqual(['/api/appointments/']);
+      expect(requests).toStrictEqual(['/api/appointments/']);
       expect(useAuth.getState()).toMatchObject({ isAuth: true, user });
     },
   );
@@ -560,11 +581,11 @@ describe('Авторизация и сессия', () => {
     );
     respond = (config) => response(config, null);
     await useAuth.getState().logOut();
-    expect(requests).toEqual(['/api/users/logout', '/api/users/logout']);
+    expect(requests).toStrictEqual(['/api/users/logout', '/api/users/logout']);
     expect(useAuth.getState()).toMatchObject({ isAuth: false, user: null });
     expect(queryClient.getQueryData(['appointment.list'])).toBeUndefined();
     expect(useAppointmentBooking.getState().appointment.reason).toBe('');
-    expect(usePsychologistDrafts.getState().reasonDrafts).toEqual({});
+    expect(usePsychologistDrafts.getState().reasonDrafts).toStrictEqual({});
     expect(usePsychologistView.getState().appointmentFilters.searchQuery).toBe(
       '',
     );

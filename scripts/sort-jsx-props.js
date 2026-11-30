@@ -7,11 +7,6 @@ function attributeName({ name }) {
   return name.name;
 }
 
-function attributeGroup(name) {
-  if (name === 'className') return 0;
-  return /^on[A-Z]/.test(name) ? 2 : 1;
-}
-
 export default {
   meta: { name: 'local' },
   rules: {
@@ -20,7 +15,7 @@ export default {
         fixable: 'code',
         messages: {
           order:
-            'Put className first, other props next, and event handlers last. Sort each group alphabetically.',
+            'Put className first and sort the remaining props alphabetically.',
         },
       },
       create(context) {
@@ -45,7 +40,7 @@ export default {
               const name = attributeName(attribute);
               return {
                 attribute,
-                group: attributeGroup(name),
+                group: name === 'className' ? 0 : 1,
                 name: name.toLowerCase(),
               };
             })
@@ -58,7 +53,7 @@ export default {
           const start = attributes[0].range[0];
           const end = attributes.at(-1).range[1];
           const nestedEdits = [];
-          // Fold nested JSX fixes into the moved props so their edits don't overlap.
+          // Fold nested JSX fixes into the moved props so their edits don't overlap
           edits = edits.filter((edit) => {
             if (edit.start < start || edit.end > end) return true;
             nestedEdits.push(edit);
@@ -100,7 +95,7 @@ export default {
           'JSXOpeningElement:exit'({ attributes }) {
             let group = [];
             for (const attribute of attributes) {
-              // Keep spreads, attached comments, and lint directives in place.
+              // Keep spreads, attached comments, and lint directives in place
               if (
                 attribute.type === 'JSXSpreadAttribute' ||
                 disabledLines.some(

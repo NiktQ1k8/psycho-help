@@ -23,15 +23,15 @@
 }
 
 .title {
-  @include header(2);
+  @include headline(2);
 }
 
 .description {
-  @include text-large;
+  @include text-l;
 }
 
 .infoText {
-  color: var(--labels-neutral-tetriary);
+  color: var(--labels-neutral-tertiary);
 }
 
 .cover {
@@ -87,7 +87,7 @@
   }
 
   .description {
-    @include text-medium;
+    @include text-m;
   }
 
   .cover {
@@ -108,7 +108,7 @@
     color: color-mix(
       in oklab,
       var(--labels-neutral-inverted-primary),
-      var(--labels-neutral-tetriary)
+      var(--labels-neutral-tertiary)
     );
   }
 }

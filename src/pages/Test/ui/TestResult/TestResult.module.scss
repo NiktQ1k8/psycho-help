@@ -6,11 +6,11 @@
 }
 
 .title {
-  @include header(3);
+  @include headline(3);
 }
 
 .date {
-  @include text-small;
+  @include text-s;
 
   color: var(--labels-neutral-secondary);
 }
@@ -34,11 +34,11 @@
 }
 
 .dt {
-  @include text-medium-button;
+  @include text-m-button;
 }
 
 .dd {
-  @include text-medium;
+  @include text-m;
 }
 
 .dd + .dt {

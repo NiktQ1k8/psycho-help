@@ -8,7 +8,7 @@
   padding-top: 24px;
   border-top: 1px solid var(--border-neutral-soft);
 
-  @include text-medium;
+  @include text-m;
 
   color: var(--labels-neutral-primary);
 
@@ -19,11 +19,11 @@
   }
 
   h2 {
-    @include header(4);
+    @include headline(4);
   }
 
   h3 {
-    @include text-medium-button;
+    @include text-m-button;
   }
 }
 

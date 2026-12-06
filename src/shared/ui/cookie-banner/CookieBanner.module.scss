@@ -15,7 +15,7 @@
   border: 1px solid var(--border-neutral-base);
   border-radius: 12px;
 
-  @include text-medium;
+  @include text-m;
 
   color: var(--interactive-neutral-primary);
 
@@ -30,7 +30,7 @@
   padding: 10px;
   border-radius: 10px;
 
-  @include text-medium-button;
+  @include text-m-button;
 }
 
 @media (width <= 425px) {

@@ -5,7 +5,7 @@
 .sectionTitle {
   margin-bottom: 16px;
 
-  @include header(5);
+  @include headline(5);
 }
 
 .cardsGrid {
@@ -31,7 +31,7 @@
   padding-bottom: 12px;
   border-bottom: 1px solid var(--border-neutral-base, #eee);
 
-  @include text-medium;
+  @include text-m;
 
   color: var(--labels-neutral-primary);
 
@@ -41,7 +41,7 @@
 }
 
 .modalText {
-  @include text-medium;
+  @include text-m;
 
   line-height: 1.5;
   color: var(--labels-neutral-secondary);
@@ -61,7 +61,7 @@
 .contactNotice {
   margin-bottom: 24px;
 
-  @include text-medium;
+  @include text-m;
 
   color: var(--labels-neutral-secondary);
 }

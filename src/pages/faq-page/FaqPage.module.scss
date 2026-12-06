@@ -31,13 +31,13 @@
 .faq {
   margin: 0;
 
-  @include header(1);
+  @include headline(1);
 
   color: var(--labels-brand-primary);
 }
 
 .description {
-  @include text-large;
+  @include text-l;
 }
 
 .image {
@@ -61,7 +61,7 @@
 
 @include mobile {
   .description {
-    @include text-medium;
+    @include text-m;
   }
 
   .wrapper {

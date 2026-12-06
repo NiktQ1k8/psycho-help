@@ -13,13 +13,43 @@ $breakpoint-tablet: 634px;
   }
 }
 
-@function with-alpha($property, $opacity) {
-  @return color-mix(in oklab, var($property) $opacity, transparent);
+@mixin headline($level) {
+  font: var(--font-headline-#{$level});
+  letter-spacing: var(--font-headline-#{$level}-letter-spacing);
 }
 
-@mixin header($level) {
-  font: var(--font-h#{$level});
-  letter-spacing: var(--font-h#{$level}-letter-spacing);
+@mixin text-l {
+  font: var(--font-text-l);
+  letter-spacing: var(--font-text-l-letter-spacing);
+}
+
+@mixin text-l-button {
+  font: var(--font-text-l-button);
+  letter-spacing: var(--font-text-l-button-letter-spacing);
+}
+
+@mixin text-m {
+  font: var(--font-text-m);
+  letter-spacing: var(--font-text-m-letter-spacing);
+}
+
+@mixin text-m-button {
+  font: var(--font-text-m-button);
+  letter-spacing: var(--font-text-m-button-letter-spacing);
+}
+
+@mixin text-s {
+  font: var(--font-text-s);
+  letter-spacing: var(--font-text-s-letter-spacing);
+}
+
+@mixin text-xs {
+  font: var(--font-text-xs);
+  letter-spacing: var(--font-text-xs-letter-spacing);
+}
+
+@function with-alpha($property, $opacity) {
+  @return color-mix(in oklab, var($property) $opacity, transparent);
 }
 
 @mixin native-select {
@@ -31,9 +61,9 @@ $breakpoint-tablet: 634px;
   border: 1px solid var(--border-neutral-base);
   border-radius: 6px;
 
-  font: var(--font-text-medium);
+  font: var(--font-text-m);
   color: var(--labels-neutral-primary);
-  letter-spacing: var(--font-text-medium-letter-spacing);
+  letter-spacing: var(--font-text-m-letter-spacing);
 
   background-color: var(--backgrounds-neutral-primary);
 
@@ -51,34 +81,4 @@ $breakpoint-tablet: 634px;
     color: var(--labels-neutral-inverted-primary);
     background-color: var(--backgrounds-neutral-inverted);
   }
-}
-
-@mixin text-large {
-  font: var(--font-text-large);
-  letter-spacing: var(--font-text-large-letter-spacing);
-}
-
-@mixin text-large-button {
-  font: var(--font-text-large-button);
-  letter-spacing: var(--font-text-large-button-letter-spacing);
-}
-
-@mixin text-medium {
-  font: var(--font-text-medium);
-  letter-spacing: var(--font-text-medium-letter-spacing);
-}
-
-@mixin text-medium-button {
-  font: var(--font-text-medium-button);
-  letter-spacing: var(--font-text-medium-button-letter-spacing);
-}
-
-@mixin text-small {
-  font: var(--font-text-small);
-  letter-spacing: var(--font-text-small-letter-spacing);
-}
-
-@mixin text-xsmall {
-  font: var(--font-text-xsmall);
-  letter-spacing: var(--font-text-xsmall-letter-spacing);
 }

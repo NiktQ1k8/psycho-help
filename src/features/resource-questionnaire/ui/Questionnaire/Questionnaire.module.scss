@@ -9,10 +9,10 @@
 }
 
 .counter {
-  @include text-large;
+  @include text-l;
 
   padding: 0 0 12px;
-  color: var(--labels-neutral-tetriary);
+  color: var(--labels-neutral-tertiary);
 }
 
 .fieldset {
@@ -22,7 +22,7 @@
 }
 
 .title {
-  @include header(4);
+  @include headline(4);
 
   color: var(--interactive-neutral-primary);
 }
@@ -39,7 +39,7 @@
 }
 
 .hint {
-  @include text-medium;
+  @include text-m;
 }
 
 .options {
@@ -50,7 +50,7 @@
 }
 
 .option {
-  @include text-large-button;
+  @include text-l-button;
 
   --option-hover-background: var(--interactive-neutral-hover-secondary);
 
@@ -106,21 +106,21 @@
 }
 
 .customAnswer {
-  @include text-medium;
+  @include text-m;
 
   display: block;
   margin: 16px 0 8px;
 }
 
 .textarea {
-  @include text-medium;
+  @include text-m;
 
   resize: vertical;
 
   width: 100%;
   min-height: 120px;
   padding: 16px 24px;
-  border: 1px solid var(--labels-neutral-tetriary);
+  border: 1px solid var(--labels-neutral-tertiary);
   border-radius: 9px;
 
   outline: none;
@@ -141,7 +141,7 @@
 }
 
 .error {
-  @include text-medium;
+  @include text-m;
 
   color: color-mix(
     in oklab,
@@ -182,11 +182,11 @@
   }
 
   .counter {
-    @include text-medium;
+    @include text-m;
   }
 
   .option {
-    @include text-medium-button;
+    @include text-m-button;
   }
 
   .buttons {
@@ -214,21 +214,21 @@
   }
 
   .option {
-    --option-hover-background: var(--fills-neutral-tetriary);
+    --option-hover-background: var(--fills-neutral-tertiary);
 
     border-color: with-alpha(--labels-neutral-inverted-primary, 50%);
     background-color: var(--fills-neutral-primary);
 
     &:has(input:checked) {
-      border-color: var(--labels-brand-tetriary);
+      border-color: var(--labels-brand-tertiary);
     }
 
     &:has(input:focus-visible) {
-      outline-color: var(--labels-brand-tetriary);
+      outline-color: var(--labels-brand-tertiary);
     }
   }
 
   .textarea:focus-visible {
-    border-color: var(--labels-brand-tetriary);
+    border-color: var(--labels-brand-tertiary);
   }
 }

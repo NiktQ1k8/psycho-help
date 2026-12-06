@@ -5,7 +5,7 @@
 }
 
 .title {
-  @include header(2);
+  @include headline(2);
 
   margin: 0 0 48px;
   text-align: center;
@@ -31,13 +31,13 @@
 }
 
 .label {
-  @include text-medium;
+  @include text-m;
 
-  color: var(--labels-neutral-tetriary);
+  color: var(--labels-neutral-tertiary);
 }
 
 .time {
-  @include header(5);
+  @include headline(5);
 }
 
 .image {

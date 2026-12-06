@@ -17,7 +17,7 @@
 }
 
 .text {
-  @include text-large;
+  @include text-l;
 }
 
 @include mobile {
@@ -26,7 +26,7 @@
   }
 
   .text {
-    @include text-medium;
+    @include text-m;
   }
 }
 

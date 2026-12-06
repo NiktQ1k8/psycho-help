@@ -22,7 +22,7 @@
 .name {
   max-width: 150px;
 
-  @include text-medium;
+  @include text-m;
 
   color: var(--labels-neutral-primary);
   text-align: center;
@@ -47,7 +47,7 @@
   border: none;
   border-radius: 8px;
 
-  @include text-large;
+  @include text-l;
 
   color: var(--labels-neutral-primary);
   text-align: left;

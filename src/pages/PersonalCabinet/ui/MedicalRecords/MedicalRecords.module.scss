@@ -8,7 +8,7 @@
 .title {
   margin-bottom: 24px;
 
-  @include header(4);
+  @include headline(4);
 }
 
 .filters {
@@ -26,10 +26,10 @@
   text-align: left;
   overflow-wrap: anywhere;
 
-  @include text-medium;
+  @include text-m;
 
   thead th {
-    @include text-large;
+    @include text-l;
 
     padding: 24px 8px;
     border-bottom: 1px solid var(--border-neutral-base);
@@ -58,7 +58,7 @@
 }
 
 .initial th {
-  @include header(4);
+  @include headline(4);
 
   height: 40px;
   padding: 0 8px;
@@ -70,7 +70,7 @@
   transition: background-color 0.3s;
 
   &:hover {
-    background-color: var(--fills-neutral-tetriary);
+    background-color: var(--fills-neutral-tertiary);
   }
 }
 
@@ -123,10 +123,10 @@
   }
 
   .table {
-    @include text-small;
+    @include text-s;
 
     thead th {
-      @include text-medium;
+      @include text-m;
 
       padding: 10px 8px;
     }
@@ -153,6 +153,6 @@
     )};
 
   thead th {
-    background: var(--fills-neutral-tetriary);
+    background: var(--fills-neutral-tertiary);
   }
 }

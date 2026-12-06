@@ -23,7 +23,7 @@
 }
 
 .title {
-  @include header(3);
+  @include headline(3);
 
   color: var(--labels-neutral-primary);
 }
@@ -31,7 +31,7 @@
 .text {
   z-index: 1;
 
-  @include text-large;
+  @include text-l;
 
   color: var(--labels-neutral-primary);
 }
@@ -56,7 +56,7 @@
   height: 182px;
   border-radius: 100%;
 
-  background-color: var(--labels-brand-tetriary);
+  background-color: var(--labels-brand-tertiary);
   filter: blur(200px);
 }
 

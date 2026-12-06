@@ -1,7 +1,7 @@
 .breadcrumbs {
   --breadcrumbs-hover-color: var(--interactive-neutral-hover);
 
-  @include text-medium;
+  @include text-m;
 
   color: var(--labels-neutral-secondary);
   overflow-wrap: anywhere;

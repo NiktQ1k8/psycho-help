@@ -5,7 +5,7 @@
   margin: 0 auto;
   padding: 41px 67px 67px;
 
-  @include text-large;
+  @include text-l;
 
   color: var(--labels-neutral-primary);
 }
@@ -37,7 +37,7 @@
 .title {
   margin-bottom: 24px;
 
-  @include header(2);
+  @include headline(2);
 }
 
 .content {
@@ -61,7 +61,7 @@
   max-width: 390px;
   margin: 50px auto 0;
 
-  @include text-large-button;
+  @include text-l-button;
 
   color: var(--labels-brand-primary);
 }
@@ -71,7 +71,7 @@
     max-width: 606px;
     padding: 24px 10px 53px;
 
-    @include text-medium;
+    @include text-m;
   }
 
   .newsHeader {
@@ -83,7 +83,7 @@
   .info {
     gap: 15px;
 
-    @include text-small;
+    @include text-s;
   }
 
   .title {
@@ -105,7 +105,7 @@
   .bottomBtn {
     margin: 28px auto 0;
 
-    @include text-medium-button;
+    @include text-m-button;
   }
 }
 

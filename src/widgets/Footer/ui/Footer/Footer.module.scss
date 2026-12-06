@@ -42,13 +42,13 @@
 }
 
 .label {
-  @include text-medium;
+  @include text-m;
 
   color: var(--labels-brand-quaternary);
 }
 
 .value {
-  @include text-medium;
+  @include text-m;
 
   color: var(--labels-neutral-inverted-primary);
   text-decoration: none;
@@ -108,7 +108,7 @@
 
   padding: 16px;
 
-  @include text-medium;
+  @include text-m;
 
   color: var(--labels-neutral-inverted-primary);
 }
@@ -139,7 +139,7 @@
 .issuesPlank {
   margin-top: 16px;
 
-  @include text-small;
+  @include text-s;
 
   color: var(--labels-neutral-inverted-primary);
   text-align: center;

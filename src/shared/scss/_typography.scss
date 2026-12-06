@@ -83,52 +83,52 @@ $font-family-header: 'Geist', sans-serif;
 $font-family-body: 'Roboto', sans-serif;
 $font-weight-regular: 400;
 $font-weight-medium: 500;
-$font-weight-semi-bold: 600;
+$font-weight-semibold: 600;
 
 :root {
   --font-letter-spacing-normal: 0;
   --font-letter-spacing-dense: -1.5px;
   --font-letter-spacing-dense-2: -1px;
   --font-letter-spacing-wide: 2px;
-  --font-h1-letter-spacing: var(--font-letter-spacing-dense);
-  --font-h2-letter-spacing: var(--font-letter-spacing-dense);
-  --font-h3-letter-spacing: var(--font-letter-spacing-dense);
-  --font-h4-letter-spacing: var(--font-letter-spacing-dense);
-  --font-h5-letter-spacing: var(--font-letter-spacing-dense-2);
-  --font-text-large-letter-spacing: var(--font-letter-spacing-normal);
-  --font-text-large-button-letter-spacing: var(--font-letter-spacing-normal);
-  --font-text-medium-letter-spacing: var(--font-letter-spacing-normal);
-  --font-text-medium-button-letter-spacing: var(--font-letter-spacing-normal);
-  --font-text-small-letter-spacing: var(--font-letter-spacing-normal);
-  --font-text-xsmall-letter-spacing: var(--font-letter-spacing-normal);
-  --font-h1: #{$font-weight-semi-bold 60px/68px $font-family-header};
-  --font-h2: #{$font-weight-semi-bold 48px/52px $font-family-header};
-  --font-h3: #{$font-weight-semi-bold 40px/44px $font-family-header};
-  --font-h4: #{$font-weight-medium 32px/36px $font-family-header};
-  --font-h5: #{$font-weight-medium 24px/28px $font-family-header};
-  --font-text-large: #{$font-weight-regular 20px/28px $font-family-body};
-  --font-text-large-button: #{$font-weight-medium 20px/28px $font-family-body};
-  --font-text-medium: #{$font-weight-regular 16px/24px $font-family-body};
-  --font-text-medium-button: #{$font-weight-medium 16px/24px $font-family-body};
-  --font-text-small: #{$font-weight-regular 14px/20px $font-family-body};
-  --font-text-xsmall: #{$font-weight-regular 12px/16px $font-family-body};
+  --font-headline-1-letter-spacing: var(--font-letter-spacing-dense);
+  --font-headline-2-letter-spacing: var(--font-letter-spacing-dense);
+  --font-headline-3-letter-spacing: var(--font-letter-spacing-dense);
+  --font-headline-4-letter-spacing: var(--font-letter-spacing-dense);
+  --font-headline-5-letter-spacing: var(--font-letter-spacing-dense-2);
+  --font-text-l-letter-spacing: var(--font-letter-spacing-normal);
+  --font-text-l-button-letter-spacing: var(--font-letter-spacing-normal);
+  --font-text-m-letter-spacing: var(--font-letter-spacing-normal);
+  --font-text-m-button-letter-spacing: var(--font-letter-spacing-normal);
+  --font-text-s-letter-spacing: var(--font-letter-spacing-normal);
+  --font-text-xs-letter-spacing: var(--font-letter-spacing-normal);
+  --font-headline-1: #{$font-weight-semibold 60px/68px $font-family-header};
+  --font-headline-2: #{$font-weight-semibold 48px/52px $font-family-header};
+  --font-headline-3: #{$font-weight-semibold 40px/44px $font-family-header};
+  --font-headline-4: #{$font-weight-medium 32px/36px $font-family-header};
+  --font-headline-5: #{$font-weight-medium 24px/28px $font-family-header};
+  --font-text-l: #{$font-weight-regular 20px/28px $font-family-body};
+  --font-text-l-button: #{$font-weight-medium 20px/28px $font-family-body};
+  --font-text-m: #{$font-weight-regular 16px/24px $font-family-body};
+  --font-text-m-button: #{$font-weight-medium 16px/24px $font-family-body};
+  --font-text-s: #{$font-weight-regular 14px/20px $font-family-body};
+  --font-text-xs: #{$font-weight-regular 12px/16px $font-family-body};
 
   @include mixins.tablet {
-    --font-h1: #{$font-weight-semi-bold 48px/56px $font-family-header};
-    --font-h2: #{$font-weight-semi-bold 40px/48px $font-family-header};
-    --font-h3: #{$font-weight-semi-bold 32px/40px $font-family-header};
-    --font-h4: #{$font-weight-medium 28px/32px $font-family-header};
+    --font-headline-1: #{$font-weight-semibold 48px/56px $font-family-header};
+    --font-headline-2: #{$font-weight-semibold 40px/48px $font-family-header};
+    --font-headline-3: #{$font-weight-semibold 32px/40px $font-family-header};
+    --font-headline-4: #{$font-weight-medium 28px/32px $font-family-header};
   }
 
   @include mixins.mobile {
-    --font-h3-letter-spacing: var(--font-letter-spacing-dense-2);
-    --font-h4-letter-spacing: var(--font-letter-spacing-dense-2);
-    --font-h1: #{$font-weight-semi-bold 36px/44px $font-family-header};
-    --font-h2: #{$font-weight-semi-bold 28px/36px $font-family-header};
-    --font-h3: #{$font-weight-medium 24px/32px $font-family-header};
-    --font-h4: #{$font-weight-medium 20px/28px $font-family-header};
-    --font-h5: #{$font-weight-medium 18px/24px $font-family-header};
-    --font-text-small: #{$font-weight-regular 12px/16px $font-family-body};
-    --font-text-xsmall: #{$font-weight-regular 10px/14px $font-family-body};
+    --font-headline-3-letter-spacing: var(--font-letter-spacing-dense-2);
+    --font-headline-4-letter-spacing: var(--font-letter-spacing-dense-2);
+    --font-headline-1: #{$font-weight-semibold 36px/44px $font-family-header};
+    --font-headline-2: #{$font-weight-semibold 28px/36px $font-family-header};
+    --font-headline-3: #{$font-weight-medium 24px/32px $font-family-header};
+    --font-headline-4: #{$font-weight-medium 20px/28px $font-family-header};
+    --font-headline-5: #{$font-weight-medium 18px/24px $font-family-header};
+    --font-text-s: #{$font-weight-regular 12px/16px $font-family-body};
+    --font-text-xs: #{$font-weight-regular 10px/14px $font-family-body};
   }
 }

@@ -116,7 +116,7 @@ html:has(.header__list--open) {
   border: 1px solid transparent;
   border-radius: 16px;
 
-  @include text-medium;
+  @include text-m;
 
   color: var(--labels-neutral-primary);
   text-decoration: none;

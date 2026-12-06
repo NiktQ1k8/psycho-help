@@ -1,5 +1,5 @@
 .hero {
-  background-color: var(--fills-brand-tetriary);
+  background-color: var(--fills-brand-tertiary);
 }
 
 .inner {
@@ -20,13 +20,13 @@
 }
 
 .title {
-  @include header(1);
+  @include headline(1);
 
   color: var(--labels-brand-secondary);
 }
 
 .text {
-  @include text-large;
+  @include text-l;
 
   color: var(--labels-neutral-secondary);
 }
@@ -43,7 +43,7 @@
   }
 
   .text {
-    @include text-medium;
+    @include text-m;
   }
 }
 

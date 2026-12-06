@@ -17,7 +17,7 @@
 }
 
 .title {
-  @include header(2);
+  @include headline(2);
 
   margin-bottom: 20px;
   color: var(--labels-neutral-primary);
@@ -26,7 +26,7 @@
 .text {
   margin-bottom: 48px;
 
-  @include text-large;
+  @include text-l;
 
   color: var(--labels-neutral-secondary);
 }
@@ -42,7 +42,7 @@
 
 @media (width <= 1150px) {
   .text {
-    @include text-large;
+    @include text-l;
 
     opacity: 0.72;
   }
@@ -82,7 +82,7 @@
   }
 
   .text {
-    @include text-medium;
+    @include text-m;
 
     text-align: center;
   }

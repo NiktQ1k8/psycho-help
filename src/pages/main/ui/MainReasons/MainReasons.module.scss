@@ -9,7 +9,7 @@
 }
 
 .title {
-  @include header(2);
+  @include headline(2);
 }
 
 .list {
@@ -37,7 +37,7 @@
 }
 
 .text {
-  @include text-large;
+  @include text-l;
 }
 
 @include tablet {

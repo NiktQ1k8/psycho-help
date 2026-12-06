@@ -5,11 +5,11 @@
 }
 
 .title {
-  @include header(5);
+  @include headline(5);
 }
 
 .text {
-  @include text-medium;
+  @include text-m;
 
   overflow-wrap: anywhere;
   white-space: pre-wrap;
@@ -29,11 +29,11 @@
   border: 1px solid var(--border-neutral-base);
   border-radius: 8px;
 
-  @include text-medium;
+  @include text-m;
 
   color: var(--labels-neutral-primary);
 
-  background-color: var(--fills-neutral-tetriary);
+  background-color: var(--fills-neutral-tertiary);
 
   &:focus-visible {
     outline: 2px solid var(--border-brand-strong);

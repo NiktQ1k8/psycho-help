@@ -24,7 +24,7 @@
 .title {
   margin: 0 0 12px;
 
-  @include header(4);
+  @include headline(4);
 
   color: var(--labels-neutral-primary);
 }
@@ -32,7 +32,7 @@
 .text {
   margin: 0 0 36px;
 
-  @include text-large;
+  @include text-l;
 
   color: var(--labels-neutral-primary);
 }

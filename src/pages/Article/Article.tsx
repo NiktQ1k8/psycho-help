@@ -31,7 +31,7 @@ export const Article = () => {
       <div>
         <div className={styles.top}>
           <BackButton
-            darkColor="var(--labels-brand-tetriary)"
+            darkColor="var(--labels-brand-tertiary)"
             text="Полезные материалы"
             to={SLUG.RESOURCES_ARTICLES}
           />

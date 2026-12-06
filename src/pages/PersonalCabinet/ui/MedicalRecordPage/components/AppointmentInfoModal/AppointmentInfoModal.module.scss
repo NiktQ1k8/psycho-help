@@ -7,7 +7,7 @@
   .title {
     padding-inline-end: 32px;
 
-    @include header(4);
+    @include headline(4);
 
     overflow-wrap: anywhere;
   }
@@ -21,7 +21,7 @@
     padding-inline: 24px;
     border-radius: 12px;
 
-    @include text-medium-button;
+    @include text-m-button;
   }
 }
 
@@ -32,7 +32,7 @@
 
   margin: 20px 0 0;
 
-  @include text-medium;
+  @include text-m;
 
   overflow-wrap: anywhere;
 

@@ -54,9 +54,9 @@
   height: 100%;
   border: none;
 
-  @include text-medium;
+  @include text-m;
 
-  color: var(--labels-neutral-tetriary);
+  color: var(--labels-neutral-tertiary);
 
   background: transparent;
 
@@ -82,7 +82,7 @@
   padding: 0;
   border: none;
 
-  @include text-medium;
+  @include text-m;
 
   color: var(--labels-neutral-primary);
 
@@ -101,7 +101,7 @@
   padding: 0;
   border: none;
 
-  @include text-small;
+  @include text-s;
 
   line-height: 100%;
   color: var(--labels-neutral-primary);

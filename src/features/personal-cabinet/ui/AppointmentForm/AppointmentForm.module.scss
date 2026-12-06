@@ -13,7 +13,7 @@
   display: block;
   margin-bottom: 8px;
 
-  @include header(5);
+  @include headline(5);
 
   color: var(--labels-neutral-primary);
 }
@@ -37,7 +37,7 @@
   border: 1px solid #ccc;
   border-radius: 8px;
 
-  @include text-medium-button;
+  @include text-m-button;
 
   background: #fff;
 }
@@ -70,7 +70,7 @@
   cursor: pointer;
   user-select: none;
 
-  @include text-medium;
+  @include text-m;
 
   color: var(--labels-neutral-primary);
 }
@@ -99,7 +99,7 @@
 }
 
 .name {
-  @include header(5);
+  @include headline(5);
 }
 
 .info {
@@ -115,17 +115,17 @@
 }
 
 .qual {
-  @include text-large;
+  @include text-l;
 }
 
 .exp {
-  @include text-large;
+  @include text-l;
 
   color: var(--labels-neutral-secondary);
 }
 
 .office {
-  @include text-large;
+  @include text-l;
 
   color: var(--labels-neutral-secondary);
 }
@@ -145,7 +145,7 @@
   border: var(--border-neutral-base) 1px solid;
   border-radius: 16px;
 
-  @include text-medium;
+  @include text-m;
 
   color: var(--labels-neutral-secondary);
 }
@@ -207,7 +207,7 @@
 .therapist .empty {
   padding: 24px;
 
-  @include text-medium;
+  @include text-m;
 
   font-style: italic;
   color: var(--labels-neutral-secondary);
@@ -260,7 +260,7 @@
   border: 1px solid var(--border-neutral-base);
   border-radius: 999px;
 
-  @include text-medium;
+  @include text-m;
 
   color: var(--labels-neutral-primary);
 
@@ -293,7 +293,7 @@
   border: 1px solid #ccc;
   border-radius: 8px;
 
-  @include text-medium;
+  @include text-m;
 
   color: var(--labels-neutral-primary);
 
@@ -307,7 +307,7 @@
   border: 1px solid #ccc;
   border-radius: 8px;
 
-  @include text-medium;
+  @include text-m;
 
   background: #fff;
 }
@@ -328,7 +328,7 @@
   border: none;
   border-radius: 16px;
 
-  @include text-large-button;
+  @include text-l-button;
 
   color: var(--labels-neutral-inverted-primary);
 
@@ -349,13 +349,13 @@
 .privacy_text {
   margin-bottom: 8px;
 
-  @include text-small;
+  @include text-s;
 
   color: var(--labels-neutral-secondary);
 }
 
 .privacy_link {
-  @include text-small;
+  @include text-s;
 }
 
 .backButton {
@@ -370,11 +370,11 @@
 }
 
 .results__title {
-  @include header(4);
+  @include headline(4);
 }
 
 .results__text {
-  @include text-large;
+  @include text-l;
 
   overflow-wrap: anywhere;
 }
@@ -398,7 +398,7 @@
   border: none;
   border-radius: 16px;
 
-  @include text-large-button;
+  @include text-l-button;
 
   color: var(--labels-neutral-inverted-primary);
 

@@ -26,7 +26,7 @@
 .title {
   margin: 24px 0;
 
-  @include header(4);
+  @include headline(4);
 }
 
 .status {
@@ -55,7 +55,7 @@
 }
 
 .status-text {
-  @include text-medium;
+  @include text-m;
 
   color: var(--labels-neutral-primary);
 }
@@ -71,13 +71,13 @@
   .reasonLabel {
     margin-right: 8px;
 
-    @include text-medium;
+    @include text-m;
 
     color: var(--labels-warning-primary, #f59e0b);
   }
 
   .reasonText {
-    @include text-medium;
+    @include text-m;
 
     color: var(--labels-neutral-primary);
   }
@@ -94,20 +94,20 @@
   flex-direction: column;
   padding: 16px 0;
 
-  @include text-medium;
+  @include text-m;
 }
 
 .infoLabel {
   margin-bottom: 8px;
 
-  @include text-medium;
+  @include text-m;
 
-  color: var(--labels-neutral-tetriary);
+  color: var(--labels-neutral-tertiary);
 }
 
 .infoValue,
 .infoValueGrid {
-  @include text-medium;
+  @include text-m;
 
   color: var(--labels-neutral-primary);
 }
@@ -127,7 +127,7 @@
 .fieldHint {
   margin-top: 8px;
 
-  @include text-medium;
+  @include text-m;
 
   color: var(--labels-neutral-secondary);
 }
@@ -171,7 +171,7 @@
   flex-direction: column;
   width: 100%;
 
-  @include text-medium;
+  @include text-m;
 }
 
 .infoValueGrid {
@@ -196,7 +196,7 @@
   border: 1px solid var(--border-neutral-base);
   border-radius: 6px;
 
-  @include text-medium;
+  @include text-m;
 
   color: var(--labels-neutral-primary);
 
@@ -218,7 +218,7 @@
 }
 
 .infoName {
-  @include text-large;
+  @include text-l;
 
   color: var(--labels-neutral-primary);
 }
@@ -231,7 +231,7 @@
   border: none;
   border-radius: 16px;
 
-  @include text-large;
+  @include text-l;
 
   font-weight: 500;
 
@@ -254,7 +254,7 @@
 
 .actionButtonCancel {
   color: var(--labels-danger-primary);
-  background-color: var(--fills-danger-tetriary);
+  background-color: var(--fills-danger-tertiary);
 
   &:hover:not(:disabled) {
     background-color: var(--fills-danger-secondary);
@@ -292,11 +292,11 @@
     margin-top: 30px;
     margin-bottom: 20px;
 
-    @include header(4);
+    @include headline(4);
   }
 
   .infoName {
-    @include header(5);
+    @include headline(5);
   }
 }
 

@@ -49,13 +49,13 @@
 }
 
 .type {
-  @include text-large;
+  @include text-l;
 
   color: var(--labels-neutral-secondary);
 }
 
 .date {
-  @include text-medium;
+  @include text-m;
 
   color: var(--labels-neutral-primary);
 }
@@ -67,7 +67,7 @@
   -webkit-line-clamp: 4;
   line-clamp: 4;
 
-  @include text-large;
+  @include text-l;
 
   color: var(--labels-neutral-primary);
 
@@ -92,15 +92,15 @@
   }
 
   .type {
-    @include text-medium;
+    @include text-m;
   }
 
   .date {
-    @include text-small;
+    @include text-s;
   }
 
   .title {
-    @include header(5);
+    @include headline(5);
   }
 }
 

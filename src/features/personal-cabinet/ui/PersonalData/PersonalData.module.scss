@@ -4,7 +4,7 @@
   border: 1px solid var(--border-neutral-soft);
   border-radius: 8px;
 
-  @include text-medium;
+  @include text-m;
 
   color: var(--labels-neutral-primary);
 
@@ -73,7 +73,7 @@
     padding: 0;
     border: none;
 
-    @include text-medium;
+    @include text-m;
 
     color: var(--labels-neutral-primary);
 
@@ -115,7 +115,7 @@
   border: none;
   border-radius: 8px;
 
-  @include text-medium;
+  @include text-m;
 
   color: var(--labels-brand-primary);
   text-underline-position: from-font;
@@ -142,7 +142,7 @@
   flex-direction: column;
   gap: 20px;
 
-  @include text-medium;
+  @include text-m;
 
   background-color: var(--backgrounds-neutral-primary);
 }
@@ -156,7 +156,7 @@
   h2 {
     margin: 0;
 
-    @include text-medium;
+    @include text-m;
 
     color: var(--labels-neutral-primary);
   }
@@ -168,7 +168,7 @@
   align-items: flex-start;
 
   .name {
-    @include text-large;
+    @include text-l;
 
     font-weight: 600;
     color: var(--labels-neutral-primary);
@@ -212,7 +212,7 @@
 .nameErrorText {
   padding-left: 4px;
 
-  @include text-small;
+  @include text-s;
 
   color: var(--labels-danger-primary);
 }
@@ -230,7 +230,7 @@
   border: none;
   border-radius: 8px;
 
-  @include text-medium-button;
+  @include text-m-button;
 
   color: var(--backgrounds-neutral-primary);
 
@@ -255,7 +255,7 @@
   border: 1px solid var(--border-neutral-soft);
   border-radius: 8px;
 
-  @include text-medium-button;
+  @include text-m-button;
 
   color: var(--labels-neutral-secondary);
 
@@ -322,7 +322,7 @@
   .errorText {
     margin-top: 4px;
 
-    @include text-small;
+    @include text-s;
 
     color: var(--labels-danger-primary);
   }
@@ -361,7 +361,7 @@
     padding: 0;
     border: none;
 
-    @include text-medium;
+    @include text-m;
 
     color: var(--labels-neutral-primary);
 
@@ -385,7 +385,7 @@
   padding: 0;
   border: none;
 
-  @include text-medium;
+  @include text-m;
 
   color: var(--interactive-brand-primary);
 
@@ -408,7 +408,7 @@
   .cancelButton {
     padding: 11px 20px;
 
-    @include text-medium;
+    @include text-m;
   }
 }
 
@@ -424,7 +424,7 @@
   border: none;
   border-radius: 8px;
 
-  @include text-large;
+  @include text-l;
 
   color: var(--labels-danger-primary);
 
@@ -458,7 +458,7 @@
   border: none;
   border-radius: 8px;
 
-  @include text-medium;
+  @include text-m;
 
   color: var(--backgrounds-neutral-primary);
 

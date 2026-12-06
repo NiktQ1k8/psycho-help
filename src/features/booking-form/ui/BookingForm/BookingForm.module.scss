@@ -35,7 +35,7 @@
   height: 100px;
   border-radius: 16px;
 
-  @include text-medium;
+  @include text-m;
 
   color: var(--labels-neutral-primary);
 
@@ -92,7 +92,7 @@
     }
 
     &:has(.radio:focus-visible) {
-      outline-color: var(--labels-brand-tetriary);
+      outline-color: var(--labels-brand-tertiary);
     }
 
     &__selected,

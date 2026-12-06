@@ -34,13 +34,13 @@
 }
 
 .title {
-  @include header(4);
+  @include headline(4);
 
   color: var(--interactive-neutral-primary);
 }
 
 .text {
-  @include text-medium;
+  @include text-m;
 
   overflow: hidden;
   display: -webkit-box;
@@ -48,7 +48,7 @@
   -webkit-line-clamp: 9;
   line-clamp: 9;
 
-  color: var(--labels-neutral-tetriary);
+  color: var(--labels-neutral-tertiary);
 }
 
 .infoText {
@@ -88,7 +88,7 @@
     color: color-mix(
       in oklab,
       var(--labels-neutral-inverted-primary),
-      var(--labels-neutral-tetriary)
+      var(--labels-neutral-tertiary)
     );
   }
 

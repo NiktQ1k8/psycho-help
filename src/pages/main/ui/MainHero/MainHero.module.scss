@@ -14,11 +14,11 @@
 }
 
 .title {
-  @include header(2);
+  @include headline(2);
 }
 
 .text {
-  @include text-large;
+  @include text-l;
 
   margin: 0 0 auto;
   color: var(--labels-neutral-secondary);
@@ -57,7 +57,7 @@
   }
 
   .text {
-    @include text-medium;
+    @include text-m;
 
     margin: 0 0 16px;
   }
@@ -67,7 +67,7 @@
   .text {
     color: color-mix(
       in oklab,
-      var(--labels-neutral-tetriary),
+      var(--labels-neutral-tertiary),
       var(--labels-neutral-inverted-primary)
     );
   }

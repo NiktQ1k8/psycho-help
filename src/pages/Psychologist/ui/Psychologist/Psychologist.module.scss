@@ -50,7 +50,7 @@
 }
 
 .name {
-  @include header(3);
+  @include headline(3);
 }
 
 .infoBlock {
@@ -67,12 +67,12 @@
 
 .qual,
 .exp {
-  @include text-large;
+  @include text-l;
 }
 
 .office,
 .sectionText {
-  @include text-medium;
+  @include text-m;
 }
 
 .exp,
@@ -107,7 +107,7 @@
 }
 
 .infoButton {
-  @include text-large-button;
+  @include text-l-button;
 
   cursor: pointer;
 
@@ -177,16 +177,16 @@
   }
 
   .infoButton {
-    @include text-small;
+    @include text-s;
   }
 
   .qual,
   .exp {
-    @include text-medium;
+    @include text-m;
   }
 
   .office {
-    @include text-small;
+    @include text-s;
   }
 }
 

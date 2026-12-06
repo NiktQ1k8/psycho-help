@@ -17,13 +17,13 @@
 }
 
 .title {
-  @include header(2);
+  @include headline(2);
 }
 
 .text {
-  @include text-large;
+  @include text-l;
 
-  color: var(--labels-neutral-tetriary);
+  color: var(--labels-neutral-tertiary);
 }
 
 .content {
@@ -55,7 +55,7 @@
 }
 
 .heading {
-  @include text-medium;
+  @include text-m;
 }
 
 .phones {
@@ -71,7 +71,7 @@
 }
 
 .link {
-  @include header(5);
+  @include headline(5);
 
   width: fit-content;
   padding: 4px;
@@ -95,9 +95,9 @@
 }
 
 .caption {
-  @include text-xsmall;
+  @include text-xs;
 
-  color: var(--labels-neutral-tetriary);
+  color: var(--labels-neutral-tertiary);
 }
 
 @media (width <= 1200px) {
@@ -134,7 +134,7 @@
   }
 
   .text {
-    @include text-medium;
+    @include text-m;
   }
 
   .content {
@@ -168,7 +168,7 @@
   .caption {
     color: color-mix(
       in oklab,
-      var(--labels-neutral-tetriary),
+      var(--labels-neutral-tertiary),
       var(--labels-neutral-inverted-primary)
     );
   }

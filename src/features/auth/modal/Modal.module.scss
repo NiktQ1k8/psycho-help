@@ -28,9 +28,9 @@
   align-items: center;
   justify-content: center;
 
-  @include text-medium;
+  @include text-m;
 
-  background-color: var(--labels-neutral-tetriary);
+  background-color: var(--labels-neutral-tertiary);
 }
 
 .modalContent {
@@ -64,13 +64,13 @@
 .modalTitle {
   margin: 0;
 
-  @include header(5);
+  @include headline(5);
 }
 
 .modalDesc {
   margin-top: 12px;
 
-  @include text-small;
+  @include text-s;
 
   color: var(--labels-neutral-secondary);
   text-align: center;
@@ -127,7 +127,7 @@
   border: 1px solid var(--border-neutral-base);
   border-radius: 4px;
 
-  @include text-medium;
+  @include text-m;
 
   transition: all 0.3s;
 }
@@ -143,14 +143,14 @@
 }
 
 .hintText {
-  @include text-xsmall;
+  @include text-xs;
 
   color: var(--labels-neutral-secondary);
   opacity: 0.5;
 }
 
 .errorText {
-  @include text-xsmall;
+  @include text-xs;
 
   color: var(--labels-danger-primary);
 }
@@ -166,7 +166,7 @@
 .forgotLink {
   align-self: flex-end;
 
-  @include text-medium;
+  @include text-m;
 
   color: var(--labels-brand-primary);
   text-decoration: none;
@@ -199,7 +199,7 @@
   border: none;
   border-radius: 16px;
 
-  @include text-large-button;
+  @include text-l-button;
 
   color: var(--labels-neutral-inverted-primary);
 
@@ -229,7 +229,7 @@
   width: 100%;
   margin-top: 12px;
 
-  @include text-medium;
+  @include text-m;
 
   color: var(--labels-neutral-primary);
 }

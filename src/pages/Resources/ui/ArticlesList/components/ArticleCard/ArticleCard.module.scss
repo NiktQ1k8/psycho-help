@@ -32,13 +32,13 @@
 }
 
 .title {
-  @include header(4);
+  @include headline(4);
 
   color: var(--labels-neutral-primary);
 }
 
 .text {
-  @include text-medium;
+  @include text-m;
 
   overflow: hidden;
   display: -webkit-box;
@@ -50,7 +50,7 @@
 }
 
 .info {
-  @include text-small;
+  @include text-s;
 
   display: flex;
   justify-content: space-between;
@@ -104,7 +104,7 @@
   }
 
   .info {
-    @include text-medium;
+    @include text-m;
   }
 }
 

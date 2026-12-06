@@ -18,7 +18,7 @@
 }
 
 .info {
-  @include text-small;
+  @include text-s;
 
   display: flex;
   flex-wrap: wrap;
@@ -29,13 +29,13 @@
 }
 
 .title {
-  @include header(2);
+  @include headline(2);
 
   margin-block: 36px 24px;
 }
 
 .content {
-  @include text-medium;
+  @include text-m;
 
   min-width: 0;
   overflow-wrap: anywhere;
@@ -50,23 +50,23 @@
   }
 
   h1 {
-    @include header(2);
+    @include headline(2);
   }
 
   h2 {
-    @include header(3);
+    @include headline(3);
 
     margin-bottom: 28px;
   }
 
   h3 {
-    @include header(4);
+    @include headline(4);
   }
 
   h4,
   h5,
   h6 {
-    @include header(5);
+    @include headline(5);
   }
 
   p,
@@ -109,7 +109,7 @@
   }
 
   figcaption {
-    @include text-small;
+    @include text-s;
   }
 
   blockquote {
@@ -184,7 +184,7 @@
 
 [data-theme='dark'] {
   .content a {
-    color: var(--labels-brand-tetriary);
+    color: var(--labels-brand-tertiary);
   }
 
   .wrapper {

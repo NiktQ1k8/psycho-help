@@ -37,7 +37,7 @@
   margin-top: 24px;
   margin-right: 24px;
 
-  @include text-large;
+  @include text-l;
 
   color: var(--labels-neutral-primary);
 }
@@ -51,7 +51,7 @@
 }
 
 .p {
-  @include header(5);
+  @include headline(5);
 
   color: var(--labels-neutral-primary);
 }

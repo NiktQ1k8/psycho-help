@@ -16,7 +16,7 @@
     background-color 0.3s;
 
   &:active {
-    background-color: var(--fills-neutral-tetriary);
+    background-color: var(--fills-neutral-tertiary);
   }
 
   &:focus-visible {
@@ -48,13 +48,13 @@
 }
 
 .title {
-  @include header(4);
+  @include headline(4);
 
   color: var(--interactive-neutral-primary);
 }
 
 .text {
-  @include text-medium;
+  @include text-m;
 
   overflow: hidden;
   display: -webkit-box;
@@ -62,11 +62,11 @@
   -webkit-line-clamp: 5;
   line-clamp: 5;
 
-  color: var(--labels-neutral-tetriary);
+  color: var(--labels-neutral-tertiary);
 }
 
 .info {
-  @include text-large;
+  @include text-l;
 
   display: flex;
   justify-content: space-between;
@@ -99,7 +99,7 @@
   }
 
   .info {
-    @include text-medium;
+    @include text-m;
   }
 }
 
@@ -122,7 +122,7 @@
     color: color-mix(
       in oklab,
       var(--labels-neutral-inverted-primary),
-      var(--labels-neutral-tetriary)
+      var(--labels-neutral-tertiary)
     );
   }
 

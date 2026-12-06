@@ -6,7 +6,7 @@
 }
 
 .title {
-  @include header(2);
+  @include headline(2);
 
   text-align: center;
 }
@@ -59,13 +59,13 @@
 }
 
 .heading {
-  @include header(4);
+  @include headline(4);
 }
 
 .text {
-  @include text-medium;
+  @include text-m;
 
-  color: var(--labels-neutral-tetriary);
+  color: var(--labels-neutral-tertiary);
 }
 
 .psychologist {
@@ -166,7 +166,7 @@
   }
 
   .link {
-    @include text-medium-button;
+    @include text-m-button;
 
     padding: 8px;
     border-radius: 8px;
@@ -196,7 +196,7 @@
   .text {
     color: color-mix(
       in oklab,
-      var(--labels-neutral-tetriary),
+      var(--labels-neutral-tertiary),
       var(--labels-neutral-inverted-primary)
     );
   }

@@ -25,7 +25,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: ESLint
+      - name: Oxlint
         run: npm run lint
 
       - name: Stylelint

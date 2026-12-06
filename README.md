@@ -40,18 +40,13 @@ npm run start
 | --------------------------------------------- | --------------------------------------------- |
 | `npm run start` / `npm run dev`               | Запустить Vite                                |
 | `npm run format` / `npm run format:write`     | Проверить / исправить форматирование          |
-| `npm run lint` / `npm run lint:fix`           | Проверить / исправить код через ESLint        |
+| `npm run lint` / `npm run lint:fix`           | Проверить / исправить код через Oxlint        |
 | `npm run stylelint` / `npm run stylelint:fix` | Проверить / исправить CSS и SCSS              |
 | `npm run test` / `npm run test:run`           | Запустить тесты в режиме наблюдения / разово  |
 | `npm run typecheck`                           | Проверить типы TypeScript                     |
 | `npm run build`                               | Собрать в `build`                             |
 | `npm run preview`                             | Посмотреть сборку локально                    |
 | `npm run db:backup` / `npm run db:restore`    | Создать / восстановить копию БД и изображений |
-
-ESLint проверяет порядок JSX-атрибутов: `className` первым, остальные по алфавиту,
-обработчики событий `onClick`, `onChange` и другие `on*` — в конце по алфавиту.
-`npm run lint:fix` исправляет порядок автоматически. Атрибуты сортируются отдельно
-по обе стороны от `{...props}`, сохраняя приоритет переданных значений.
 
 ## Локальный бэкенд через Docker
 

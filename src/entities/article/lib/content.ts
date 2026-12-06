@@ -7,6 +7,7 @@ export const getArticlePreview = (html: string) => {
     ...HTML_SANITIZE_CONFIG,
     RETURN_DOM_FRAGMENT: true,
   });
+  if (content === null) return '';
 
   content.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach((element) => {
     element.remove();

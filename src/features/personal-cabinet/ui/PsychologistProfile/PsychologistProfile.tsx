@@ -86,7 +86,7 @@ export const PsychologistProfile = ({ userId }: IPsychologistProfileProps) => {
     const value = draft?.[name];
     if (value === undefined || value === profile?.[name]) continue;
     changes[name] = value;
-    if ([...value].length > limit)
+    if (Array.from(value).length > limit)
       errors[name] = `Максимальная длина — ${limit} симв.`;
     else if (value.includes('\u0000'))
       errors[name] = 'Поле содержит недопустимый символ.';

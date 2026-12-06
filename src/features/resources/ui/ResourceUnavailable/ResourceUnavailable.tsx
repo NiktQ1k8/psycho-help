@@ -17,7 +17,7 @@ export const ResourceUnavailable = ({
 
   useEffect(() => {
     void message.warning({ content: text, key: `resource-unavailable:${key}` });
-    void navigate(to, { replace: true });
+    navigate(to, { replace: true });
   }, [key, message, navigate, text, to]);
 
   return null;

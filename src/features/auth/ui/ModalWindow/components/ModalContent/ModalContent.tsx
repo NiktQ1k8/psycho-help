@@ -1,26 +1,49 @@
-import { useState } from 'react';
-import { createPortal } from 'react-dom';
+import { type ComponentType, lazy, Suspense, useState } from 'react';
 
-import type { TModalWindowProps } from '@/features/auth/model/modal-types';
+import type {
+  TAuthModalProps,
+  TModalWindowProps,
+} from '@/features/auth/model/modal-types';
 
-import { ModalChangePassword } from '../ModalChangePassword/ModalChangePassword';
-import { ModalForgotPassword } from '../ModalForgotPassword/ModalForgotPassword';
-import { ModalLogin } from '../ModalLogin/ModalLogin';
-import { ModalRegistration } from '../ModalRegistration/ModalRegistration';
+import { ModalDialog } from '../ModalDialog/ModalDialog';
+import { ModalLoadStatus } from '../ModalLoadStatus/ModalLoadStatus';
 
-import styles from '../../ModalWindow.module.scss';
+type TModalFormProps = TAuthModalProps & { token?: string };
+
+const loadForm = (load: () => Promise<ComponentType<TModalFormProps>>) =>
+  lazy(() =>
+    load().then(
+      (Form) => ({ default: Form }),
+      () => ({ default: ModalLoadStatus }),
+    ),
+  );
+
+const forms = {
+  log: loadForm(() =>
+    import('../ModalLogin/ModalLogin').then((module) => module.ModalLogin),
+  ),
+  reg: loadForm(() =>
+    import('../ModalRegistration/ModalRegistration').then(
+      (module) => module.ModalRegistration,
+    ),
+  ),
+  forgot: loadForm(() =>
+    import('../ModalForgotPassword/ModalForgotPassword').then(
+      (module) => module.ModalForgotPassword,
+    ),
+  ),
+  change: loadForm(() =>
+    import('../ModalChangePassword/ModalChangePassword').then(
+      (module) => module.ModalChangePassword,
+    ),
+  ),
+};
 
 const dialogLabels = {
   log: 'Вход',
   reg: 'Регистрация',
   forgot: 'Восстановление пароля',
   change: 'Восстановление пароля',
-};
-
-const openDialog = (dialog: HTMLDialogElement | null) => {
-  if (!dialog) return;
-  dialog.showModal();
-  return () => dialog.close();
 };
 
 export const ModalContent = ({
@@ -35,57 +58,25 @@ export const ModalContent = ({
     if (!open) onClose();
   };
 
-  const renderContent = () => {
-    if (modalWindow === 'log') {
-      return (
-        <ModalLogin
-          isOpen={isOpen}
-          setModalOpen={handleSetModalOpen}
-          setWindow={setModalWindow}
-        />
-      );
-    }
-    if (modalWindow === 'reg') {
-      return (
-        <ModalRegistration
-          isOpen={isOpen}
-          setModalOpen={handleSetModalOpen}
-          setWindow={setModalWindow}
-        />
-      );
-    }
-    if (modalWindow === 'forgot') {
-      return (
-        <ModalForgotPassword
-          isOpen={isOpen}
-          setModalOpen={handleSetModalOpen}
-          setWindow={setModalWindow}
-        />
-      );
-    }
-    return (
-      <ModalChangePassword
-        isOpen={isOpen}
-        setModalOpen={handleSetModalOpen}
-        setWindow={setModalWindow}
-        token={resetToken}
-      />
-    );
-  };
+  const Form = forms[modalWindow];
+  const label = dialogLabels[modalWindow];
 
-  return createPortal(
-    <dialog
-      className={styles.dialog}
-      aria-label={dialogLabels[modalWindow]}
-      key={modalWindow}
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-      ref={openDialog}
+  return (
+    <Suspense
+      fallback={
+        <ModalDialog label={label} onClose={onClose}>
+          <ModalLoadStatus loading setModalOpen={handleSetModalOpen} />
+        </ModalDialog>
+      }
     >
-      {renderContent()}
-    </dialog>,
-    document.body,
+      <ModalDialog key={modalWindow} label={label} onClose={onClose}>
+        <Form
+          isOpen={isOpen}
+          setModalOpen={handleSetModalOpen}
+          setWindow={setModalWindow}
+          token={modalWindow === 'change' ? resetToken : undefined}
+        />
+      </ModalDialog>
+    </Suspense>
   );
 };

@@ -6,10 +6,7 @@ import { useAuth } from '@/entities/auth/model/use-auth';
 import { clearMockTestDraft } from '@/entities/test/model/mock-attempt';
 import { useAuthDrafts } from '@/features/auth/model/auth-drafts';
 import { useAppointmentBooking } from '@/features/personal-cabinet/model/appointment-booking';
-import { useCabinetDrafts } from '@/features/personal-cabinet/model/cabinet-drafts';
-import { useMedicalNoteDrafts } from '@/features/personal-cabinet/model/medical-note-drafts';
 import { usePsychologistDrafts } from '@/features/personal-cabinet/model/psychologist-drafts';
-import { usePsychologistView } from '@/features/personal-cabinet/model/psychologist-view';
 import { getResourceAttempts } from '@/features/resource-questionnaire/model/attempts';
 import { $api } from '@/shared/api/http';
 
@@ -19,10 +16,6 @@ export const setupSession = () => {
   const unsubscribe = useAuth.subscribe((state, previous) => {
     if (state.user?.id !== previous.user?.id) {
       useAuthDrafts.setState(useAuthDrafts.getInitialState(), true);
-      useMedicalNoteDrafts.setState(
-        useMedicalNoteDrafts.getInitialState(),
-        true,
-      );
       if (previous.user) {
         getResourceAttempts().clearUserDrafts(previous.user.id);
         clearMockTestDraft(previous.user.id);
@@ -35,12 +28,10 @@ export const setupSession = () => {
       useAppointmentBooking.getInitialState(),
       true,
     );
-    useCabinetDrafts.setState(useCabinetDrafts.getInitialState(), true);
     usePsychologistDrafts.setState(
       usePsychologistDrafts.getInitialState(),
       true,
     );
-    usePsychologistView.getState().resetView();
   });
 
   const interceptor = $api.interceptors.response.use(

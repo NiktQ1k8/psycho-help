@@ -11,11 +11,12 @@ import { BackButton } from '@/shared/ui/BackButton/BackButton';
 import { ButtonLink } from '@/shared/ui/ButtonLink/ButtonLink';
 import { Gallery } from '@/shared/ui/Gallery/Gallery';
 import { Loader } from '@/shared/ui/Loader/Loader';
+import { PageMetadata } from '@/shared/ui/PageMetadata/PageMetadata';
 import { SanitizedHtml } from '@/shared/ui/SanitizedHtml/SanitizedHtml';
 
 import styles from './NewsItem.module.scss';
 
-export const NewsItem = () => {
+export default function NewsItem() {
   const { id } = useParams();
   const {
     data: newsItem,
@@ -28,6 +29,7 @@ export const NewsItem = () => {
   if (id && isPending) {
     return (
       <div className={styles.wrapper} role="status">
+        <PageMetadata title="Новость" />
         <Loader inline />
       </div>
     );
@@ -36,6 +38,7 @@ export const NewsItem = () => {
   if (isError && !newsItem) {
     return (
       <div className={styles.wrapper} role="alert">
+        <PageMetadata title="Не удалось загрузить новость" />
         <Result
           extra={
             <div className={styles.actions}>
@@ -62,6 +65,7 @@ export const NewsItem = () => {
   if (!newsItem) {
     return (
       <div className={styles.wrapper}>
+        <PageMetadata title="Новость не найдена" />
         <Result
           extra={
             <div className={styles.actions}>
@@ -77,6 +81,7 @@ export const NewsItem = () => {
 
   return (
     <article className={styles.wrapper}>
+      <PageMetadata title={newsItem.title} />
       {isError && (
         <p role="alert">
           Не удалось обновить новость. Показаны ранее загруженные данные.
@@ -118,4 +123,4 @@ export const NewsItem = () => {
       </ButtonLink>
     </article>
   );
-};
+}

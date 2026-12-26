@@ -20,7 +20,7 @@ export const MainDetails = () => (
             Пропуск без предупреждения не допускается
           </p>
         </div>
-        <img className={styles.book} alt="" src={ImageBook} />
+        <img className={styles.book} alt="" loading="lazy" src={ImageBook} />
       </li>
       <li className={styles.card}>
         <div className={styles.info}>
@@ -58,7 +58,12 @@ export const MainDetails = () => (
         >
           Смотреть всех
         </ButtonLink>
-        <img className={styles.psychologist} alt="" src={ImagePsychologist} />
+        <img
+          className={styles.psychologist}
+          alt=""
+          loading="lazy"
+          src={ImagePsychologist}
+        />
       </li>
     </ul>
   </section>

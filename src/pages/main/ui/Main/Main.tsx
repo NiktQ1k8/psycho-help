@@ -1,3 +1,4 @@
+import { PageMetadata } from '@/shared/ui/PageMetadata/PageMetadata';
 import { Contacts } from '@/widgets/Contacts/ui/Contacts/Contacts';
 
 import { MainDetails } from '../MainDetails/MainDetails';
@@ -7,12 +8,15 @@ import { MainSchedule } from '../MainSchedule/MainSchedule';
 
 import styles from './Main.module.scss';
 
-export const Main = () => (
-  <div className={styles.wrapper}>
-    <MainHero />
-    <MainReasons />
-    <MainDetails />
-    <MainSchedule />
-    <Contacts />
-  </div>
-);
+export default function Main() {
+  return (
+    <div className={styles.wrapper}>
+      <PageMetadata />
+      <MainHero />
+      <MainReasons />
+      <MainDetails />
+      <MainSchedule />
+      <Contacts />
+    </div>
+  );
+}

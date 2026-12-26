@@ -5,6 +5,8 @@
 # Контейнер всегда слушает 80 и 443, наружу их мапит compose:
 # prod 80->80, 443->443; dev 8080->80, 8443->443.
 
+include /etc/nginx/routes.conf;
+
 server {
     listen 80 default_server;
     server_name _;
@@ -30,6 +32,7 @@ server {
 
     root /usr/share/nginx/html;
     index index.html;
+    error_page 404 /404/index.html;
 
     # Загрузка фотографий психологов и картинок к новостям.
     client_max_body_size 25m;
@@ -97,11 +100,47 @@ server {
     }
 
     location = /index.html {
-        add_header Cache-Control "no-store";
+        absolute_redirect off;
+        return 301 /$is_args$args;
     }
 
-    # SPA: любой неизвестный путь отдаём роутеру на клиенте.
+    location = /404/index.html {
+        internal;
+    }
+
+    location = /__spa-fallback.html {
+        internal;
+    }
+
+    location = / {
+        add_header Cache-Control "no-store";
+        try_files /index.html =404;
+    }
+
+    location = /faq {
+        add_header Cache-Control "no-store";
+        try_files /faq/index.html =404;
+    }
+
+    location ~* ^/faq(/(index\.html)?)?$ {
+        absolute_redirect off;
+        return 301 /faq$is_args$args;
+    }
+
+    location ~* ^/(cabinet(/|$)|(logout|reset-password)/?$) {
+        if ($spa_route = 0) { return 404; }
+        add_header Cache-Control "no-store";
+        add_header X-Robots-Tag "noindex" always;
+        try_files /__spa-fallback.html =404;
+    }
+
     location / {
-        try_files $uri $uri/ /index.html;
+        try_files $uri @spa;
+    }
+
+    location @spa {
+        if ($spa_route = 0) { return 404; }
+        add_header Cache-Control "no-store";
+        try_files /__spa-fallback.html =404;
     }
 }

@@ -3,6 +3,7 @@ import { Result } from 'antd';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
+import { useSessionCheck } from '@/entities/auth/model/session-check-context';
 import { useAuth } from '@/entities/auth/model/use-auth';
 import { getUserFullName } from '@/entities/auth/model/user-name';
 import { therapistQueries } from '@/entities/therapist/queries';
@@ -11,11 +12,11 @@ import { useAppointmentBooking } from '@/features/personal-cabinet/model/appoint
 import { getRequestErrorMessage } from '@/shared/api/errors';
 import altPhoto from '@/shared/assets/images/altPhotos/User_Accounts_alt.png';
 import { SLUG } from '@/shared/config/slug';
-import { usePageTitle } from '@/shared/hooks/use-page-title';
 import { getImageSrc } from '@/shared/lib/get-image-src';
 import { Breadcrumbs } from '@/shared/ui/Breadcrumbs/Breadcrumbs';
 import { ButtonLink } from '@/shared/ui/ButtonLink/ButtonLink';
 import { Loader } from '@/shared/ui/Loader/Loader';
+import { PageMetadata } from '@/shared/ui/PageMetadata/PageMetadata';
 
 import styles from './Psychologist.module.scss';
 
@@ -27,44 +28,59 @@ const PROFILE_SECTIONS = [
 
 type TProfileField = (typeof PROFILE_SECTIONS)[number]['field'];
 
-export const Psychologist = () => {
+export default function Psychologist() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [selectedSection, setSelectedSection] = useState<TProfileField>();
+  const { isSessionLoading } = useSessionCheck();
   const query = useQuery(therapistQueries.byId(id));
   const psychologist = query.data;
   const fullName = psychologist ? getUserFullName(psychologist) : '';
-  usePageTitle(fullName || 'Психолог');
+  const metadata = <PageMetadata title={fullName || 'Психолог'} />;
 
-  if (query.isPending && id) return <Loader />;
+  if (query.isPending && id) {
+    return (
+      <>
+        {metadata}
+        <Loader />
+      </>
+    );
+  }
 
   if (!psychologist) {
     return (
-      <Result
-        extra={[
-          <ButtonLink key="catalog" to={SLUG.PSYCHOLOGISTS} variant="secondary">
-            К списку психологов
-          </ButtonLink>,
-          id && (
+      <>
+        {metadata}
+        <Result
+          extra={[
             <ButtonLink
-              disabled={query.isFetching}
-              key="retry"
-              onClick={() => {
-                void query.refetch();
-              }}
+              key="catalog"
+              to={SLUG.PSYCHOLOGISTS}
+              variant="secondary"
             >
-              Повторить загрузку
-            </ButtonLink>
-          ),
-        ]}
-        status="error"
-        subTitle={getRequestErrorMessage(
-          query.error,
-          'Попробуйте загрузить страницу ещё раз или вернитесь к списку.',
-        )}
-        title="Не удалось загрузить профиль психолога"
-      />
+              К списку психологов
+            </ButtonLink>,
+            id && (
+              <ButtonLink
+                disabled={query.isFetching}
+                key="retry"
+                onClick={() => {
+                  void query.refetch();
+                }}
+              >
+                Повторить загрузку
+              </ButtonLink>
+            ),
+          ]}
+          status="error"
+          subTitle={getRequestErrorMessage(
+            query.error,
+            'Попробуйте загрузить страницу ещё раз или вернитесь к списку.',
+          )}
+          title="Не удалось загрузить профиль психолога"
+        />
+      </>
     );
   }
 
@@ -118,6 +134,7 @@ export const Psychologist = () => {
 
   return (
     <article className={styles.root}>
+      {metadata}
       <Breadcrumbs
         current={fullName}
         items={[{ label: 'Психологи', to: SLUG.PSYCHOLOGISTS }]}
@@ -137,7 +154,11 @@ export const Psychologist = () => {
                 psychologist.photo ? getImageSrc(psychologist.photo) : altPhoto
               }
             />
-            <ButtonLink className={styles.bookingButton} onClick={book}>
+            <ButtonLink
+              className={styles.bookingButton}
+              disabled={isSessionLoading}
+              onClick={book}
+            >
               Записаться
             </ButtonLink>
           </div>
@@ -196,7 +217,11 @@ export const Psychologist = () => {
             </p>
           </>
         )}
-        <ButtonLink className={styles.mobileBookingButton} onClick={book}>
+        <ButtonLink
+          className={styles.mobileBookingButton}
+          disabled={isSessionLoading}
+          onClick={book}
+        >
           Записаться
         </ButtonLink>
       </div>
@@ -209,4 +234,4 @@ export const Psychologist = () => {
       />
     </article>
   );
-};
+}

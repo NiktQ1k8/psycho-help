@@ -1,6 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { App, Input, Modal, Upload } from 'antd';
-import ImgCrop from 'antd-img-crop';
 import { templateParser } from 'input-format';
 import {
   type ChangeEvent,
@@ -13,11 +12,11 @@ import {
 
 import { authApi, authQueries } from '@/entities/auth/api';
 import { getAuthErrorMessage } from '@/entities/auth/model/auth-errors';
+import { validatePassword } from '@/entities/auth/model/credentials-validation';
 import {
   getProfileFormData,
   type TProfileFormData,
   type TProfileFormErrors,
-  validatePassword,
   validateProfileField,
 } from '@/entities/auth/model/profile-form';
 import { useAuth } from '@/entities/auth/model/use-auth';
@@ -36,6 +35,8 @@ import EditIcon from '@/shared/assets/images/cabinet/edit.svg?react';
 import ExitIcon from '@/shared/assets/images/cabinet/exit.svg?react';
 import { FormattedInput } from '@/shared/ui/formatted-input/FormattedInput';
 import { PhoneInput } from '@/shared/ui/phone-input/PhoneInput';
+
+import { AvatarCrop } from './ImgCrop.client';
 
 import './PersonalData.img-crop.scss';
 import styles from './PersonalData.module.scss';
@@ -298,7 +299,7 @@ export const PersonalData = ({ user }: TPersonalDataProps) => {
       >
         <div className={styles.avatarSection}>
           <UserAvatar userId={user?.id} />
-          <ImgCrop
+          <AvatarCrop
             beforeCrop={async (file) => !(await getAvatarFileError(file))}
             cropShape="round"
             modalCancel="Отмена"
@@ -330,7 +331,7 @@ export const PersonalData = ({ user }: TPersonalDataProps) => {
                 {isUploadingAvatar ? 'Загрузка...' : 'Изменить фотографию'}
               </button>
             </Upload>
-          </ImgCrop>
+          </AvatarCrop>
         </div>
 
         <div className={styles.profileSection}>

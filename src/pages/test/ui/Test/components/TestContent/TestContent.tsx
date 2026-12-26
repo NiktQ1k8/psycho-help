@@ -14,9 +14,9 @@ import {
 } from '@/entities/test/model/mock-attempt';
 import cover from '@/shared/assets/images/resources/test-cover.png';
 import { SLUG } from '@/shared/config/slug';
-import { usePageTitle } from '@/shared/hooks/use-page-title';
 import { Breadcrumbs } from '@/shared/ui/Breadcrumbs/Breadcrumbs';
 import { ButtonLink } from '@/shared/ui/ButtonLink/ButtonLink';
+import { PageMetadata } from '@/shared/ui/PageMetadata/PageMetadata';
 import { QuestionnaireMeta } from '@/shared/ui/QuestionnaireMeta/QuestionnaireMeta';
 import { Contacts } from '@/widgets/Contacts/ui/Contacts/Contacts';
 
@@ -50,7 +50,6 @@ export const TestContent = ({ userId }: ITestContentProps) => {
       : undefined;
   const title = results ? 'Результат тестирования' : mockTest.title;
   const error = storageError ? storageErrorText : undefined;
-  usePageTitle(title);
 
   useEffect(() => {
     if (!isAttemptOpen) {
@@ -76,7 +75,7 @@ export const TestContent = ({ userId }: ITestContentProps) => {
     const answer =
       reviewIndex === null ? attempt.selected : attempt.answers[index];
 
-    return (
+    const questionContent = (
       <TestQuestion
         answer={answer ? { option_ids: [answer] } : undefined}
         error={error}
@@ -117,6 +116,13 @@ export const TestContent = ({ userId }: ITestContentProps) => {
         questionCount={mockTest.questions_count}
       />
     );
+
+    return (
+      <>
+        <PageMetadata title={title} />
+        {questionContent}
+      </>
+    );
   }
 
   const breadcrumbs = <Breadcrumbs current={title} items={breadcrumbItems} />;
@@ -126,6 +132,7 @@ export const TestContent = ({ userId }: ITestContentProps) => {
       className={clsx(styles.root, results && styles.resultPage)}
       aria-labelledby="test-title"
     >
+      <PageMetadata title={title} />
       {results ? (
         <div className={styles.resultContent}>
           {breadcrumbs}

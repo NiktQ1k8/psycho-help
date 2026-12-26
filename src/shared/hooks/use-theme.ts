@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
+import { useIsClient } from './use-is-client';
+
 export type Theme = 'light' | 'dark';
 
 const getSystemTheme = (): Theme => {
@@ -11,9 +13,12 @@ const getSystemTheme = (): Theme => {
 
 const getInitialTheme = (): Theme => {
   if (typeof window === 'undefined') return 'light';
-  const stored = localStorage.getItem('theme');
-  if (stored === 'dark') return 'dark';
-  if (stored === 'light') return 'light';
+  try {
+    const stored = localStorage.getItem('theme');
+    if (stored === 'dark' || stored === 'light') return stored;
+  } catch {
+    // Используем системную тему, если браузер заблокировал хранилище.
+  }
   return getSystemTheme();
 };
 
@@ -27,6 +32,7 @@ const updateFavicon = (theme: Theme) => {
 
 export function useTheme() {
   const [currentTheme, setCurrentTheme] = useState<Theme>(getInitialTheme);
+  const isClient = useIsClient();
 
   useEffect(() => {
     document.documentElement.dataset.theme = currentTheme;
@@ -108,5 +114,9 @@ export function useTheme() {
     [],
   );
 
-  return { currentTheme, setTheme, toggleTheme } as const;
+  return {
+    currentTheme: isClient ? currentTheme : 'light',
+    setTheme,
+    toggleTheme,
+  } as const;
 }

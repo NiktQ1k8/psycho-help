@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import { authApi } from '@/entities/auth/api';
 import { getAuthErrorMessage } from '@/entities/auth/model/auth-errors';
-import { validatePassword } from '@/entities/auth/model/profile-form';
+import { validatePassword } from '@/entities/auth/model/credentials-validation';
 import type { TAuthModalProps } from '@/features/auth/model/modal-types';
 import { useFetch } from '@/shared/api/use-fetch';
 

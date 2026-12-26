@@ -50,7 +50,8 @@ RUN printf 'VITE_REACT_APP_PUBLIC_URL=%s\nVITE_REACT_APP_API_URL=%s\nVITE_REACT_
 
 FROM nginx:1.27-alpine
 
-COPY --from=build /app/build /usr/share/nginx/html
+COPY --from=build /app/build/client /usr/share/nginx/html
+COPY --from=build /app/build/routes.conf /etc/nginx/routes.conf
 
 # Штатный энтрипоинт nginx прогоняет шаблоны через envsubst и кладёт
 # результат в /etc/nginx/conf.d/, перекрывая дефолтный конфиг.

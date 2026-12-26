@@ -4,6 +4,7 @@ import { Result } from 'antd';
 import { newsQueries } from '@/entities/news/api/queries';
 import { ButtonLink } from '@/shared/ui/ButtonLink/ButtonLink';
 import { Loader } from '@/shared/ui/Loader/Loader';
+import { PageMetadata } from '@/shared/ui/PageMetadata/PageMetadata';
 
 import { NewsBanner } from '../NewsBanner/NewsBanner';
 import { NewsHero } from '../NewsHero/NewsHero';
@@ -11,7 +12,7 @@ import { NewsList } from '../NewsList/NewsList';
 
 import styles from './News.module.scss';
 
-export const News = () => {
+export default function News() {
   const {
     data: news,
     isPending,
@@ -63,6 +64,7 @@ export const News = () => {
 
   return (
     <div className={styles.news}>
+      <PageMetadata title="Новости" />
       <NewsHero />
       <div className={styles.listWrapper}>
         <section className={styles.listContent} aria-label="Список новостей">
@@ -72,4 +74,4 @@ export const News = () => {
       </div>
     </div>
   );
-};
+}

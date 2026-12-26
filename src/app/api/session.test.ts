@@ -9,8 +9,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { authApi } from '@/entities/auth/api';
 import { useAuth } from '@/entities/auth/model/use-auth';
 import type { TUser } from '@/entities/auth/types';
+import { useCabinetDrafts } from '@/features/personal-cabinet/model/cabinet-drafts';
+import { useMedicalNoteDrafts } from '@/features/personal-cabinet/model/medical-note-drafts';
+import { usePsychologistView } from '@/features/personal-cabinet/model/psychologist-view';
 import { $api, $serviceClient } from '@/shared/api/http';
 
+import { setupCabinetSession } from './setup-cabinet-session';
 import { setupSession } from './setup-session';
 
 const user = {
@@ -369,7 +373,7 @@ describe('Обновление сессии', () => {
   });
 });
 
-describe('Выход', () => {
+describe('Выход и смена пользователя', () => {
   it('сохраняет сессию при сбое API и завершает её после успешного выхода', async () => {
     useAuth.setState(signedIn);
     respond
@@ -388,5 +392,40 @@ describe('Выход', () => {
       'post /api/users/logout',
     ]);
     expect(useAuth.getState()).toMatchObject(signedOut);
+  });
+
+  it('очищает черновики кабинета и фильтры при смене пользователя', () => {
+    useAuth.setState(signedIn);
+    const stopCabinetSession = setupCabinetSession();
+
+    try {
+      useCabinetDrafts.getState().setProfile({ first_name: 'Черновик' });
+      useMedicalNoteDrafts.getState().setDraft('record', {
+        text: 'Черновик',
+        version: 1,
+      });
+      usePsychologistView.getState().setSearchQuery('Поиск');
+
+      useAuth.setState({ user: { ...user, middle_name: 'Иванович' } });
+      expect(useCabinetDrafts.getState().profile).toStrictEqual({
+        first_name: 'Черновик',
+      });
+      expect(useMedicalNoteDrafts.getState().drafts).toStrictEqual({
+        record: { text: 'Черновик', version: 1 },
+      });
+      expect(
+        usePsychologistView.getState().appointmentFilters.searchQuery,
+      ).toBe('Поиск');
+
+      useAuth.setState({ user: { ...user, id: 'another-user' } });
+      expect(useCabinetDrafts.getState().profile).toStrictEqual({});
+      expect(useMedicalNoteDrafts.getState().drafts).toStrictEqual({});
+      expect(
+        usePsychologistView.getState().appointmentFilters.searchQuery,
+      ).toBe('');
+    } finally {
+      useAuth.getState().resetSession();
+      stopCabinetSession();
+    }
   });
 });

@@ -5,17 +5,24 @@ import { Role } from '@/entities/role/helpers';
 import { getLastCabinetTab } from '@/features/personal-cabinet/model/cabinet-tab';
 import { Sidebar } from '@/features/personal-cabinet/ui/Sidebar/Sidebar';
 import { Loader } from '@/shared/ui/Loader/Loader';
+import { PageMetadata } from '@/shared/ui/PageMetadata/PageMetadata';
 
 import { getTabsForRole } from '../../config/tabs';
 
 import styles from './PersonalCabinet.module.scss';
 
-export const PersonalCabinet = () => {
+export default function PersonalCabinet() {
   const authUser = useAuth((state) => state.user);
   const location = useLocation();
+  const metadata = <PageMetadata noIndex title="Личный кабинет" />;
 
   if (!authUser) {
-    return <Loader />;
+    return (
+      <>
+        {metadata}
+        <Loader />
+      </>
+    );
   }
 
   const isStaff = new Role(authUser.roles).isStaff();
@@ -29,16 +36,20 @@ export const PersonalCabinet = () => {
     searchParams.set('tab', activeTab.id);
     const locationState: unknown = location.state;
     return (
-      <Navigate
-        replace
-        state={locationState}
-        to={{ search: `?${searchParams}`, hash: location.hash }}
-      />
+      <>
+        {metadata}
+        <Navigate
+          replace
+          state={locationState}
+          to={{ search: `?${searchParams}`, hash: location.hash }}
+        />
+      </>
     );
   }
 
   return (
     <div className={styles.layout}>
+      {metadata}
       <div className={styles.sidebarWrapper}>
         <Sidebar activeTab={activeTab.id} tabs={tabs} user={authUser} />
       </div>
@@ -46,4 +57,4 @@ export const PersonalCabinet = () => {
       <div className={styles.mainContent}>{activeTab.render(authUser)}</div>
     </div>
   );
-};
+}

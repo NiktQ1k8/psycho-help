@@ -22,6 +22,7 @@
   border: 0;
 
   text-align: left;
+  list-style: none;
 
   background: none;
 }
@@ -38,7 +39,7 @@
   transition: transform 0.2s ease-out;
 }
 
-.active {
+.wrapper[open] {
   padding-left: 32px;
   background-color: var(--fills-brand-quaternary);
 }
@@ -52,7 +53,7 @@
   color: var(--labels-neutral-primary);
 }
 
-.active .button {
+.wrapper[open] .button {
   transform: rotate(-45deg);
 }
 
@@ -86,13 +87,13 @@
     transform: translateY(-8px);
   }
 
-  .active .button {
+  .wrapper[open] .button {
     transform: translateY(-8px) rotate(-45deg);
   }
 }
 
 [data-theme='dark'] {
-  .wrapper.active {
+  .wrapper[open] {
     background-color: var(--fills-neutral-secondary);
   }
 

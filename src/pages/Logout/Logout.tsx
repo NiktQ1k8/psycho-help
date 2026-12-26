@@ -6,8 +6,9 @@ import { getAuthErrorMessage } from '@/entities/auth/model/auth-errors';
 import { useAuth } from '@/entities/auth/model/use-auth';
 import { SLUG } from '@/shared/config/slug';
 import { Loader } from '@/shared/ui/Loader/Loader';
+import { PageMetadata } from '@/shared/ui/PageMetadata/PageMetadata';
 
-export const Logout = () => {
+export default function Logout() {
   const logOut = useAuth((state) => state.logOut);
   const navigate = useNavigate();
   const pendingLogout = useRef<Promise<void> | null>(null);
@@ -31,24 +32,30 @@ export const Logout = () => {
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- Счётчик запускает повторную попытку выхода
   }, [logOut, navigate, attempt]);
 
-  if (!error) return <Loader />;
   return (
-    <Result
-      extra={
-        <Button
-          onClick={() => {
-            pendingLogout.current = null;
-            setError('');
-            setAttempt((value) => value + 1);
-          }}
-          type="primary"
-        >
-          Повторить
-        </Button>
-      }
-      status="error"
-      subTitle={error}
-      title="Не удалось выйти из аккаунта"
-    />
+    <>
+      <PageMetadata noIndex title="Выход из аккаунта" />
+      {error ? (
+        <Result
+          extra={
+            <Button
+              onClick={() => {
+                pendingLogout.current = null;
+                setError('');
+                setAttempt((value) => value + 1);
+              }}
+              type="primary"
+            >
+              Повторить
+            </Button>
+          }
+          status="error"
+          subTitle={error}
+          title="Не удалось выйти из аккаунта"
+        />
+      ) : (
+        <Loader />
+      )}
+    </>
   );
-};
+}

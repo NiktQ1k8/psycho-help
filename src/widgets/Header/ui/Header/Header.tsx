@@ -2,7 +2,7 @@ import { clsx } from 'clsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
-import { navPages } from '@/app/router/routes';
+import { useSessionCheck } from '@/entities/auth/model/session-check-context';
 import { useAuth } from '@/entities/auth/model/use-auth';
 import { ModalWindow } from '@/features/auth/ui/ModalWindow/ModalWindow';
 import Auth from '@/shared/assets/images/header/auth.svg?react';
@@ -10,6 +10,7 @@ import Moon from '@/shared/assets/images/header/moon.svg?react';
 import Profile from '@/shared/assets/images/header/profile.svg?react';
 import Sun from '@/shared/assets/images/header/sun.svg?react';
 import Logo from '@/shared/assets/images/logo.svg?react';
+import { navPages } from '@/shared/config/nav-pages';
 import { SLUG } from '@/shared/config/slug';
 import { useTheme } from '@/shared/hooks/use-theme';
 
@@ -17,6 +18,7 @@ import styles from './Header.module.scss';
 
 export const Header = () => {
   const { isAuth } = useAuth();
+  const { isSessionLoading } = useSessionCheck();
   const headerRef = useRef<HTMLElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -172,6 +174,7 @@ export const Header = () => {
                 )}
                 aria-label="Открыть окно входа"
                 data-testid="auth-button"
+                disabled={isSessionLoading}
                 onClick={handleAuthClick}
                 type="button"
               >

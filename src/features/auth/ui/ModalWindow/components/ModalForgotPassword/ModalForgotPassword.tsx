@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { authApi } from '@/entities/auth/api';
 import { getAuthErrorMessage } from '@/entities/auth/model/auth-errors';
-import { validateProfileField } from '@/entities/auth/model/profile-form';
+import { validateEmail } from '@/entities/auth/model/credentials-validation';
 import { useAuthDrafts } from '@/features/auth/model/auth-drafts';
 import type { TAuthModalProps } from '@/features/auth/model/modal-types';
 import { useFetch } from '@/shared/api/use-fetch';
@@ -31,7 +31,7 @@ export const ModalForgotPassword = ({
 
   const handleSubmit = async () => {
     if (isLoading) return;
-    const validationError = validateProfileField('email', email) || '';
+    const validationError = validateEmail(email) || '';
     setEmailError(validationError);
     if (!validationError) await fetching();
   };
@@ -89,9 +89,7 @@ export const ModalForgotPassword = ({
                     disabled={isLoading}
                     maxLength={64}
                     name="email"
-                    onBlur={() =>
-                      setEmailError(validateProfileField('email', email) || '')
-                    }
+                    onBlur={() => setEmailError(validateEmail(email) || '')}
                     onChange={(e) => {
                       setEmail(e.target.value);
                       setEmailError('');

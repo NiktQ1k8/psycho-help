@@ -1,0 +1,15 @@
+.content {
+  display: grid;
+  gap: 20px;
+  justify-items: center;
+
+  padding: clamp(32px, 8vw, 96px) 16px;
+
+  @include text-l;
+
+  text-align: center;
+}
+
+.title {
+  @include headline(2);
+}

@@ -3,16 +3,15 @@ import { Result } from 'antd';
 
 import { therapistQueries } from '@/entities/therapist/queries';
 import { getRequestErrorMessage } from '@/shared/api/errors';
-import { usePageTitle } from '@/shared/hooks/use-page-title';
 import { ButtonLink } from '@/shared/ui/ButtonLink/ButtonLink';
 import { Loader } from '@/shared/ui/Loader/Loader';
+import { PageMetadata } from '@/shared/ui/PageMetadata/PageMetadata';
 
 import { PsychologistsHero } from '../PsychologistsHero/PsychologistsHero';
 import { PsychologistsList } from '../PsychologistsList/PsychologistsList';
 
-export const Psychologists = () => {
+export default function Psychologists() {
   const query = useQuery(therapistQueries.list());
-  usePageTitle('Психологи');
 
   let content;
   if (query.data) {
@@ -44,8 +43,9 @@ export const Psychologists = () => {
 
   return (
     <>
+      <PageMetadata title="Психологи" />
       <PsychologistsHero />
       {content}
     </>
   );
-};
+}

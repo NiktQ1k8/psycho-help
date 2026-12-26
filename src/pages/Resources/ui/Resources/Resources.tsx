@@ -2,8 +2,8 @@ import { useEffect } from 'react';
 import { useSearchParams } from 'react-router';
 
 import { SLUG } from '@/shared/config/slug';
-import { usePageTitle } from '@/shared/hooks/use-page-title';
 import { optionalSessionStorage } from '@/shared/lib/session-storage';
+import { PageMetadata } from '@/shared/ui/PageMetadata/PageMetadata';
 
 import {
   ResourceEntities,
@@ -49,14 +49,13 @@ const getSavedEntity = (): TResourceEntity => {
   return isValidEntity(savedEntity) ? savedEntity : ResourceEntities.ARTICLES;
 };
 
-export const Resources = () => {
+export default function Resources() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const entityParam = searchParams.get('entity');
   const activeTabId = isValidEntity(entityParam)
     ? entityParam
     : getSavedEntity();
-  usePageTitle('Полезные материалы');
 
   useEffect(() => {
     if (isValidEntity(entityParam)) {
@@ -70,9 +69,10 @@ export const Resources = () => {
 
   return (
     <section className={styles.wrapper} aria-labelledby="resources-title">
+      <PageMetadata title="Полезные материалы" />
       <ResourcesHero />
 
       <ResourcesTabs activeTabId={activeTabId} tabs={TABS} />
     </section>
   );
-};
+}

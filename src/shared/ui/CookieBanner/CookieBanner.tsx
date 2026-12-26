@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { useIsClient } from '@/shared/hooks/use-is-client';
 import { ButtonLink } from '@/shared/ui/ButtonLink/ButtonLink';
 
 import CookieDocumet from './assets/cookie.pdf';
@@ -8,12 +9,20 @@ import styles from './CookieBanner.module.scss';
 
 const LOCAL_STORAGE_KEY = 'cookieBanner';
 
-export const CookieBanner = () => {
-  const [isShown, setIsShown] = useState(
-    () => !localStorage.getItem(LOCAL_STORAGE_KEY),
-  );
+const shouldShowBanner = () => {
+  if (typeof window === 'undefined') return false;
+  try {
+    return !localStorage.getItem(LOCAL_STORAGE_KEY);
+  } catch {
+    return true;
+  }
+};
 
-  if (!isShown) {
+export const CookieBanner = () => {
+  const [isShown, setIsShown] = useState(shouldShowBanner);
+  const isClient = useIsClient();
+
+  if (!isClient || !isShown) {
     return null;
   }
 
@@ -34,7 +43,11 @@ export const CookieBanner = () => {
       <ButtonLink
         className={styles.button}
         onClick={() => {
-          localStorage.setItem(LOCAL_STORAGE_KEY, 'true');
+          try {
+            localStorage.setItem(LOCAL_STORAGE_KEY, 'true');
+          } catch {
+            // Закрываем баннер на текущей странице и при недоступном хранилище.
+          }
           setIsShown(false);
         }}
       >

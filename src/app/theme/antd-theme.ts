@@ -2,8 +2,11 @@ import { theme } from 'antd';
 import type { ThemeConfig } from 'antd';
 
 export const getAntdTheme = (isDark: boolean): ThemeConfig => {
-  const styles = getComputedStyle(document.documentElement);
-  const color = (name: string) => styles.getPropertyValue(`--${name}`).trim();
+  const styles =
+    typeof document === 'undefined'
+      ? undefined
+      : getComputedStyle(document.documentElement);
+  const color = (name: string) => styles?.getPropertyValue(`--${name}`).trim();
   const background = color(
     isDark ? 'backgrounds-neutral-inverted' : 'backgrounds-neutral-primary',
   );

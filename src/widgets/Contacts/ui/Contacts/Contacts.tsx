@@ -18,7 +18,7 @@ export const Contacts = () => (
       </p>
     </div>
     <div className={styles.content}>
-      <img className={styles.image} alt="" src={ContactsImage} />
+      <img className={styles.image} alt="" loading="lazy" src={ContactsImage} />
       <ul className={styles.list} role="list">
         <li className={styles.card}>
           <h3 className={styles.heading} id="moscow-help-heading">

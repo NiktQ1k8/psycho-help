@@ -2,6 +2,7 @@ import { clsx } from 'clsx';
 import { useId, useState } from 'react';
 import { useNavigate } from 'react-router';
 
+import { useSessionCheck } from '@/entities/auth/model/session-check-context';
 import { useAuth } from '@/entities/auth/model/use-auth';
 import { ModalWindow } from '@/features/auth/ui/ModalWindow/ModalWindow';
 import { useAppointmentBooking } from '@/features/personal-cabinet/model/appointment-booking';
@@ -20,6 +21,7 @@ export const BookingForm = () => {
   const format = landingFormat === 'Online' ? 'online' : 'offline';
   const [isModalOpen, setIsModalOpen] = useState(false);
   const isAuth = useAuth((state) => state.isAuth);
+  const { isSessionLoading } = useSessionCheck();
   const navigate = useNavigate();
 
   const goToBooking = () => {
@@ -87,7 +89,11 @@ export const BookingForm = () => {
             <span>онлайн</span>
           </label>
         </fieldset>
-        <ButtonLink className={styles.submit} onClick={handleBooking}>
+        <ButtonLink
+          className={styles.submit}
+          disabled={isSessionLoading}
+          onClick={handleBooking}
+        >
           Записаться
         </ButtonLink>
       </div>

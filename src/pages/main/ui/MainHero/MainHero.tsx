@@ -17,6 +17,12 @@ export const MainHero = () => (
       </p>
       <BookingForm />
     </div>
-    <img className={styles.image} alt="" src={ImageHero} />
+    <img
+      className={styles.image}
+      alt=""
+      height={420}
+      src={ImageHero}
+      width={594}
+    />
   </section>
 );

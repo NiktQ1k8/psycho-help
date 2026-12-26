@@ -1,40 +1,21 @@
-import { clsx } from 'clsx';
-import { useId } from 'react';
-
 import ButtonIcon from '@/shared/assets/images/main/question/button.svg?react';
 
 import styles from './Question.module.scss';
 
 export const Question = ({
-  id,
   ask,
   answer,
-  onToggle,
-  isActive,
+  groupName,
 }: {
-  id: number;
   ask: string;
   answer: string;
-  onToggle: (param: number) => void;
-  isActive: boolean;
-}) => {
-  const answerId = useId();
-
-  return (
-    <div className={clsx(styles.wrapper, isActive && styles.active)}>
-      <button
-        className={styles.ask}
-        aria-controls={answerId}
-        aria-expanded={isActive}
-        onClick={() => onToggle(id)}
-        type="button"
-      >
-        <span className={styles.p}>{ask}</span>
-        <ButtonIcon className={styles.button} aria-hidden />
-      </button>
-      <p className={styles.answer} hidden={!isActive} id={answerId}>
-        {answer}
-      </p>
-    </div>
-  );
-};
+  groupName: string;
+}) => (
+  <details className={styles.wrapper} name={groupName} suppressHydrationWarning>
+    <summary className={styles.ask}>
+      <span className={styles.p}>{ask}</span>
+      <ButtonIcon className={styles.button} aria-hidden />
+    </summary>
+    <p className={styles.answer}>{answer}</p>
+  </details>
+);

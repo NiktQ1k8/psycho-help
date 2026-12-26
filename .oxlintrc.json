@@ -55,6 +55,7 @@
     // TODO: включить после декомпозиции страниц с большим числом зависимостей
     "import/max-dependencies": "off",
     "import/no-cycle": ["error", { "ignoreExternal": true }],
+    "import/no-default-export": "off",
     // В проекте приняты именованные экспорты
     "import/no-named-export": "off",
     // TODO: пересмотреть, если понадобится запрет импортов между слоями. Внутри модуля относительные пути короче

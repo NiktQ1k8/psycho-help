@@ -10,7 +10,7 @@ export const MainReasons = () => (
     <ul className={styles.list} role="list">
       {mainReasons.map(({ text, image }) => (
         <li className={styles.card} key={image}>
-          <img className={styles.image} alt="" src={image} />
+          <img className={styles.image} alt="" loading="lazy" src={image} />
           <p className={styles.text}>{text}</p>
         </li>
       ))}

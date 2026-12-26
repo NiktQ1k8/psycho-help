@@ -24,6 +24,6 @@ export const MainSchedule = () => (
         </div>
       ))}
     </dl>
-    <img className={styles.image} alt="" src={ImageSchedule} />
+    <img className={styles.image} alt="" loading="lazy" src={ImageSchedule} />
   </section>
 );

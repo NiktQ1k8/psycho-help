@@ -4,18 +4,17 @@ import { useParams } from 'react-router';
 import { articleMocks } from '@/entities/article/model/mock';
 import { ResourceUnavailable } from '@/features/resources/ui/ResourceUnavailable/ResourceUnavailable';
 import { SLUG } from '@/shared/config/slug';
-import { usePageTitle } from '@/shared/hooks/use-page-title';
 import { moscowDate } from '@/shared/lib/date-time';
 import { BackButton } from '@/shared/ui/BackButton/BackButton';
 import { ButtonLink } from '@/shared/ui/ButtonLink/ButtonLink';
+import { PageMetadata } from '@/shared/ui/PageMetadata/PageMetadata';
 import { SanitizedHtml } from '@/shared/ui/SanitizedHtml/SanitizedHtml';
 
 import styles from './Article.module.scss';
 
-export const Article = () => {
+export default function Article() {
   const { id } = useParams();
   const article = articleMocks.find((item) => item.id === id);
-  usePageTitle(article?.title ?? 'Статья');
 
   if (!article) {
     return (
@@ -28,6 +27,7 @@ export const Article = () => {
 
   return (
     <article className={styles.wrapper} aria-labelledby="article-title">
+      <PageMetadata title={article.title} />
       <div>
         <div className={styles.top}>
           <BackButton
@@ -61,4 +61,4 @@ export const Article = () => {
       </ButtonLink>
     </article>
   );
-};
+}

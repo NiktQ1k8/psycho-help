@@ -7,7 +7,7 @@ import { SLUG } from '@/shared/config/slug';
 
 import { TestContent } from './components/TestContent/TestContent';
 
-export const Test = () => {
+export default function Test() {
   const { id } = useParams();
   const userId = useAuth((state) => state.user?.id);
 
@@ -20,4 +20,4 @@ export const Test = () => {
   return (
     <TestContent key={userId ? `user:${userId}` : 'guest'} userId={userId} />
   );
-};
+}

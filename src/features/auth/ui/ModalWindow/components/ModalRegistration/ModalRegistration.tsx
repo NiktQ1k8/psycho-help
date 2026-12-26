@@ -1,10 +1,8 @@
 import { type ChangeEvent, type FocusEvent, useState } from 'react';
 
 import { getAuthErrorMessage } from '@/entities/auth/model/auth-errors';
-import {
-  validatePassword,
-  validateProfileField,
-} from '@/entities/auth/model/profile-form';
+import { validatePassword } from '@/entities/auth/model/credentials-validation';
+import { validateProfileField } from '@/entities/auth/model/profile-form';
 import { useAuth } from '@/entities/auth/model/use-auth';
 import { useAuthDrafts } from '@/features/auth/model/auth-drafts';
 import type { TAuthModalProps } from '@/features/auth/model/modal-types';

@@ -1,4 +1,4 @@
-import react from '@vitejs/plugin-react';
+import { reactRouter } from '@react-router/dev/vite';
 import { defineConfig, loadEnv } from 'vite';
 import type { ProxyOptions } from 'vite';
 import svgr from 'vite-plugin-svgr';
@@ -48,9 +48,8 @@ const createApiProxy = (mode: string): ProxyOptions | undefined => {
 };
 
 export const viteBaseConfig = defineConfig({
-  plugins: [react(), svgr()],
+  plugins: [svgr()],
   resolve: { alias: { '@': '/src' } },
-  build: { outDir: 'build' },
   css: {
     preprocessorOptions: {
       scss: {
@@ -60,12 +59,36 @@ export const viteBaseConfig = defineConfig({
   },
 });
 
-// oxlint-disable-next-line import/no-default-export -- Vite loads the default export
-export default defineConfig(({ command, mode }) => {
+export default defineConfig(({ command, mode, isPreview }) => {
   const apiProxy = command === 'serve' ? createApiProxy(mode) : undefined;
 
   return {
     ...viteBaseConfig,
+    plugins: [
+      ...(viteBaseConfig.plugins ?? []),
+      reactRouter(),
+      isPreview === true && {
+        name: 'preview-spa-fallback',
+        configurePreviewServer(server) {
+          return () => {
+            server.middlewares.use((request, _response, next) => {
+              const { pathname } = new URL(
+                request.originalUrl ?? '/',
+                'http://localhost',
+              );
+              if (request.url === '/index.html') {
+                if (pathname === '/faq') {
+                  request.url = '/faq/index.html';
+                } else if (pathname !== '/' && pathname !== '/index.html') {
+                  request.url = '/__spa-fallback.html';
+                }
+              }
+              next();
+            });
+          };
+        },
+      },
+    ],
     server: {
       // Бек принимает кросс запросы только на порту 3000. Кто не согласен, ругайтесь с ними :)
       port: 3000,

@@ -1,7 +1,7 @@
 import { type ChangeEvent, useId, useState } from 'react';
 
 import { getAuthErrorMessage } from '@/entities/auth/model/auth-errors';
-import { validateProfileField } from '@/entities/auth/model/profile-form';
+import { validateEmail } from '@/entities/auth/model/credentials-validation';
 import { useAuth } from '@/entities/auth/model/use-auth';
 import { useAuthDrafts } from '@/features/auth/model/auth-drafts';
 import type { TAuthModalProps } from '@/features/auth/model/modal-types';
@@ -41,7 +41,7 @@ export const ModalLogin = ({
 
   const validateForm = () => {
     const newErrors = {
-      email: validateProfileField('email', formValue.email) || '',
+      email: validateEmail(formValue.email) || '',
       password:
         formValue.password.length >= 8 && formValue.password.length <= 64
           ? ''
@@ -117,7 +117,7 @@ export const ModalLogin = ({
                 onBlur={() =>
                   setErrors((prev) => ({
                     ...prev,
-                    email: validateProfileField('email', formValue.email) || '',
+                    email: validateEmail(formValue.email) || '',
                   }))
                 }
                 onChange={handleInputChange}

@@ -3,6 +3,8 @@ import { isValidPhoneNumber } from 'libphonenumber-js/max';
 import type { TUser } from '@/entities/auth/types';
 import { PHONE_MAX_LENGTH } from '@/shared/lib/phone';
 
+import { validateEmail } from './credentials-validation';
+
 export type TProfileFormData = {
   first_name: string;
   last_name: string;
@@ -27,32 +29,19 @@ export const getProfileFormData = (user: TUser | null): TProfileFormData => ({
   study_group: user?.study_group ?? '',
 });
 
-export const validatePassword = (password: string): string | undefined => {
-  if (!password) return 'Введите пароль';
-  if (password.length < 8 || password.length > 64) {
-    return 'Пароль должен содержать от 8 до 64 символов';
-  }
-  if (password !== password.trim()) {
-    return 'Пароль не должен начинаться или заканчиваться пробелами';
-  }
-  return undefined;
-};
-
 export const validateProfileField = (
   name: keyof TProfileFormData,
   input: string,
 ): string | undefined => {
+  if (name === 'email') return validateEmail(input);
   const value = input.trim();
-  if (
-    !value &&
-    ['first_name', 'last_name', 'phone_number', 'email'].includes(name)
-  ) {
+  if (!value && ['first_name', 'last_name', 'phone_number'].includes(name)) {
     return 'Обязательное поле';
   }
   if (!value) return undefined;
 
-  if (name !== 'phone_number' && value.length > (name === 'email' ? 64 : 50)) {
-    return `Максимум ${name === 'email' ? 64 : 50} символов`;
+  if (name !== 'phone_number' && value.length > 50) {
+    return 'Максимум 50 символов';
   }
 
   switch (name) {
@@ -70,19 +59,6 @@ export const validateProfileField = (
         !/^\p{L}[\p{L}\p{M}]*(?:[ '\u2019-]\p{L}[\p{L}\p{M}]*)*$/u.test(value)
       ) {
         return 'Допустимы буквы, пробел, дефис и апостроф между частями имени';
-      }
-      break;
-    case 'email':
-      if (
-        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(value) ||
-        value
-          .split('@')
-          .some(
-            (part) =>
-              part.startsWith('.') || part.endsWith('.') || part.includes('..'),
-          )
-      ) {
-        return 'Некорректный email';
       }
       break;
     case 'phone_number':

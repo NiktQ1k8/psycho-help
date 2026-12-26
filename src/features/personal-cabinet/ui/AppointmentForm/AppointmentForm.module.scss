@@ -204,12 +204,10 @@
   }
 }
 
-.therapist .empty {
-  padding: 24px;
-
+.empty {
   @include text-m;
 
-  font-style: italic;
+  padding: 24px;
   color: var(--labels-neutral-secondary);
   text-align: center;
 }

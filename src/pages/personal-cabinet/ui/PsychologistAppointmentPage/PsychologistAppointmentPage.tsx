@@ -39,6 +39,7 @@ import { BackButton } from '@/shared/ui/BackButton/BackButton';
 import { ButtonLink } from '@/shared/ui/ButtonLink/ButtonLink';
 import { DatePicker } from '@/shared/ui/date-picker/MoscowDatePicker';
 import { Loader } from '@/shared/ui/Loader/Loader';
+import { PageMetadata } from '@/shared/ui/PageMetadata/PageMetadata';
 
 import './PsychologistAppointmentPage.antd.scss';
 import styles from './PsychologistAppointmentPage.module.scss';
@@ -50,7 +51,7 @@ const TYPE_LABELS: Record<string, string> = {
 
 const SLOT_FORMATS = { Online: 'онлайн', Offline: 'очно' };
 
-export const PsychologistAppointmentPage = () => {
+export default function PsychologistAppointmentPage() {
   const { message } = App.useApp();
   const { id: routeAppointmentId } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -343,18 +344,37 @@ export const PsychologistAppointmentPage = () => {
     !isSaving && !isLoadingReschedules && !reschedulesError && !pendingRequest;
 
   if (!isStaff) return <Navigate replace to={SLUG.MAIN} />;
-  if (isLoading) return <Loader />;
-  if (isError) {
+  const metadata = <PageMetadata noIndex title="Запись на консультацию" />;
+
+  if (isLoading) {
     return (
-      <Result
-        extra={<BackButton text="Вернуться назад" />}
-        status="error"
-        subTitle={getRequestErrorMessage(appointmentError)}
-        title="Не удалось загрузить запись"
-      />
+      <>
+        {metadata}
+        <Loader />
+      </>
     );
   }
-  if (!appointment) return <Empty description="Запись не найдена" />;
+  if (isError) {
+    return (
+      <>
+        {metadata}
+        <Result
+          extra={<BackButton text="Вернуться назад" />}
+          status="error"
+          subTitle={getRequestErrorMessage(appointmentError)}
+          title="Не удалось загрузить запись"
+        />
+      </>
+    );
+  }
+  if (!appointment) {
+    return (
+      <>
+        {metadata}
+        <Empty description="Запись не найдена" />
+      </>
+    );
+  }
 
   const displayStatus = getAppointmentDisplayStatus(appointment.status);
   const statusUI = AppointmentStatusTag[displayStatus];
@@ -373,6 +393,7 @@ export const PsychologistAppointmentPage = () => {
 
   return (
     <div className={styles.page} data-psychologist-appointment>
+      {metadata}
       <div className={styles.sidebarWrapper}>
         <Sidebar
           activeTab="psychologistAppointments"
@@ -836,4 +857,4 @@ export const PsychologistAppointmentPage = () => {
       </article>
     </div>
   );
-};
+}

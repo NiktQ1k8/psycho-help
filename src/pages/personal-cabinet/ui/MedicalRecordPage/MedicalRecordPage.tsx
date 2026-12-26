@@ -23,6 +23,7 @@ import { SLUG } from '@/shared/config/slug';
 import { moscowDate } from '@/shared/lib/date-time';
 import { BackButton } from '@/shared/ui/BackButton/BackButton';
 import { Loader } from '@/shared/ui/Loader/Loader';
+import { PageMetadata } from '@/shared/ui/PageMetadata/PageMetadata';
 
 import { AppointmentInfoModal } from './components/AppointmentInfoModal/AppointmentInfoModal';
 import { MedicalRecordNote } from './components/MedicalRecordNote/MedicalRecordNote';
@@ -30,7 +31,7 @@ import { MedicalRecordNote } from './components/MedicalRecordNote/MedicalRecordN
 import layout from '../PersonalCabinet/PersonalCabinet.module.scss';
 import styles from './MedicalRecordPage.module.scss';
 
-export const MedicalRecordPage = () => {
+export default function MedicalRecordPage() {
   const { id } = useParams<{ id: string }>();
   const locationState: unknown = useLocation().state;
   const fromAppointment =
@@ -149,6 +150,7 @@ export const MedicalRecordPage = () => {
 
   return (
     <div className={layout.layout}>
+      <PageMetadata noIndex title="Карта консультируемого" />
       <div className={layout.sidebarWrapper}>
         <Sidebar
           activeTab="medicalRecords"
@@ -168,4 +170,4 @@ export const MedicalRecordPage = () => {
       </main>
     </div>
   );
-};
+}

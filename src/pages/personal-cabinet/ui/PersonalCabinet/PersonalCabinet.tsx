@@ -1,4 +1,4 @@
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router';
 
 import { useAuth } from '@/entities/auth/model/use-auth';
 import { Role } from '@/entities/role/helpers';

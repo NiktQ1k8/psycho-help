@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router';
 
 import { useAppContext } from '@/app/context/app-context';
 import { useAuth } from '@/entities/auth/model/use-auth';

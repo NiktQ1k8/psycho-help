@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 
 import { useAuth } from '@/entities/auth/model/use-auth';
 import { ModalWindow } from '@/features/auth/ui/ModalWindow/ModalWindow';

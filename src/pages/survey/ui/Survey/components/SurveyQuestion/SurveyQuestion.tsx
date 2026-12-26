@@ -38,7 +38,7 @@ export const SurveyQuestion = ({
   const questionId = question?.id;
 
   useEffect(() => {
-    headingRef.current?.focus();
+    if (questionId !== undefined) headingRef.current?.focus();
   }, [questionId]);
 
   if (!question) {
@@ -63,7 +63,7 @@ export const SurveyQuestion = ({
   const isLastQuestion = questionIndex === questions.length - 1;
   const canContinue = !!getAnswerValue(question);
 
-  const changeAnswer = (patch: { optionId?: string; text?: string }) => {
+  const changeAnswer = (patch: TQuestionnaireDraft['answers'][string]) => {
     setError('');
     onDraftChange({
       ...draft,

@@ -1,6 +1,6 @@
 import { Button, Result } from 'antd';
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 
 import { getAuthErrorMessage } from '@/entities/auth/model/auth-errors';
 import { useAuth } from '@/entities/auth/model/use-auth';
@@ -28,6 +28,7 @@ export const Logout = () => {
     return () => {
       active = false;
     };
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- Счётчик запускает повторную попытку выхода
   }, [logOut, navigate, attempt]);
 
   if (!error) return <Loader />;

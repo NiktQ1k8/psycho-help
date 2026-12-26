@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Result } from 'antd';
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router';
 
 import { useAuth } from '@/entities/auth/model/use-auth';
 import { getUserFullName } from '@/entities/auth/model/user-name';

@@ -10,7 +10,7 @@ pre-commit:
         jobs:
           - name: Oxlint
             glob: '**/*.{ts,tsx}'
-            run: node_modules/.bin/oxlint --fix -- {staged_files}
+            run: node_modules/.bin/oxlint --fix --no-error-on-unmatched-pattern -- {staged_files}
             stage_fixed: true
           - name: Stylelint
             glob: '**/*.{css,scss}'

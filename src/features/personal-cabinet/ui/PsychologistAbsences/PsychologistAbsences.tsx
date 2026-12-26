@@ -17,6 +17,7 @@ import type {
   TTherapistStatusRequest,
 } from '@/entities/therapist/types';
 import { useCabinetDrafts } from '@/features/personal-cabinet/model/cabinet-drafts';
+import { getRequestErrorMessage } from '@/shared/api/errors';
 import { moscowDate, toApiDate } from '@/shared/lib/date-time';
 import { DatePicker } from '@/shared/ui/date-picker/MoscowDatePicker';
 
@@ -36,21 +37,27 @@ const renderCalendarPanel = (panel: ReactNode) => (
 );
 
 const statusError = (error: unknown, fallback: string) => {
-  const code = isAxiosError(error) ? error.response?.status : undefined;
-  if (code === 403) return 'Недостаточно прав. Обратитесь к администратору.';
+  if (!isAxiosError<{ detail?: unknown } | null>(error)) return fallback;
+  const code = error.response?.status;
   if (code === 404) {
-    return 'Период или профиль психолога не найден. Обновите список.';
+    return getRequestErrorMessage(
+      error,
+      'Период или профиль психолога не найден. Обновите список.',
+    );
   }
   if (code === 400) {
-    const detail = isAxiosError<{ detail?: string } | null>(error)
-      ? error.response?.data?.detail
-      : undefined;
+    const detail = error.response?.data?.detail;
     return typeof detail === 'string' && detail.includes('пересекающийся')
       ? 'Этот период пересекается с отпуском или больничным. Измените даты и время.'
-      : 'Не удалось сохранить период. Проверьте даты и время.';
+      : getRequestErrorMessage(
+          error,
+          'Не удалось сохранить период. Проверьте даты и время.',
+        );
   }
-  if (code === 422) return 'Проверьте тип периода, даты и время.';
-  return fallback;
+  return getRequestErrorMessage(
+    error,
+    code === 422 ? 'Проверьте тип периода, даты и время.' : fallback,
+  );
 };
 
 const samePeriod = (period: TTherapistStatus, body: TTherapistStatusRequest) =>

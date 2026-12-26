@@ -97,6 +97,20 @@
   @include text-m;
 }
 
+.psychologistRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.reassignButton {
+  @include text-s;
+
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+
 .infoLabel {
   margin-bottom: 8px;
 
@@ -113,6 +127,9 @@
 }
 
 .infoValueGrid {
+  display: flex;
+  flex-grow: 1;
+  align-items: center;
   padding: 12px;
 }
 

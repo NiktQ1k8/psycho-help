@@ -1,63 +1,91 @@
-import { isAxiosError } from 'axios';
+import { type AxiosError, isAxiosError } from 'axios';
 
-export const getRequestErrorMessage = (
-  error: unknown,
-  fallback = 'Не удалось загрузить данные. Обновите страницу или попробуйте позже.',
-): string => {
-  if (!isAxiosError(error)) return fallback;
+type TErrorResponse = { detail?: unknown } | null;
+
+const hiddenRole = /администратор|administrator|\badmin\b/iu;
+const technicalDetail =
+  /недостаточно прав:\s*требуется\s+[a-z]|\b(?:traceback|sqlalchemy|psycopg2?|asyncpg|integrityerror)\b|<\/?[a-z][^>]*>/iu;
+const internalId = /\b[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}\b/iu;
+const rawTimestamp = /\b\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/u;
+
+export const getReadableErrorMessage = (value: unknown) => {
+  if (typeof value !== 'string') return null;
+  const message = value.trim().replace(/^Value error,\s*/u, '');
+  if (
+    !/[а-яё]/iu.test(message) ||
+    hiddenRole.test(message) ||
+    technicalDetail.test(message) ||
+    internalId.test(message) ||
+    rawTimestamp.test(message)
+  ) {
+    return null;
+  }
+  return message;
+};
+
+const joinErrorMessages = (values: unknown[]) =>
+  values
+    .map((value) => getReadableErrorMessage(value))
+    .filter(Boolean)
+    .join(', ');
+
+const getErrorDetail = (detail: unknown) => {
+  if (Array.isArray(detail)) {
+    return joinErrorMessages(
+      detail.map((item: unknown) =>
+        typeof item === 'object' && item !== null && 'msg' in item
+          ? item.msg
+          : undefined,
+      ),
+    );
+  }
+  if (typeof detail === 'object' && detail !== null && 'errors' in detail) {
+    const { errors } = detail;
+    if (typeof errors === 'object' && errors !== null) {
+      return joinErrorMessages(Object.values(errors).flat());
+    }
+  }
+  return getReadableErrorMessage(detail);
+};
+
+const formatResponseError = (
+  error: AxiosError<TErrorResponse>,
+  fallback: string,
+) => {
   if (!error.response) {
     return 'Не удалось связаться с сервером. Проверьте подключение и повторите попытку.';
   }
-  const { status } = error.response;
+  const { status, data } = error.response;
   if (status === 401) {
     return 'Сессия истекла. Войдите в аккаунт и повторите действие.';
-  }
-  if (status === 403) {
-    return 'Недостаточно прав для этого действия. Обратитесь к администратору.';
   }
   if (status === 429) {
     return 'Слишком много запросов. Подождите немного и повторите попытку.';
   }
   if (status >= 500) return 'Ошибка сервера. Повторите попытку позже.';
-  return fallback;
+  return (
+    getErrorDetail(data?.detail) ||
+    (status === 403 ? 'Недостаточно прав для этого действия.' : fallback)
+  );
 };
+
+export const getRequestErrorMessage = (
+  error: unknown,
+  fallback = 'Не удалось загрузить данные. Обновите страницу или попробуйте позже.',
+): string =>
+  isAxiosError<TErrorResponse>(error)
+    ? formatResponseError(error, fallback)
+    : fallback;
 
 export const getErrorMessage = (
   error: unknown,
-  fallback = 'Не удалось выполнить запрос',
+  fallback = 'Не удалось выполнить запрос. Повторите попытку.',
 ): string => {
-  if (isAxiosError<{ detail?: unknown } | null>(error)) {
-    const detail = error.response?.data?.detail;
-    if (typeof detail === 'string' && detail.trim()) return detail;
-    if (Array.isArray(detail)) {
-      const messages = detail
-        .map((item: unknown) =>
-          typeof item === 'object' &&
-          item !== null &&
-          'msg' in item &&
-          typeof item.msg === 'string'
-            ? item.msg
-            : '',
-        )
-        .filter(Boolean);
-      if (messages.length > 0) return messages.join(', ');
-    }
-    if (typeof detail === 'object' && detail !== null && 'errors' in detail) {
-      const { errors } = detail;
-      if (typeof errors === 'object' && errors !== null) {
-        const messages = Object.values(errors)
-          .flat()
-          .filter((value): value is string => typeof value === 'string');
-        if (messages.length > 0) return messages.join(', ');
-      }
-    }
-    if (error.response && error.response.status >= 500) {
-      return 'Ошибка сервера. Попробуйте позже';
-    }
-    if (error.response?.status === 429) {
-      return 'Слишком много запросов. Попробуйте позже';
-    }
-    if (!error.response) return 'Не удалось подключиться к серверу';
+  if (isAxiosError<TErrorResponse>(error)) {
+    return formatResponseError(error, fallback);
   }
-  return error instanceof Error && error.message ? error.message : fallback;
+  return (
+    (error instanceof Error && getReadableErrorMessage(error.message)) ||
+    fallback
+  );
 };

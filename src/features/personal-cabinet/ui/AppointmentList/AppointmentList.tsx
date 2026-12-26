@@ -7,7 +7,10 @@ import {
   getAppointmentDisplayStatus,
 } from '@/entities/appointment/status';
 import type { TAppointment } from '@/entities/appointment/types';
-import { getUserFullName } from '@/entities/auth/model/user-name';
+import {
+  getUserFullName,
+  getUserShortName,
+} from '@/entities/auth/model/user-name';
 import { MedicalRecordLink } from '@/entities/medical-record/ui/MedicalRecordLink/MedicalRecordLink';
 import { SLUG } from '@/shared/config/slug';
 import { moscowDate } from '@/shared/lib/date-time';
@@ -90,6 +93,9 @@ export const AppointmentList = ({
                     getAppointmentDisplayStatus(appointment.status)
                   ];
               const start = moscowDate(appointment.scheduled_time);
+              const psychologistName = status
+                ? getUserShortName(appointment.psychologist.user)
+                : '';
               return (
                 <article
                   className={styles.appointmentRow}
@@ -105,16 +111,26 @@ export const AppointmentList = ({
                           .toFormat('HH:mm')}
                       </div>
                       {status && (
-                        <div className={styles.status}>
-                          <div
-                            className={clsx(
-                              styles['status-dot'],
-                              styles[status.className],
-                            )}
-                          />
-                          <span className={styles['status-text']}>
-                            {status.text}
-                          </span>
+                        <div className={styles.statusDetails}>
+                          <div className={styles.status}>
+                            <div
+                              className={clsx(
+                                styles['status-dot'],
+                                styles[status.className],
+                              )}
+                            />
+                            <span className={styles['status-text']}>
+                              {status.text}
+                            </span>
+                          </div>
+                          {psychologistName && (
+                            <>
+                              <span aria-hidden="true">|</span>
+                              <span className={styles.psychologistName}>
+                                {psychologistName}
+                              </span>
+                            </>
+                          )}
                         </div>
                       )}
                     </div>

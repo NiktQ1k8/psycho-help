@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 
 import type { TNews } from '@/entities/news/types';
 import { SLUG } from '@/shared/config/slug';

@@ -7,7 +7,7 @@ import {
   useLocation,
   useParams,
   useSearchParams,
-} from 'react-router-dom';
+} from 'react-router';
 
 import { AppointmentStatusTag } from '@/entities/appointment/status';
 import { useAuth } from '@/entities/auth/model/use-auth';
@@ -39,6 +39,11 @@ export const MedicalRecordPage = () => {
     'fromAppointment' in locationState &&
     locationState.fromAppointment === true;
   const [searchParams, setSearchParams] = useSearchParams();
+  const requestedPage = Number(searchParams.get('page'));
+  const currentPage =
+    Number.isSafeInteger(requestedPage) && requestedPage > 0
+      ? requestedPage
+      : 1;
   const [selectedAppointmentId, setSelectedAppointmentId] = useState<
     string | null
   >(null);
@@ -127,7 +132,7 @@ export const MedicalRecordPage = () => {
               appointment.patient.id === staffId ||
               appointment.psychologist.user_id === staffId
             }
-            currentPage={Number(searchParams.get('page')) || 1}
+            currentPage={currentPage}
             onPageChange={(page) =>
               setSearchParams({ page: String(page) }, { replace: true })
             }

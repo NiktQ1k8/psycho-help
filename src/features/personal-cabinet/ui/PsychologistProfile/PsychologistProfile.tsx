@@ -52,10 +52,13 @@ const fields = [
 const getProfileError = (error: unknown, fallback: string) => {
   const status = isAxiosError(error) ? error.response?.status : undefined;
   if (status === 404) {
-    return 'Профиль психолога не найден. Обратитесь к администратору.';
+    return getRequestErrorMessage(error, 'Профиль психолога не найден.');
   }
   if (status === 422) {
-    return 'Проверьте длину и содержимое изменённых полей и повторите попытку.';
+    return getRequestErrorMessage(
+      error,
+      'Проверьте длину и содержимое изменённых полей и повторите попытку.',
+    );
   }
   return getRequestErrorMessage(error, fallback);
 };

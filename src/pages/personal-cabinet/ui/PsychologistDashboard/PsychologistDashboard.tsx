@@ -4,7 +4,7 @@ import { Alert, Button } from 'antd';
 import { clsx } from 'clsx';
 import type { DateTime } from 'luxon';
 import { type CSSProperties, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 
 import { appointmentQueries } from '@/entities/appointment/api';
 import {

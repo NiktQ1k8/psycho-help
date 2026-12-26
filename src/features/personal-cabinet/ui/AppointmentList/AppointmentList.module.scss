@@ -70,7 +70,8 @@
 
 .timeStatusRow {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 4px 16px;
 }
 
 .contentCol {
@@ -132,8 +133,27 @@
 
 .status {
   display: flex;
+  flex-shrink: 0;
   gap: 8px;
   align-items: center;
+}
+
+.statusDetails {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+
+  min-width: 0;
+
+  @include text-m;
+
+  color: var(--labels-neutral-secondary);
+}
+
+.psychologistName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .status-dot {
@@ -220,7 +240,8 @@
     color: var(--labels-neutral-inverted-primary);
   }
 
-  .location {
+  .location,
+  .statusDetails {
     color: color-mix(
       in oklab,
       var(--labels-neutral-quaternary),

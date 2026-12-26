@@ -15,6 +15,7 @@ interface IAppointmentFilters {
   searchQuery: string;
   dateRange: [string, string] | null;
   statusFilter: TAppointmentStatusFilter;
+  psychologistUserId: string | null;
 }
 
 interface IMedicalRecordFilters {
@@ -40,6 +41,7 @@ interface IViewState {
   setFormatFilter: (filter: TFormatFilter) => void;
   setSearchQuery: (query: string) => void;
   setDateRange: (range: [string, string] | null) => void;
+  setAppointmentPsychologist: (userId: string | null) => void;
   resetFilters: () => void;
   resetView: () => void;
 }
@@ -56,6 +58,7 @@ const getDefaultFilters = (): IAppointmentFilters => ({
   searchQuery: '',
   dateRange: null,
   statusFilter: 'all',
+  psychologistUserId: '',
 });
 
 const getDefaultView = () => ({
@@ -69,6 +72,7 @@ const getDefaultView = () => ({
   appointmentFilters: {
     ...getDefaultFilters(),
     dateRange: getDefaultAppointmentDateRange(),
+    psychologistUserId: null,
   },
 });
 
@@ -104,6 +108,8 @@ export const usePsychologistView = create<IViewState>((set, get) => {
     setSearchQuery: (query) =>
       updateFilter({ searchQuery: query, currentPage: 1 }),
     setDateRange: (range) => updateFilter({ dateRange: range, currentPage: 1 }),
+    setAppointmentPsychologist: (userId) =>
+      updateFilter({ psychologistUserId: userId, currentPage: 1 }),
 
     resetFilters: () =>
       set({

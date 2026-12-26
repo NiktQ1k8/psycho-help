@@ -13,6 +13,14 @@ import type {
 import { $api } from '@/shared/api/http';
 import type { TMessageResponse } from '@/shared/api/types';
 
+const APPOINTMENT_PAGE_SIZE = 100;
+
+const getAppointments = async (
+  params?: TAppointmentListParams,
+  signal?: AbortSignal,
+) =>
+  (await $api.get<TAppointment[]>('/appointments/', { params, signal })).data;
+
 export const appointmentQueryKey = {
   list: 'appointment.list',
   byId: 'appointment.byId',
@@ -34,11 +42,30 @@ export const appointmentQueries = {
     }),
 
   list: (params?: TAppointmentListParams) =>
-    queryOptions<TAppointment[]>({
+    queryOptions({
       queryKey: [appointmentQueryKey.list, params],
-      queryFn: async ({ signal }) =>
-        (await $api.get<TAppointment[]>('/appointments/', { params, signal }))
-          .data,
+      queryFn: ({ signal }) => getAppointments(params, signal),
+    }),
+
+  all: () =>
+    queryOptions({
+      queryKey: [appointmentQueryKey.list, 'all'],
+      queryFn: async ({ signal }) => {
+        const appointments = new Map<string, TAppointment>();
+        for (let skip = 0; ; skip += APPOINTMENT_PAGE_SIZE) {
+          // oxlint-disable-next-line no-await-in-loop -- Полная страница означает, что нужно запросить следующую
+          const page = await getAppointments(
+            { skip, take: APPOINTMENT_PAGE_SIZE },
+            signal,
+          );
+          for (const appointment of page) {
+            appointments.set(appointment.id, appointment);
+          }
+          if (page.length < APPOINTMENT_PAGE_SIZE) {
+            return [...appointments.values()];
+          }
+        }
+      },
     }),
 
   byId: (id: string) =>
@@ -71,6 +98,9 @@ export const completeAppointment = async (
   );
   return data;
 };
+
+export const reassignAppointmentToSelf = async (id: string) =>
+  (await $api.post<TAppointment>(`/appointments/${id}/reassign`)).data;
 
 export const requestAppointmentReschedule = async (
   id: string,

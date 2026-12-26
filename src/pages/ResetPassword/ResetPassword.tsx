@@ -1,4 +1,4 @@
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router';
 
 import { ModalWindow } from '@/features/auth/ui/ModalWindow/ModalWindow';
 import { SLUG } from '@/shared/config/slug';

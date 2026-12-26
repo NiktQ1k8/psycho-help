@@ -1,5 +1,7 @@
 import { isAxiosError } from 'axios';
 
+import { getReadableErrorMessage } from '@/shared/api/errors';
+
 type TAuthAction =
   | 'login'
   | 'registration'
@@ -58,7 +60,6 @@ export const getAuthErrorMessage = (
       ? 'Неверная почта или пароль'
       : 'Сессия истекла. Войдите в аккаунт и повторите действие';
   }
-  if (status === 403) return 'Недостаточно прав для этого действия';
   if (action === 'updateAvatar') {
     if (status === 400) {
       return 'Файл повреждён или имеет неподдерживаемый формат. Выберите изображение JPEG, PNG или WebP';
@@ -67,12 +68,13 @@ export const getAuthErrorMessage = (
   }
 
   const detail = data?.detail;
-  if (typeof detail === 'string' && /[А-Яа-яЁё]/u.test(detail)) return detail;
+  const readableMessage = getReadableErrorMessage(detail);
+  if (readableMessage) return readableMessage;
+  if (status === 403) return 'Недостаточно прав для этого действия';
   if (Array.isArray(detail)) {
     const messages = detail.map(({ loc, type, ctx, msg }) => {
-      if (msg && /[А-Яа-яЁё]/u.test(msg)) {
-        return msg.replace(/^Value error, /u, '');
-      }
+      const readableIssue = getReadableErrorMessage(msg);
+      if (readableIssue) return readableIssue;
       const field = String(loc?.at(-1) ?? '');
       const label = fieldNames[field];
       if (!label) return 'Проверьте заполненные поля';

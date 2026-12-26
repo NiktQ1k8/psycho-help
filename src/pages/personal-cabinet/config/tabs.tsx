@@ -53,7 +53,7 @@ const roleBasedTabs: Record<'user' | 'psychologist', TTabList> = {
     {
       id: 'psychologistAppointments',
       label: 'Записи',
-      render: () => <PsychologistAppointments />,
+      render: (user) => <PsychologistAppointments user={user} />,
     },
     {
       id: 'profile',

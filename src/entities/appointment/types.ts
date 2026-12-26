@@ -26,7 +26,11 @@ export type TAppointmentStatus = 'awaiting' | 'cancelled' | 'done' | 'no_show';
 export type TAppointmentType = 'Offline' | 'Online';
 export type TAppointmentDuration = 60 | 90;
 
-export type TAppointmentListParams = { user_id?: string };
+export type TAppointmentListParams = {
+  user_id?: string;
+  skip?: number;
+  take?: number;
+};
 
 export type TAppointmentCreateRequest = {
   psychologist_id: string;

@@ -1,5 +1,5 @@
 import { LeftOutlined } from '@ant-design/icons';
-import { useParams } from 'react-router-dom';
+import { useParams } from 'react-router';
 
 import { articleMocks } from '@/entities/article/model/mock';
 import { ResourceUnavailable } from '@/features/resources/ui/ResourceUnavailable/ResourceUnavailable';

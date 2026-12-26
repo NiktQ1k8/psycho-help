@@ -1,5 +1,5 @@
 import { clsx } from 'clsx';
-import { Link, type LinkProps, useNavigate } from 'react-router-dom';
+import { Link, type LinkProps, useNavigate } from 'react-router';
 
 import { SLUG } from '@/shared/config/slug';
 

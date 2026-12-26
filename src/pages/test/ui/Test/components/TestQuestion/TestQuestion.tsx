@@ -46,7 +46,7 @@ export const TestQuestion = ({
 
   useEffect(() => {
     headingRef.current?.focus();
-  }, [question.id]);
+  }, []);
 
   return (
     <form

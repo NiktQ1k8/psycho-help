@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 
 import Logo from '@/shared/assets/images/logo.svg?react';
 import { EXTERNAL_LINKS } from '@/shared/config/external-links';

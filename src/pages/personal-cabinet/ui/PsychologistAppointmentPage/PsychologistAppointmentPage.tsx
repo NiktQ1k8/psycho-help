@@ -4,12 +4,13 @@ import { isAxiosError } from 'axios';
 import { clsx } from 'clsx';
 import type { DateTime } from 'luxon';
 import { useState } from 'react';
-import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams } from 'react-router';
 
 import {
   appointmentQueries,
   appointmentQueryKey,
   completeAppointment,
+  reassignAppointmentToSelf,
   requestAppointmentReschedule,
 } from '@/entities/appointment/api';
 import { getRescheduleDescription } from '@/entities/appointment/reschedule';
@@ -19,6 +20,7 @@ import {
 } from '@/entities/appointment/status';
 import { useAuth } from '@/entities/auth/model/use-auth';
 import { getUserFullName } from '@/entities/auth/model/user-name';
+import { medicalRecordQueryKey } from '@/entities/medical-record/queries';
 import { MedicalRecordLink } from '@/entities/medical-record/ui/MedicalRecordLink/MedicalRecordLink';
 import { Role } from '@/entities/role/helpers';
 import {
@@ -34,6 +36,7 @@ import { getRequestErrorMessage } from '@/shared/api/errors';
 import { SLUG } from '@/shared/config/slug';
 import { moscowDate, toApiDate } from '@/shared/lib/date-time';
 import { BackButton } from '@/shared/ui/BackButton/BackButton';
+import { ButtonLink } from '@/shared/ui/ButtonLink/ButtonLink';
 import { DatePicker } from '@/shared/ui/date-picker/MoscowDatePicker';
 import { Loader } from '@/shared/ui/Loader/Loader';
 
@@ -49,22 +52,23 @@ const SLOT_FORMATS = { Online: 'онлайн', Offline: 'очно' };
 
 export const PsychologistAppointmentPage = () => {
   const { message } = App.useApp();
-  const { id } = useParams<{ id: string }>();
+  const { id: routeAppointmentId } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const user = useAuth((s) => s.user);
-  const appointmentId = id || '';
+  const appointmentId = routeAppointmentId ?? '';
 
-  const isStaff = new Role(user?.roles ?? []).isStaff();
+  const role = new Role(user?.roles ?? []);
+  const isStaff = role.isStaff();
 
   const {
     data: appointment,
     isLoading,
     isError,
-    error,
+    error: appointmentError,
   } = useQuery({
     ...appointmentQueries.byId(appointmentId),
-    enabled: isStaff && !!id,
+    enabled: isStaff && !!appointmentId,
   });
 
   const reason = appointment?.reason;
@@ -91,6 +95,17 @@ export const PsychologistAppointmentPage = () => {
     (state) => state.clearScheduleDraft,
   );
   const scheduled = appointment ? moscowDate(appointment.scheduled_time) : null;
+  const canRequestReassignment =
+    !!user &&
+    role.isPsychologist() &&
+    appointment?.status === 'awaiting' &&
+    appointment.psychologist.user_id !== user.id &&
+    appointment.patient.id !== user.id &&
+    scheduled !== null &&
+    isConsultationTimeValid(scheduled);
+  const ownProfileQuery = useQuery(
+    therapistQueries.me(canRequestReassignment ? user.id : ''),
+  );
   const selectedDate = scheduleDraft?.date
     ? moscowDate(scheduleDraft.date)
     : (scheduled?.startOf('day') ?? null);
@@ -184,16 +199,16 @@ export const PsychologistAppointmentPage = () => {
   const clearAppointmentDrafts = usePsychologistDrafts(
     (state) => state.clearAppointmentDrafts,
   );
-  const patientCommentLength = patientComment.trim().length;
-  const psychologistCommentLength = psychologistComment.trim().length;
+  const trimmedPatientComment = patientComment.trim();
+  const trimmedPsychologistComment = psychologistComment.trim();
   let completionHint = '';
-  if (patientCommentLength === 0) {
+  if (!trimmedPatientComment) {
     completionHint =
       'Заполните комментарий для пациента, чтобы завершить запись.';
-  } else if (psychologistCommentLength === 0) {
-    completionHint =
-      'Заполните внутренний комментарий для психологов, чтобы завершить запись.';
-  } else if (patientCommentLength > 2048 || psychologistCommentLength > 2048) {
+  } else if (
+    trimmedPatientComment.length > 2048 ||
+    trimmedPsychologistComment.length > 2048
+  ) {
     completionHint = 'Сократите каждый комментарий до 2048 символов.';
   }
   const actionHint = hasAppointmentChanges
@@ -206,15 +221,15 @@ export const PsychologistAppointmentPage = () => {
   );
   const [cancelModalOpen, setCancelModalOpen] = useState(false);
 
-  const refreshAppointment = () =>
+  const refreshAppointment = (id = appointmentId) =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: [therapistQueryKey.schedule] }),
       queryClient.invalidateQueries({ queryKey: [appointmentQueryKey.list] }),
       queryClient.invalidateQueries({
-        queryKey: [appointmentQueryKey.byId, appointmentId],
+        queryKey: [appointmentQueryKey.byId, id],
       }),
       queryClient.invalidateQueries({
-        queryKey: [appointmentQueryKey.reschedules, appointmentId],
+        queryKey: [appointmentQueryKey.reschedules, id],
       }),
     ]);
 
@@ -237,8 +252,8 @@ export const PsychologistAppointmentPage = () => {
     mutationFn: () => {
       if (completionHint) throw new Error(completionHint);
       return completeAppointment(appointmentId, {
-        patient_comment: patientComment.trim(),
-        psychologist_comment: psychologistComment.trim(),
+        patient_comment: trimmedPatientComment,
+        psychologist_comment: trimmedPsychologistComment || null,
       });
     },
     onSuccess: async () => {
@@ -273,13 +288,57 @@ export const PsychologistAppointmentPage = () => {
     onError: async (saveError) => {
       if (isAxiosError(saveError) && saveError.response?.status === 409) {
         await refreshAppointment();
-        message.error('Выбранное время уже занято. Выберите другое.');
+        message.error(
+          getRequestErrorMessage(
+            saveError,
+            'Не удалось перенести приём. Обновите запись и проверьте доступное время.',
+          ),
+        );
         return;
       }
       await handleSaveError(saveError);
     },
   });
-  const isSaving = completeMutation.isPending || rescheduleMutation.isPending;
+  const reassignMutation = useMutation({
+    mutationFn: ({ id, userId }: { id: string; userId: string }) => {
+      if (useAuth.getState().user?.id !== userId) {
+        throw new Error('Сессия изменилась');
+      }
+      return reassignAppointmentToSelf(id);
+    },
+    onSuccess: async (updated, { id, userId }) => {
+      const { queryKey } = appointmentQueries.byId(id);
+      if (useAuth.getState().user?.id !== userId) return;
+      await queryClient.cancelQueries({ queryKey });
+      if (useAuth.getState().user?.id !== userId) return;
+      queryClient.setQueryData(queryKey, updated);
+      clearScheduleDraft(id);
+      await Promise.all([
+        refreshAppointment(id),
+        queryClient.invalidateQueries({
+          queryKey: [medicalRecordQueryKey.byId, userId, updated.patient.id],
+        }),
+      ]);
+      if (useAuth.getState().user?.id === userId) {
+        message.success('Приём назначен вам');
+      }
+    },
+    onError: async (error, { id, userId }) => {
+      if (useAuth.getState().user?.id !== userId) return;
+      const status = isAxiosError(error) ? error.response?.status : undefined;
+      if (status === 404 || status === 409) await refreshAppointment(id);
+      if (useAuth.getState().user?.id !== userId) return;
+      const fallback =
+        status === 409
+          ? 'Не удалось взять приём. Проверьте статус записи и своё расписание.'
+          : 'Не удалось взять приём. Обновите запись и повторите попытку.';
+      message.error(getRequestErrorMessage(error, fallback));
+    },
+  });
+  const isSaving =
+    completeMutation.isPending ||
+    rescheduleMutation.isPending ||
+    reassignMutation.isPending;
   const canEditSchedule =
     !isSaving && !isLoadingReschedules && !reschedulesError && !pendingRequest;
 
@@ -290,7 +349,7 @@ export const PsychologistAppointmentPage = () => {
       <Result
         extra={<BackButton text="Вернуться назад" />}
         status="error"
-        subTitle={getRequestErrorMessage(error)}
+        subTitle={getRequestErrorMessage(appointmentError)}
         title="Не удалось загрузить запись"
       />
     );
@@ -300,6 +359,11 @@ export const PsychologistAppointmentPage = () => {
   const displayStatus = getAppointmentDisplayStatus(appointment.status);
   const statusUI = AppointmentStatusTag[displayStatus];
   const patientName = getUserFullName(appointment.patient);
+  const psychologistName = getUserFullName(appointment.psychologist.user);
+  const canTakeAppointment = canRequestReassignment && !!ownProfileQuery.data;
+  const profileNotFound =
+    isAxiosError(ownProfileQuery.error) &&
+    ownProfileQuery.error.response?.status === 404;
   const rescheduleLabel = rescheduleMutation.isPending
     ? 'Отправка...'
     : 'Отправить изменения';
@@ -343,6 +407,61 @@ export const PsychologistAppointmentPage = () => {
               </MedicalRecordLink>
             </div>
           )}
+          <div className={styles.infoRow}>
+            <span className={styles.infoLabel}>Психолог</span>
+            <div className={styles.psychologistRow}>
+              <span className={styles.infoName}>{psychologistName}</span>
+              {canTakeAppointment && (
+                <ButtonLink
+                  className={styles.reassignButton}
+                  aria-busy={reassignMutation.isPending}
+                  aria-describedby={
+                    pendingRequest ? 'appointment-reassign-hint' : undefined
+                  }
+                  disabled={isSaving || isLoadingReschedules}
+                  onClick={() =>
+                    reassignMutation.mutate({
+                      id: appointment.id,
+                      userId: user.id,
+                    })
+                  }
+                  variant="secondary"
+                >
+                  {reassignMutation.isPending ? 'Назначаем…' : 'Взять на себя'}
+                </ButtonLink>
+              )}
+            </div>
+            {canTakeAppointment && pendingRequest && (
+              <p className={styles.fieldHint} id="appointment-reassign-hint">
+                При переназначении запрос на перенос будет отклонён.
+              </p>
+            )}
+            {canRequestReassignment &&
+              ownProfileQuery.isError &&
+              !ownProfileQuery.data && (
+                <div className={styles.fieldHint}>
+                  {profileNotFound ? (
+                    'Чтобы взять приём, нужен профиль психолога.'
+                  ) : (
+                    <>
+                      {getRequestErrorMessage(
+                        ownProfileQuery.error,
+                        'Не удалось проверить профиль психолога.',
+                      )}
+                      <Button
+                        onClick={() => {
+                          void ownProfileQuery.refetch();
+                        }}
+                        size="small"
+                        type="link"
+                      >
+                        Повторить
+                      </Button>
+                    </>
+                  )}
+                </div>
+              )}
+          </div>
           <div className={styles.infoRow}>
             <span className={styles.infoLabel}>Статус</span>
             <div className={styles.status}>
@@ -627,7 +746,7 @@ export const PsychologistAppointmentPage = () => {
                   className={styles.infoLabel}
                   htmlFor="psychologist-comment"
                 >
-                  Внутренний комментарий для психологов при завершении
+                  Внутренний комментарий для психологов
                 </label>
                 <textarea
                   className={styles.textarea}
@@ -641,13 +760,13 @@ export const PsychologistAppointmentPage = () => {
                       event.target.value,
                     )
                   }
-                  placeholder="Заметки для психологов"
+                  placeholder="Итоги приёма для коллег"
                   rows={4}
                   value={psychologistComment}
                 />
                 <p className={styles.fieldHint} id="psychologist-comment-hint">
-                  Пациенту этот текст не передаётся. После завершения приёма
-                  текст будет виден в карте консультируемого.
+                  Комментарий сохраняется к этому приёму. Пациенту он
+                  недоступен.
                 </p>
               </div>
             </>

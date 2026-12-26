@@ -1,4 +1,4 @@
-import { Link, type LinkProps } from 'react-router-dom';
+import { Link, type LinkProps } from 'react-router';
 
 import { SLUG } from '@/shared/config/slug';
 import { BackButton } from '@/shared/ui/BackButton/BackButton';

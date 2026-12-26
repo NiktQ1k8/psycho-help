@@ -4,7 +4,7 @@ import { isAxiosError } from 'axios';
 import { clsx } from 'clsx';
 import type { DateTime } from 'luxon';
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router';
 
 import {
   appointmentQueryKey,
@@ -336,7 +336,10 @@ export const AppointmentForm = () => {
           queryKey: [therapistQueryKey.schedule, currentTherapist.id],
         });
         message.error(
-          'Это время уже заняли. Выберите другое время консультации.',
+          getRequestErrorMessage(
+            error,
+            'Это время уже заняли. Выберите другое время консультации.',
+          ),
         );
       } else if (isAxiosError(error) && error.response?.status === 400) {
         setWindow('form');
@@ -344,12 +347,18 @@ export const AppointmentForm = () => {
           queryKey: [therapistQueryKey.schedule, currentTherapist.id],
         });
         message.error(
-          'Выбранное время или условия консультации недоступны. Выберите другое время или свяжитесь с психологом.',
+          getRequestErrorMessage(
+            error,
+            'Выбранное время или условия консультации недоступны. Выберите другое время или свяжитесь с психологом.',
+          ),
         );
       } else if (isAxiosError(error) && error.response?.status === 422) {
         setWindow('form');
         message.error(
-          'Не удалось записаться. Проверьте дату, формат и место консультации.',
+          getRequestErrorMessage(
+            error,
+            'Не удалось записаться. Проверьте дату, формат и место консультации.',
+          ),
         );
       } else {
         message.error(

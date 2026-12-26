@@ -19,6 +19,8 @@ import { DatePicker } from '@/shared/ui/date-picker/MoscowDatePicker';
 import styles from './AppointmentFilters.module.scss';
 
 interface IAppointmentFiltersProps {
+  defaultPsychologistId: string;
+  psychologistOptions: { id: string; name: string }[];
   searchSuggestions: { value: string }[];
 }
 
@@ -40,6 +42,8 @@ const isStatusFilter = (value: string): value is TAppointmentStatusFilter =>
   value === 'all' || Object.hasOwn(AppointmentStatusTag, value);
 
 export const AppointmentFilters = ({
+  defaultPsychologistId,
+  psychologistOptions,
   searchSuggestions,
 }: IAppointmentFiltersProps) => {
   const {
@@ -49,20 +53,24 @@ export const AppointmentFilters = ({
       statusFilter,
       dateRange,
       sortDirection,
+      psychologistUserId,
     },
     setSearchQuery,
     setFormatFilter,
     setStatusFilter,
     setDateRange,
     setSortDirection,
+    setAppointmentPsychologist,
     resetFilters,
   } = usePsychologistView();
+  const selectedPsychologistId = psychologistUserId ?? defaultPsychologistId;
   const hasActiveFilters =
     searchQuery.trim() !== '' ||
     formatFilter !== 'all' ||
     statusFilter !== 'all' ||
     dateRange !== null ||
-    sortDirection !== 'asc';
+    sortDirection !== 'asc' ||
+    selectedPsychologistId !== '';
 
   return (
     <div className={styles.filters}>
@@ -142,30 +150,60 @@ export const AppointmentFilters = ({
           )}
         </div>
 
-        <DatePicker.RangePicker
-          className={styles['filters__date-range']}
-          allowClear
-          format="DD.MM.YYYY"
-          onChange={(dates: [DateTime | null, DateTime | null] | null) => {
-            if (dates?.[0]?.isValid === true && dates[1]?.isValid === true) {
-              setDateRange([
-                toApiDate(dates[0].startOf('day')),
-                toApiDate(dates[1].startOf('day')),
-              ]);
-              return;
+        <div className={styles['filters__date-and-psychologist']}>
+          <DatePicker.RangePicker
+            className={styles['filters__date-range']}
+            allowClear
+            format="DD.MM.YYYY"
+            onChange={(dates: [DateTime | null, DateTime | null] | null) => {
+              if (dates?.[0]?.isValid === true && dates[1]?.isValid === true) {
+                setDateRange([
+                  toApiDate(dates[0].startOf('day')),
+                  toApiDate(dates[1].startOf('day')),
+                ]);
+                return;
+              }
+              setDateRange(null);
+            }}
+            placeholder={['От', 'До']}
+            separator={
+              <span className={styles['filters__date-separator']}>
+                &#10132;
+              </span>
             }
-            setDateRange(null);
-          }}
-          placeholder={['От', 'До']}
-          separator={
-            <span className={styles['filters__date-separator']}>&#10132;</span>
-          }
-          value={
-            dateRange
-              ? [moscowDate(dateRange[0]), moscowDate(dateRange[1])]
-              : null
-          }
-        />
+            value={
+              dateRange
+                ? [moscowDate(dateRange[0]), moscowDate(dateRange[1])]
+                : null
+            }
+          />
+          <select
+            className={styles['filters__psychologist-select']}
+            aria-label="Фильтр по психологу"
+            onChange={(event) => {
+              const { value } = event.currentTarget;
+              setAppointmentPsychologist(
+                value === defaultPsychologistId ? null : value,
+              );
+            }}
+            value={selectedPsychologistId}
+          >
+            <option value="">Все психологи</option>
+            {selectedPsychologistId &&
+              !psychologistOptions.some(
+                ({ id }) => id === selectedPsychologistId,
+              ) && (
+                <option value={selectedPsychologistId}>
+                  Психолог без записей
+                </option>
+              )}
+            {psychologistOptions.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       <div className={styles.filters__bar__second}>

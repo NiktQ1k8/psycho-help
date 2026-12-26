@@ -23,7 +23,7 @@
 
 ## Быстрый старт
 
-Нужен Node.js 26.x (LTS). Для nvm — `nvm install && nvm use`.
+Нужен Node.js 26.
 
 ```bash
 npm ci
@@ -32,30 +32,29 @@ npm run start
 
 Откройте `http://localhost:3000`. По умолчанию запросы `/api/` идут на стенд из `DEVEL_BACKEND_URL` в `.env.development`.
 
-`npm ci` устанавливает Git-хук Lefthook. Если в существующем клоне команда `git config --local --get core.hooksPath` показывает `.husky/_`, после `npm ci` один раз выполните `npm exec --no -- lefthook install --reset-hooks-path`.
+Если `git config --local --get core.hooksPath` выводит `.husky/_`, после `npm ci` выполните `npm exec --no -- lefthook install --reset-hooks-path`.
 
 ## Скрипты
 
-| Команда                                       | Назначение                                    |
-| --------------------------------------------- | --------------------------------------------- |
-| `npm run start` / `npm run dev`               | Запустить Vite                                |
-| `npm run format` / `npm run format:write`     | Проверить / исправить форматирование          |
-| `npm run lint` / `npm run lint:fix`           | Проверить / исправить код через Oxlint        |
-| `npm run stylelint` / `npm run stylelint:fix` | Проверить / исправить CSS и SCSS              |
-| `npm run test` / `npm run test:run`           | Запустить тесты в режиме наблюдения / разово  |
-| `npm run typecheck`                           | Проверить типы TypeScript                     |
-| `npm run build`                               | Собрать в `build`                             |
-| `npm run preview`                             | Посмотреть сборку локально                    |
-| `npm run db:backup` / `npm run db:restore`    | Создать / восстановить копию БД и изображений |
+Запускайте через `npm run <скрипт>`.
+
+| Скрипт                        | Назначение                            |
+| ----------------------------- | ------------------------------------- |
+| `start` / `dev`               | Запуск Vite                           |
+| `format` / `format:write`     | Проверка / исправление форматирования |
+| `lint` / `lint:fix`           | Проверка / исправление кода           |
+| `stylelint` / `stylelint:fix` | Проверка / исправление стилей         |
+| `test` / `test:run`           | Тесты в режиме наблюдения / разово    |
+| `typecheck`                   | Проверка типов                        |
+| `build` / `preview`           | Сборка в `build` / просмотр сборки    |
 
 ## Локальный бэкенд через Docker
 
-Нужны GNU/Linux ([установка Debian](https://www.debian.org/releases/stable/amd64/index.en.html)), Docker с Docker Compose и Git.
-Проверьте `docker info`. Если Docker выключен, с systemd: `sudo systemctl start docker`.
+Нужны GNU/Linux, Docker с Compose и Git. Проверьте `docker info`. Если Docker выключен, с systemd: `sudo systemctl start docker`.
 
 Команды Docker ниже выполняются в каталоге бэкенда.
 
-### 1. Первая настройка — один раз
+### Первая настройка — один раз
 
 ```bash
 git clone --branch develop https://github.com/Reuzer/mospoly-psychological-support.git
@@ -63,63 +62,49 @@ cd mospoly-psychological-support
 cp .env.example .env
 mkdir -p srv/images
 printf '/srv/images/\n' >> .git/info/exclude
+docker compose build app
+```
+
+[Примените миграции](#миграции) для выключенных контейнеров.
+
+В корне фронтенда создайте `.env.development.local` и добавьте в него `DEVEL_BACKEND_URL=http://localhost:8000/`.
+
+Файл не попадает в Git и переопределяет `.env.development`. После изменения или удаления файла перезапустите Vite.
+
+### Запуск и остановка
+
+- `docker compose up -d` запускает бэкенд на `http://localhost:8000/`. [Документация API](http://localhost:8000/docs)
+- `docker compose down` останавливает контейнеры с сохранением данных. Флаг `-v` удаляет том БД.
+
+### Миграции
+
+**Если контейнеры выключены**
+
+```bash
 docker compose up -d db
-docker compose exec db pg_isready -h 127.0.0.1 -U postgres -d postgres
+docker compose run --rm app uv run alembic upgrade head && docker compose up -d app
 ```
 
-Дождитесь `accepting connections` (при необходимости повторите последнюю команду), затем:
+Если PostgreSQL ещё запускается и миграция завершилась ошибкой подключения, повторите вторую команду.
 
-```bash
-docker compose run --rm --build app uv run alembic upgrade head
-docker compose up -d
-```
-
-Настройки `.env.example` подходят для Docker. Оставьте `RESET_DB_ON_START=false`, чтобы БД не очищалась при запуске. Изображения `srv/images` исключены из Git локально.
-
-В корне фронтенда создайте `.env.development.local`:
-
-```dotenv
-DEVEL_BACKEND_URL=http://localhost:8000/
-```
-
-Файл не попадает в Git и переопределяет `.env.development`. Без него используется стенд. После изменения или удаления файла перезапустите фронтенд.
-
-### 2. Последующие запуски
-
-```bash
-docker compose up -d
-```
-
-Бэкенд: `http://localhost:8000/`, документация: `http://localhost:8000/docs`.
-В каталоге фронтенда: `npm run start`.
-
-### 3. Остановка с сохранением данных
-
-```bash
-docker compose down
-```
-
-БД и изображения сохраняются. Не добавляйте `-v`: он удаляет том БД.
-
-### 4. Применение миграций
-
-После обновления кода, при запущенной БД:
+**Если контейнеры запущены**
 
 ```bash
 docker compose stop app
-docker compose run --rm --build app uv run alembic upgrade head
-docker compose up -d --build app
+docker compose run --rm app uv run alembic upgrade head && docker compose up -d app
 ```
 
-Последнюю команду выполняйте только после успешной миграции.
+Если изменился `Dockerfile`, сначала пересоберите образ командой `docker compose build app`.
 
-### 5. Копия локальной БД
+### Бэкап
 
 Из корня фронтенда при запущенном локальном бэкенде:
 
 ```bash
 npm run db:backup
-npm run db:restore -- /путь/к/архиву.tar.gz
+npm run db:restore -- /путь/к/резервной-копии
 ```
 
-Копия БД и изображений сохраняется в `.local-data/` (вне Git). Восстановление перезаписывает объекты БД из копии и восстанавливает изображения.
+Команда создания выводит путь к папке с `database.dump` и `images/`. По умолчанию папка создаётся в `.local-data/`. Свой путь можно передать через `npm run db:backup -- /путь/к/папке`.
+
+Восстановление перезаписывает объекты БД и одноимённые изображения.

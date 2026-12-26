@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router';
 
 import { SLUG } from '@/shared/config/slug';
 import { usePageTitle } from '@/shared/hooks/use-page-title';

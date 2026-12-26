@@ -1,6 +1,6 @@
 import { clsx } from 'clsx';
 import { useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 
 import type { TUser } from '@/entities/auth/types';
 import { UserAvatar } from '@/entities/auth/ui/UserAvatar/UserAvatar';

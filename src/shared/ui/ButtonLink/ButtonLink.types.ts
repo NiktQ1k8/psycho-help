@@ -3,7 +3,7 @@ import type {
   ButtonHTMLAttributes,
   ReactNode,
 } from 'react';
-import type { LinkProps } from 'react-router-dom';
+import type { LinkProps } from 'react-router';
 
 type TButtonLinkStyleProps = {
   variant?: 'primary_' | 'secondary';

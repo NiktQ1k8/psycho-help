@@ -1,7 +1,7 @@
 import { Button, Result } from 'antd';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { matchPath, useLocation } from 'react-router-dom';
+import { matchPath, useLocation } from 'react-router';
 
 import { useAuth } from '@/entities/auth/model/use-auth';
 import { useFetch } from '@/shared/api/use-fetch';

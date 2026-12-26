@@ -20,13 +20,15 @@
     "suspicious": "error"
   },
   "options": {
+    "denyWarnings": true,
     "reportUnusedDisableDirectives": "error",
-    "typeAware": true
+    "typeAware": true,
+    "typeCheck": true
   },
   "env": {
     "browser": true
   },
-  "ignorePatterns": ["*.js", "*.jsx", "*.cjs", "*.mjs", "test-results/**"],
+  "ignorePatterns": ["*", "!*/", "!*.ts", "!*.tsx", "test-results/**"],
   "rules": {
     // Регистр в комментариях зависит от языка и содержимого, включая имена API
     "capitalized-comments": "off",
@@ -59,15 +61,7 @@
     "import/no-relative-parent-imports": "off",
     "import/no-unassigned-import": [
       "error",
-      {
-        "allow": [
-          "**/*.css",
-          "**/*.scss",
-          "@/shared/lib/date-time",
-          "@testing-library/jest-dom/vitest",
-          "react-router"
-        ]
-      }
+      { "allow": ["**/*.{css,scss}", "@/shared/lib/date-time", "react-router"] }
     ],
     // Именованные экспорты нужны и в файлах с одним экспортом
     "import/prefer-default-export": "off",
@@ -109,16 +103,9 @@
     "no-unused-expressions": ["error", { "enforceForJSX": true }],
     "no-unused-vars": [
       "error",
-      {
-        "varsIgnorePattern": "^_",
-        "argsIgnorePattern": "^_",
-        "caughtErrorsIgnorePattern": "^_",
-        "destructuredArrayIgnorePattern": "^_",
-        "ignoreRestSiblings": true,
-        "reportVarsOnlyUsedAsTypes": true
-      }
+      { "ignoreRestSiblings": true, "reportVarsOnlyUsedAsTypes": true }
     ],
-    "no-use-before-define": ["error", { "functions": false }],
+    "no-use-before-define": ["error", "nofunc"],
     "no-void": ["error", { "allowAsStatement": true }],
     // TODO: вернуть запрет TODO, когда эти задачи переедут из комментариев в трекер
     "no-warning-comments": ["error", { "terms": ["fixme", "xxx"] }],
@@ -131,7 +118,6 @@
     "oxc/no-optional-chaining": "off",
     // TODO: пересмотреть, если отдельный код придётся собирать без object rest/spread
     "oxc/no-rest-spread-properties": "off",
-    "react/exhaustive-effect-dependencies": "off",
     // TODO: перенастроить, когда появится конкретный список запрещённых пропсов. className нужен для CSS Modules
     "react/forbid-component-props": "off",
     "react/function-component-definition": [
@@ -188,11 +174,16 @@
     "typescript/promise-function-async": "off",
     "typescript/restrict-template-expressions": [
       "error",
-      { "allowNullish": false }
+      {
+        "allowAny": false,
+        "allowBoolean": false,
+        "allowNullish": false,
+        "allowRegExp": false
+      }
     ],
     "typescript/strict-boolean-expressions": [
       "error",
-      { "allowNullableString": true }
+      { "allowNullableString": true, "allowNumber": false }
     ],
     "unicorn/filename-case": [
       "error",

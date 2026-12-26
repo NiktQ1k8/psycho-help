@@ -1,6 +1,6 @@
 import { clsx } from 'clsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 
 import { navPages } from '@/app/router/routes';
 import { useAuth } from '@/entities/auth/model/use-auth';

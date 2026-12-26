@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom';
+import { useParams } from 'react-router';
 
 import { useAuth } from '@/entities/auth/model/use-auth';
 import { mockTest } from '@/entities/test/model/mock';

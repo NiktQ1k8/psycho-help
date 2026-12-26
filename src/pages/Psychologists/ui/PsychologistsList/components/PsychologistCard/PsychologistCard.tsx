@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 
 import { getUserFullName } from '@/entities/auth/model/user-name';
 import type { TTherapist } from '@/entities/therapist/types';

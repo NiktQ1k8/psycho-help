@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Alert, AutoComplete, Button, Empty, Input, Pagination } from 'antd';
 import { useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 
 import { getUserFullName } from '@/entities/auth/model/user-name';
 import { medicalRecordQueries } from '@/entities/medical-record/queries';
@@ -55,12 +55,16 @@ export const MedicalRecords = ({ staffId }: IMedicalRecordsProps) => {
           fullName: getUserFullName(user),
           initial: user.last_name.trim().charAt(0).toLocaleUpperCase('ru'),
         }))
-        .sort(
-          (a, b) =>
-            collator.compare(a.initial, b.initial) ||
-            collator.compare(a.user.last_name, b.user.last_name) ||
-            collator.compare(a.fullName, b.fullName),
-        ),
+        .sort((a, b) => {
+          const byInitial = collator.compare(a.initial, b.initial);
+          if (byInitial !== 0) return byInitial;
+          const byLastName = collator.compare(
+            a.user.last_name,
+            b.user.last_name,
+          );
+          if (byLastName !== 0) return byLastName;
+          return collator.compare(a.fullName, b.fullName);
+        }),
     [data],
   );
 

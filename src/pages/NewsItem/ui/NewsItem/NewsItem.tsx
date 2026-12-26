@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Result } from 'antd';
-import { useParams } from 'react-router-dom';
+import { useParams } from 'react-router';
 
 import { newsQueries } from '@/entities/news/api/queries';
 import { SLUG } from '@/shared/config/slug';

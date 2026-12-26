@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 
 import { getTestImageSrc } from '@/entities/test/api/tests';
 import type { TPsyTestListItem } from '@/entities/test/types';

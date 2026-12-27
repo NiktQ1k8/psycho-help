@@ -7,12 +7,11 @@ import { useSessionCheck } from '@/entities/auth/model/session-check-context';
 import { useAuth } from '@/entities/auth/model/use-auth';
 import { getUserFullName } from '@/entities/auth/model/user-name';
 import { therapistQueries } from '@/entities/therapist/queries';
+import { TherapistPhoto } from '@/entities/therapist/ui/TherapistPhoto/TherapistPhoto';
 import { ModalWindow } from '@/features/auth/ui/ModalWindow/ModalWindow';
 import { useAppointmentBooking } from '@/features/personal-cabinet/model/appointment-booking';
 import { getRequestErrorMessage } from '@/shared/api/errors';
-import altPhoto from '@/shared/assets/images/altPhotos/User_Accounts_alt.png';
 import { SLUG } from '@/shared/config/slug';
-import { getImageSrc } from '@/shared/lib/get-image-src';
 import { Breadcrumbs } from '@/shared/ui/Breadcrumbs/Breadcrumbs';
 import { ButtonLink } from '@/shared/ui/ButtonLink/ButtonLink';
 import { Loader } from '@/shared/ui/Loader/Loader';
@@ -142,17 +141,10 @@ export default function Psychologist() {
       <div className={styles.profile}>
         <div className={styles.mainInfo}>
           <div className={styles.photoColumn}>
-            <img
+            <TherapistPhoto
               className={styles.photo}
-              alt=""
-              onError={({ currentTarget }) => {
-                if (currentTarget.getAttribute('src') !== altPhoto) {
-                  currentTarget.src = altPhoto;
-                }
-              }}
-              src={
-                psychologist.photo ? getImageSrc(psychologist.photo) : altPhoto
-              }
+              key={psychologist.photo}
+              photo={psychologist.photo}
             />
             <ButtonLink
               className={styles.bookingButton}

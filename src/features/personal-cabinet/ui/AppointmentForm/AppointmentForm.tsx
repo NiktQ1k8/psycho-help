@@ -20,12 +20,11 @@ import {
   therapistQueries,
   therapistQueryKey,
 } from '@/entities/therapist/queries';
+import { TherapistPhoto } from '@/entities/therapist/ui/TherapistPhoto/TherapistPhoto';
 import { useAppointmentBooking } from '@/features/personal-cabinet/model/appointment-booking';
 import { getRequestErrorMessage } from '@/shared/api/errors';
-import altPhoto from '@/shared/assets/images/altPhotos/User_Accounts_alt.png';
 import Arrow from '@/shared/assets/images/appointments/arrow.svg?react';
 import { moscowDate, toApiDate } from '@/shared/lib/date-time';
-import { getImageSrc } from '@/shared/lib/get-image-src';
 import { BackButton } from '@/shared/ui/BackButton/BackButton';
 import { DatePicker } from '@/shared/ui/date-picker/MoscowDatePicker';
 import { Loader } from '@/shared/ui/Loader/Loader';
@@ -474,23 +473,11 @@ export const AppointmentForm = () => {
         {filteredDoctors.length > 0 && currentTherapist ? (
           <div>
             <div className={styles.mainInfo}>
-              <div className={styles.imgWrapper}>
-                <img
-                  className={styles.photo}
-                  alt={`Психолог ${currentTherapist.last_name} ${currentTherapist.first_name}`}
-                  key={currentTherapist.id || currentTherapist.photo}
-                  onError={(event) => {
-                    if (event.currentTarget.getAttribute('src') !== altPhoto) {
-                      event.currentTarget.src = altPhoto;
-                    }
-                  }}
-                  src={
-                    currentTherapist.photo
-                      ? getImageSrc(currentTherapist.photo)
-                      : altPhoto
-                  }
-                />
-              </div>
+              <TherapistPhoto
+                className={styles.photo}
+                key={currentTherapist.photo}
+                photo={currentTherapist.photo}
+              />
               <div className={styles.info}>
                 <div className={styles.infoBlock}>
                   <p className={styles.name}>

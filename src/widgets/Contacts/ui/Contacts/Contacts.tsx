@@ -1,4 +1,4 @@
-import ContactsImage from './assets/contacts.svg';
+import ContactsImage from '@/shared/assets/images/contacts.svg';
 
 import styles from './Contacts.module.scss';
 

@@ -82,14 +82,9 @@
   color: var(--labels-neutral-primary);
 }
 
-.imgWrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
 .photo {
   overflow: hidden;
+  flex-shrink: 0;
 
   width: 244px;
   height: 267px;

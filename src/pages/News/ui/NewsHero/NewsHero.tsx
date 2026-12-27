@@ -1,4 +1,4 @@
-import newsHero from './assets/hero.png';
+import newsHero from '@/shared/assets/images/contacts.svg';
 
 import styles from './NewsHero.module.scss';
 

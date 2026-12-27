@@ -2,9 +2,8 @@ import { Link } from 'react-router';
 
 import { getUserFullName } from '@/entities/auth/model/user-name';
 import type { TTherapist } from '@/entities/therapist/types';
-import altPhoto from '@/shared/assets/images/altPhotos/User_Accounts_alt.png';
+import { TherapistPhoto } from '@/entities/therapist/ui/TherapistPhoto/TherapistPhoto';
 import { SLUG } from '@/shared/config/slug';
-import { getImageSrc } from '@/shared/lib/get-image-src';
 
 import styles from './PsychologistCard.module.scss';
 
@@ -14,16 +13,11 @@ interface IPsychologistCardProps {
 
 export const PsychologistCard = ({ psychologist }: IPsychologistCardProps) => (
   <Link className={styles.root} to={`${SLUG.PSYCHOLOGISTS}/${psychologist.id}`}>
-    <img
+    <TherapistPhoto
       className={styles.photo}
-      alt=""
+      key={psychologist.photo}
       loading="lazy"
-      onError={({ currentTarget }) => {
-        if (currentTarget.getAttribute('src') !== altPhoto) {
-          currentTarget.src = altPhoto;
-        }
-      }}
-      src={psychologist.photo ? getImageSrc(psychologist.photo) : altPhoto}
+      photo={psychologist.photo}
     />
     <div className={styles.info}>
       <h3 className={styles.name}>{getUserFullName(psychologist)}</h3>

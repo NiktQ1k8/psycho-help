@@ -80,7 +80,7 @@ export const MedicalRecordPage = () => {
   let content = null;
   if (isLoading) {
     content = <Loader />;
-  } else if (status === 404) {
+  } else if (status === 404 || record === null) {
     content = <Empty description="Карта консультируемого не найдена" />;
   } else if (error && (!record || status === 401 || status === 403)) {
     content = (

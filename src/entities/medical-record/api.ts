@@ -1,3 +1,4 @@
+import { Role } from '@/entities/role/helpers';
 import type { TTestAttempt, TTestAttemptSummary } from '@/entities/test/types';
 import { $api } from '@/shared/api/http';
 
@@ -12,21 +13,26 @@ const path = '/medical-records/';
 const recordPath = (id: string) => `${path}${encodeURIComponent(id)}`;
 const attemptsPath = (id: string) => `${recordPath(id)}/test-attempts`;
 const timeout = 15_000;
+const isVisible = ({ user }: TMedicalRecordPreview) =>
+  !new Role(user.roles).isStaff();
 
 export const medicalRecordApi = {
-  list: async (psychologistId: string, signal?: AbortSignal) =>
-    (
-      await $api.get<TMedicalRecordPreview[]>(path, {
-        params: psychologistId
-          ? { psychologist_id: psychologistId }
-          : undefined,
-        signal,
-        timeout,
-      })
-    ).data,
+  list: async (psychologistId: string, signal?: AbortSignal) => {
+    const { data } = await $api.get<TMedicalRecordPreview[]>(path, {
+      params: psychologistId ? { psychologist_id: psychologistId } : undefined,
+      signal,
+      timeout,
+    });
+    return data.filter((record) => isVisible(record));
+  },
 
-  byId: async (id: string, signal?: AbortSignal) =>
-    (await $api.get<TMedicalRecord>(recordPath(id), { signal, timeout })).data,
+  byId: async (id: string, signal?: AbortSignal) => {
+    const { data } = await $api.get<TMedicalRecord>(recordPath(id), {
+      signal,
+      timeout,
+    });
+    return isVisible(data) ? data : null;
+  },
 
   updateNote: async (id: string, body: TMedicalRecordNote) =>
     (

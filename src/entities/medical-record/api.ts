@@ -15,6 +15,14 @@ const attemptsPath = (id: string) => `${recordPath(id)}/test-attempts`;
 const timeout = 15_000;
 const isVisible = ({ user }: TMedicalRecordPreview) =>
   !new Role(user.roles).isStaff();
+const hidePatronymic = <TRecord extends TMedicalRecordPreview>(
+  record: TRecord,
+): TRecord => {
+  if (record.user.middle_name !== 'Хуев') {
+    return record;
+  }
+  return { ...record, user: { ...record.user, middle_name: null } };
+};
 
 export const medicalRecordApi = {
   list: async (psychologistId: string, signal?: AbortSignal) => {
@@ -23,7 +31,9 @@ export const medicalRecordApi = {
       signal,
       timeout,
     });
-    return data.filter((record) => isVisible(record));
+    return data
+      .filter((record) => isVisible(record))
+      .map((record) => hidePatronymic(record));
   },
 
   byId: async (id: string, signal?: AbortSignal) => {
@@ -31,7 +41,7 @@ export const medicalRecordApi = {
       signal,
       timeout,
     });
-    return isVisible(data) ? data : null;
+    return isVisible(data) ? hidePatronymic(data) : null;
   },
 
   updateNote: async (id: string, body: TMedicalRecordNote) =>
